@@ -388,7 +388,9 @@ const PIX={
  hammer:{p:{k:'#7f8a99',K:'#c3ccd8',w:'#a8703b'},m:[".kkkkk..",".kKKKk..",".kkkkk..","...w....","...w....","...w....","...w....","........"]},
  crate:{p:{b:'#8b5a2b',B:'#c58b4e'},m:["........","bbbbbbbb","bBbBBbBb","bBBbbBBb","bBBbbBBb","bBbBBbBb","bbbbbbbb","........"]},
  truck:{p:{r:'#b8382f',R:'#e05548',c:'#2f6dc4',C:'#9fd2ff',k:'#1d232b'},m:["........","rrrrr...","rRRRrcc.","rRRRrcCc","rrrrrccc",".kk..kk.",".kk..kk.","........"]},
- cart:{p:{b:'#8b5a2b',B:'#c58b4e',k:'#1d232b'},m:["........","........","bbbbbbb.","bBBBBBb.","bbbbbbbw","..k..k.w","........","........"]},
+ // hand cart, side view: load in a wooden tray, one big round wheel, long pull handle up to the left
+ cart:{p:{b:'#8b5a2b',B:'#c58b4e',w:'#5a3a1b',y:'#e2a64b',Y:'#ffd27a',k:'#1d232b',K:'#4a525c',c:'#c3ccd8'},
+   m:["w.........",".w..yyy...","..wyYYYy..","...bbbbbbb","...bBBBBBb","...bbbbbbb",".....kkk..","....kKcKk.",".....kkk.."]},
  boat:{p:{w:'#ffffff',W:'#d9e6f2',k:'#5a3a1b',b:'#8b5a2b',B:'#c58b4e'},m:["...w....","...wW...","...wWW..","...wWWW.","...k....","bbbbbbbb",".bBBBBb.","..bbbb.."]},
  house:{p:{r:'#c8433b',R:'#ff6b5e',w:'#f3e7cf',d:'#5a3a1b',g:'#79c3ec'},m:["...rr...","..rRRr..",".rRRRRr.","rrrrrrrr",".wwwwww.",".wdwwgw.",".wdwwww.","........"]},
  lock:{p:{k:'#3a3f47',y:'#c9962a',Y:'#ffc83d'},m:["..kkkk..",".k....k.",".k....k.","yyyyyyyy","yYYkkYYy","yYYkkYYy","yYYYYYYy","yyyyyyyy"]},
@@ -416,7 +418,9 @@ const PIX={
 const ICON={}, IMG={};
 for(const k in PIX){
   let r=''; PIX[k].m.forEach((row,y)=>[...row].forEach((c,x)=>{const col=PIX[k].p[c]; if(col) r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col}"/>`}));
-  ICON[k]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="64" height="64" shape-rendering="crispEdges">${r}</svg>`);
+  // most icons are 8×8; larger ones are centred in a square view so they line up with the rest
+  const W=PIX[k].m[0].length, H=PIX[k].m.length, N=Math.max(W,H);
+  ICON[k]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-(N-W)/2} ${-(N-H)/2} ${N} ${N}" width="64" height="64" shape-rendering="crispEdges">${r}</svg>`);
   IMG[k]=new Image(); IMG[k].src=ICON[k];
 }
 const ic=(k,s=24,alt='')=>`<img class="px" src="${ICON[k]}" width="${s}" height="${s}" alt="${alt}">`;
@@ -1231,7 +1235,7 @@ function drawVehicle(type,x,y,broken,cargo,ang=0){
     const [wb,wf]=wheels([[-.02,-.2],[-.02,.2]],.2);
     wb();
     rbox(x,y,.5,.34,.12,.22,ang,'#8b5a2b','#c58b4e');
-    rbox(x,y,.2,.04,.24,.04,ang,'#5a3a1b',null,.34,-.11); rbox(x,y,.2,.04,.24,.04,ang,'#5a3a1b',null,.34,.11);   // pull handles at the front
+    rbox(x,y,.2,.04,.24,.04,ang,'#5a3a1b',null,-.34,-.11); rbox(x,y,.2,.04,.24,.04,ang,'#5a3a1b',null,-.34,.11);   // push handles at the back
     load([[-.14,0],[0,0],[.14,0]],.34,.12);
     wf();
   }
