@@ -243,6 +243,18 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 .avatars button{padding:5px; background:var(--stone); border:3px solid var(--edge); border-radius:6px; line-height:0}
 .avatars button[aria-pressed="true"]{border-color:var(--sun); background:var(--stone3)}
 .btn.danger{background:var(--berry); color:var(--edge)}
+.resetbox{border-color:var(--berry); margin-top:12px}
+.market{background:var(--stone2); border:2px solid var(--edge); border-radius:6px; padding:8px; margin-bottom:8px; display:grid; gap:4px}
+.mrow{display:flex; align-items:center; gap:8px}
+.mrow>span:first-of-type{flex:1; font-size:13px}
+.mrow small{flex:1; color:var(--ink2); font-size:11px}
+.trend{font-weight:900; font-size:12px; font-variant-numeric:tabular-nums; color:var(--ink2)}
+.trend.up{color:var(--leaf)} .trend.down{color:var(--berry)}
+.spark{width:100%; height:30px; display:block}
+.spark polyline{fill:none; stroke:var(--sun); stroke-width:2; vector-effect:non-scaling-stroke}
+.spark .base{stroke:var(--ink3); stroke-dasharray:3 3; stroke-width:1; vector-effect:non-scaling-stroke}
+.spark circle{fill:var(--sun)}
+.ctabs{display:flex; gap:6px; margin:6px 0 10px}
 .rating{display:flex; align-items:center; gap:12px; padding:4px 0 10px; border-bottom:1px solid var(--stone3); margin-bottom:4px}
 .rating .bigstars{margin:0; font-size:30px}
 .rating small{display:block; color:var(--ink2); font-size:11px; line-height:1.3}
@@ -916,7 +928,8 @@ function openShop(){
 }
 let pick={mode:'campaign',level:1};
 function openModes(forceCreative){
-  pick={mode:forceCreative||S.mode==='build'?'creative':S.mode,level:S.level||1,ind:S.B?S.B.ind:'food'};
+  pick={mode:forceCreative||S.mode==='build'?'creative':S.mode,level:S.level||1,ind:S.B?S.B.ind:'food',
+    sub:forceCreative==='sandbox'||(S.B&&!S.B.lvl&&S.mode==='build')?'sandbox':'challenge',chal:S.B&&S.B.lvl?S.B.lvl:nextChal()};
   renderModes();
 }
 function indChain(I,s=26){ return `<div class="indchain">${['src','fac','wh','shop'].map((t,i)=>`${i?'<em>&gt;</em>':''}<span>${ic(t==='src'?I.raw:t==='fac'?'factory':t==='wh'?'crate':'house',s)}${I.b[t]}</span>`).join('')}</div>`; }
@@ -924,12 +937,16 @@ function renderModes(){
   let h=`<h3 id="mTitle">Levels and modes</h3><p class="sub">Prototype build: every level is open so you can preview each one.</p><h4>Mode</h4><div class="cards">`+
     Object.entries(MODES).map(([id,m])=>`<button class="card" data-pmode="${id}" aria-pressed="${pick.mode===id}"><b>${m.name}</b><p>${m.desc}</p></button>`).join('')+`</div>`;
   if(pick.mode==='campaign') h+=`<h4>Campaign level</h4><div class="levels">`+LEVELS.slice(1).map(L=>`<button class="lvbtn" data-plevel="${L.n}" aria-pressed="${pick.level===L.n}"><span class="lvl-chip">L${L.n}</span><b>${L.title} <span class="stars">${starText(bestStars(L.n))}</span></b><small>${L.concept} · goal ${L.goal}</small></button>`).join('')+`</div>`;
-  if(pick.mode==='creative') h+=`<h4>Pick an industry</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p>
+  if(pick.mode==='creative') h+=`<div class="ctabs" role="tablist"><button class="tab" role="tab" data-csub="challenge" aria-selected="${pick.sub==='challenge'}">Challenges</button><button class="tab" role="tab" data-csub="sandbox" aria-selected="${pick.sub!=='challenge'}">Sandbox (free build)</button></div>`;
+  if(pick.mode==='creative'&&pick.sub==='challenge') h+=`<div class="levels">`+CHALLENGES.slice(1).map(L=>`<button class="lvbtn" data-pchal="${L.n}" aria-pressed="${pick.chal===L.n}"><span class="lvl-chip">C${L.n}</span><b>${L.title} <span class="stars">${starText(chalBest(L.n))}</span></b><small>${INDUSTRIES[L.ind].name} · ${L.budget} coins · ${L.days} days${L.disrupt?' · disruptions':''}</small></button>`).join('')+`</div>`;
+  if(pick.mode==='creative'&&pick.sub!=='challenge') h+=`<h4>Pick an industry</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p>
     <div class="row"><span class="tag ${I.perish?(I.life<=35?'bad':''):'good'}">${I.perish?(I.life<=35?'Spoils very fast':'Spoils'):'Never spoils'}</span>${prof()&&prof().best&&prof().best[id]?`<small class="fine" style="margin:0">Best ${prof().best[id]} pts</small>`:''}</div></button>`).join('')+`</div>`;
-  const pk=pick.mode==='creative'?'build_'+pick.ind:pick.mode, saved=prof()&&prof().slots[pk]&&slotKey()!==pk?prof().slots[pk]:null;
-  const cont=saved?`<button class="btn go" data-pcontinue="${pk}">Continue ${saved.mode==='campaign'?'Level '+saved.level:saved.mode==='build'?'my network':'my team'}</button>`:'';
+  const isChal=pick.mode==='creative'&&pick.sub==='challenge';
+  const pk=isChal?'chal_'+pick.chal:pick.mode==='creative'?'build_'+pick.ind:pick.mode, saved=prof()&&prof().slots[pk]&&slotKey()!==pk?prof().slots[pk]:null;
+  const cont=saved?`<button class="btn go" data-pcontinue="${pk}">Continue ${isChal?'challenge':saved.mode==='campaign'?'Level '+saved.level:saved.mode==='build'?'my network':'my team'}</button>`:'';
   const warn=prof()?'Starting over replaces your saved game for this mode.':'Your current progress on this screen will reset.';
-  if(pick.mode==='creative') h+=`<div class="summary"><p>${saved?'You have a saved network here':'Starting Creative: '+INDUSTRIES[pick.ind].title}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn" data-startempty>Empty land</button><button class="btn ${saved?'':'go'}" data-start>Start with an example</button></span></div>`;
+  if(isChal){ const L=CHALLENGES[pick.chal]; h+=`<div class="summary"><p>Challenge ${L.n}: ${L.title}<small>${L.intro} Goal: ${goalShort(L)}.</small></p><span class="hud-btns">${cont}<button class="btn ${saved?'':'go'}" data-cstart="${L.n}">${saved?'Start over':'Start challenge'}</button></span></div>`; }
+  else if(pick.mode==='creative') h+=`<div class="summary"><p>${saved?'You have a saved network here':'Starting Creative: '+INDUSTRIES[pick.ind].title}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn" data-startempty>Empty land</button><button class="btn ${saved?'':'go'}" data-start>Start with an example</button></span></div>`;
   else h+=`<div class="summary"><p>${saved?(pick.mode==='campaign'?`You have a saved game at Level ${saved.level}`:'You have a saved team game'):'Starting '+(pick.mode==='campaign'?'Level '+pick.level+': '+LEVELS[pick.level].title:MODES[pick.mode].name+' mode')}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn ${saved?'':'go'}" data-start>${saved?'Start '+(pick.mode==='campaign'?'Level '+pick.level:'over'):'Start'}</button></span></div>`;
   if(S.mode!=='build') h+=`<h4>Preview a disruption now</h4><div class="hud-btns"><button class="btn" data-ev="bridge">Wash out the bridge</button><button class="btn" data-ev="truck">Break a vehicle</button><button class="btn" data-ev="storm">Send a storm</button><button class="btn" data-ev="heat">Heat wave</button><button class="btn" data-ev="festival">Village festival</button></div>`;
   else h+=`<h4>Preview a disruption now</h4><div class="hud-btns">${Object.entries(BEVENTS).map(([k,E])=>`<button class="btn" data-bev="${k}">${E.title.replace('!','')}</button>`).join('')}</div>`;
@@ -981,6 +998,8 @@ on('click','#mBody',e=>{
   else if(d.pmode){pick.mode=d.pmode; renderModes();}
   else if(d.plevel){pick.level=+d.plevel; renderModes();}
   else if(d.pind){pick.ind=d.pind; renderModes();}
+  else if(d.csub){pick.sub=d.csub; renderModes();}
+  else if(d.pchal){pick.chal=+d.pchal; renderModes();}
   else if(d.start!=null||d.startempty!=null){save(); closeModal(); const v=S.voice; if(pick.mode==='creative') newBuild(pick.ind,d.start!=null); else newGame(pick.mode,pick.level); S.voice=v; save();}
   else if(d.pcontinue){save(); closeModal(); const v=S.voice; if(loadSlot(d.pcontinue)){ S.voice=v; say(`Welcome back! ${resumeLine()}`,null,true); save(); }}
   else if(d.ev){closeModal(); triggerEvent(d.ev);}
@@ -1256,6 +1275,33 @@ const INDUSTRIES={
   electronics:{name:'Electronics',title:'Gadget network',raw:'sand',product:'gadget',need:3,time:5,rate:.05,ground:'#e8d295',draw:'sand',
     b:{src:'Sand quarry',fac:'Chip factory',wh:'Warehouse',shop:'Gadget store'},facCol:'#7f8a99',whCol:'#c58b4e',shopCol:'#2b3038',
     fact:'Tablets never spoil, but they take lots of sand and many steps to make, so each one sells for a lot.'}};
+// ---- Creative challenges: each sets an industry, a budget, rules and a goal to reach by a day limit ----
+const BPRICE={road:1,src:8,fac:15,wh:10,shop:6};   // coins to build in a challenge (a road on water is a bridge: 4×)
+const CHALLENGES=[null,
+  {n:1,title:'First network',ind:'food',budget:45,days:4,goal:{deliver:15},disrupt:false,vol:.6,news:false,
+    intro:'Build your first bakery network on a budget. Every building costs coins, so plan before you build!'},
+  {n:2,title:'Small farm, big town',ind:'dairy',budget:40,days:5,goal:{deliver:18,saved:.8},max:{src:2},town:[[12,3],[13,8]],noShop:true,disrupt:false,vol:.8,news:true,
+    intro:'Only 2 dairy farms allowed, and the towns are already built. Get fresh cheese to both before it spoils!'},
+  {n:3,title:'River crossing',ind:'seafood',budget:55,days:5,goal:{deliver:16,saved:.85},terrain:'river',town:[[13,5]],noShop:true,disrupt:true,evGap:55,vol:.8,news:true,
+    intro:'The fish market is across the river. Bridges cost 4 coins per block, and fish spoils fast!'},
+  {n:4,title:"Valentine's week",ind:'flowers',budget:50,days:5,goal:{coins:120},disrupt:false,vol:1.5,news:true,
+    intro:'Flower prices jump around a lot this week. Keep bouquets in the cool room and sell when prices are high.'},
+  {n:5,title:'Summer juice stand',ind:'fruit',budget:45,days:6,goal:{coins:140},disrupt:true,evGap:55,vol:1.2,news:true,
+    intro:'Juice sells best in summer. Spend carefully, keep running costs low, and finish with money in the bank.'},
+  {n:6,title:'Mountain workshop',ind:'furniture',budget:60,days:6,goal:{deliver:22},terrain:'rocks',disrupt:true,evGap:45,vol:.8,news:true,
+    intro:'Rocks block the way. Find a route through the gaps and keep your sawmill busy.'},
+  {n:7,title:'Fashion swings',ind:'clothing',budget:55,days:6,goal:{coins:160},max:{fac:2},disrupt:true,evGap:45,vol:1.7,news:true,
+    intro:'Clothing prices swing wildly, and only 2 textile mills are allowed. Sell smart, not just fast.'},
+  {n:8,title:'Gadget empire',ind:'electronics',budget:70,days:7,goal:{coins:230},disrupt:true,evGap:32,vol:1.3,news:true,
+    intro:'The big one: pricey factories, frequent disruptions and a jumpy market. Build a network that can take a hit.'}];
+const LAST_CHAL=CHALLENGES.length-1;
+function makeTerrain(kind){
+  const t={};
+  if(kind==='river') for(let y=0;y<12;y++){ t['9,'+y]='water'; if(y>3&&y<9) t['10,'+y]='water'; }
+  if(kind==='rocks'){ for(let y=0;y<12;y++){ if(y!==2&&y!==9) t['5,'+y]='rock'; if(y!==6) t['10,'+y]='rock'; }
+    [[2,0],[3,11],[7,1],[8,10],[13,0],[14,11],[12,4]].forEach(([x,y])=>t[x+','+y]='rock'); }
+  return t;
+}
 const PLURAL={bread:'bread',chair:'chairs',shirt:'T-shirts',toy:'robot toys',wheat:'wheat',wood:'wood',cotton:'cotton',ore:'ore',
   milk:'milk',cheese:'cheese',fish:'fish',fillet:'fish fillets',flower:'flowers',bouquet:'bouquets',apple:'apples',juice:'juice',sand:'sand',gadget:'tablets'};
 const BCOST={src:1,fac:3,wh:2,shop:1,road:0};
@@ -1270,18 +1316,93 @@ const iconFor=t=>t==='src'?IND().raw:t==='fac'?'factory':t==='wh'?'crate':t==='s
 const keyXY=k=>k.split(',').map(Number);
 const shopMood=c=>c.demand<3.5?'happy':c.demand<6.5?'ok':'sad';
 
-function newBuild(ind,example){
-  const voice=S&&S.voice;
-  S={mode:'build',level:0,t:0,day:1,coins:0,hearts:0,waste:0,said:{},paused:false,tip:'',voice,
+function newBuild(ind,example,chal){
+  const voice=S&&S.voice, L=chal?CHALLENGES[chal]:null;
+  if(L) ind=L.ind;
+  S={mode:'build',level:0,t:0,day:1,coins:L?L.budget:0,hearts:0,waste:0,said:{},paused:false,tip:'',voice,
      B:{ind,cells:{},trucks:[],tool:example?'inspect':'road',sel:null,made:0,delivered:0,rushUntil:0,nextRush:40,lastInsight:'',insightT:10,dispT:0,hover:null,
-        spoiled:0,freshSum:0,freshN:0,score:0,ev:null,nextEv:example?35:60,lastEv:null,survived:0,evDeliv:0,disrupt:true},stats:{}};
+        spoiled:0,freshSum:0,freshN:0,score:0,ev:null,nextEv:example?35:60,lastEv:null,survived:0,evDeliv:0,disrupt:true,
+        lvl:chal||0,terrain:{},hold:false,spent:0,mkt:{f:1,df:1,hist:[],t:0,news:null,newsUntil:0,nextNews:40}},stats:{}};
   CFG=cfgFor('build');
-  if(example) loadExample();
-  initGuide(example?'build_example':'build_empty');
+  if(L){
+    const B=S.B; B.terrain=makeTerrain(L.terrain); B.disrupt=!!L.disrupt; B.nextEv=L.evGap||50; B.tool='src';
+    (L.town||[]).forEach(([x,y])=>{ const c=mkCell('shop'); c.fixed=true; B.cells[x+','+y]=c; });
+  } else if(example) loadExample();
+  initGuide(L?'chal':example?'build_example':'build_empty');
   buildUI();
   const I=IND();
-  say(example?`Here's a starter ${I.name.toLowerCase()} network. Watch the trucks, then make it better! ${I.fact}`
+  say(L?`Challenge ${L.n}: ${L.title}! ${L.intro} You have ${L.budget} coins.`
+    :example?`Here's a starter ${I.name.toLowerCase()} network. Watch the trucks, then make it better! ${I.fact}`
     :`Empty land! Build a ${I.b.src}, a ${I.b.fac} and a ${I.b.shop}, then join them with roads.`,null,true);
+}
+const CHAL=()=>S.B&&S.B.lvl?CHALLENGES[S.B.lvl]:null;
+const chalBest=n=>{ const p=prof(); return p&&p.cstars?p.cstars[n]||0:0; };
+const nextChal=()=>{ for(let n=1;n<=LAST_CHAL;n++) if(!chalBest(n)) return n; return 1; };
+function goalShort(L){ const g=L.goal, p=[]; if(g.deliver) p.push(`deliver ${g.deliver} ${PLURAL[INDUSTRIES[L.ind].product]}`); if(g.saved) p.push(`save ${Math.round(g.saved*100)}% from spoiling`); if(g.coins) p.push(`have ${g.coins} coins`);
+  return p.join(', ')+` by Day ${L.days}`; }
+on('click','[data-cstart]',(e,t)=>{ save(); closeModal(); const v=S.voice; newBuild(null,false,+t.dataset.cstart); S.voice=v; save(); });
+on('click','[data-chals]',()=>{ closeModal(); openModes(true); });
+// market: price and demand drift all the time, pushed by shop demand and by news
+const curPrice=()=>Math.max(1,Math.round(ITEMS[IND().product].price*(S.B.mkt?S.B.mkt.f:1)));
+function tickMarket(dt){
+  const B=S.B, m=B.mkt, L=CHAL(), I=IND(), vol=L?L.vol:1; m.t+=dt;
+  if(m.t<2) return; m.t=0;
+  const shops=lists().shop, avgD=shops.length?shops.reduce((s,k)=>s+B.cells[k].demand,0)/shops.length:5;
+  const push=S.t<m.newsUntil&&m.news?m.news.dir:0;
+  m.f+=(Math.random()-.5)*.09*vol+(avgD-5)/5*.02+(1-m.f)*.04+push*.07;
+  m.f=Math.min(2,Math.max(.5,m.f));
+  m.df+=(Math.random()-.5)*.07*vol+(1-m.df)*.05+(push&&m.news.demand?push*.06:0);
+  m.df=Math.min(1.7,Math.max(.6,m.df));
+  m.hist.push(curPrice()); if(m.hist.length>40) m.hist.shift();
+  if((L?L.news:true)&&S.t>=m.nextNews){
+    const p=PLURAL[I.product], N=[
+      {dir:1,text:`${ITEMS[I.product].name} is trending! Prices are climbing. Good time to sell.`},
+      {dir:-1,text:`A big store is selling cheap ${p}. Prices are falling. Maybe hold stock for later.`},
+      {dir:1,demand:true,text:`Holiday weekend! More shoppers want ${p} right now.`},
+      {dir:-1,demand:true,text:`Rainy week. Fewer shoppers are out buying ${p}.`}];
+    m.news=N[Math.floor(Math.random()*N.length)]; m.newsUntil=S.t+18; m.nextNews=S.t+35+Math.random()*30;
+    say('Market news: '+m.news.text);
+  }
+}
+function chalGoalMet(){ const L=CHAL(), g=L.goal, B=S.B;
+  return (!g.deliver||B.delivered>=g.deliver)&&(!g.saved||savedRate()>=g.saved)&&(!g.coins||S.coins>=g.coins); }
+function chalGoalText(short){ const L=CHAL(), g=L.goal, B=S.B, parts=[];
+  if(g.deliver) parts.push(short?`Deliver ${g.deliver}`:`Deliver ${Math.min(B.delivered,g.deliver)} / ${g.deliver} ${PLURAL[IND().product]}`);
+  if(g.saved) parts.push(short?`save ${Math.round(g.saved*100)}%`:`Save at least ${Math.round(g.saved*100)}% from spoiling (now ${Math.round(savedRate()*100)}%)`);
+  if(g.coins) parts.push(short?`have ${g.coins} coins`:`Have ${g.coins} coins in the bank (now ${S.coins})`);
+  return parts.join(short?' · ':'. ')+(short?` by Day ${L.days}`:`. Finish by the end of Day ${L.days}.`); }
+function chalProgress(){ const g=CHAL().goal, B=S.B; const fs=[];
+  if(g.deliver) fs.push(Math.min(1,B.delivered/g.deliver)); if(g.coins) fs.push(Math.min(1,Math.max(0,S.coins)/g.coins)); if(g.saved) fs.push(savedRate()>=g.saved?1:savedRate()/g.saved);
+  return fs.length?Math.min(...fs):0; }
+function chalStars(){ const d=CHAL().days; return S.day<=Math.ceil(d*.6)?3:S.day<=Math.ceil(d*.85)?2:1; }
+function chalRules(){ const L=CHAL(), b=IND().b, r=[`Budget ${L.budget} coins`, 'Buildings cost coins to build and to run each day'];
+  if(L.max) for(const t in L.max) r.push(`At most ${L.max[t]} ${pl(b[t],L.max[t])}`);
+  if(L.noShop) r.push('The towns are already built');
+  if(L.terrain==='river') r.push('Bridges over water cost 4× a road');
+  if(L.terrain==='rocks') r.push('Rocks block building');
+  r.push(L.disrupt?'Disruptions are on':'No disruptions'); if(L.vol>1.2) r.push('Very jumpy prices');
+  return r; }
+function openChallengeDone(){
+  const L=CHAL(), stars=S.cstars||(S.cstars=chalStars()), p=prof();
+  if(p){ p.cstars=p.cstars||{}; p.cstars[L.n]=Math.max(p.cstars[L.n]||0,stars); } save();
+  const nx=L.n<LAST_CHAL?CHALLENGES[L.n+1]:null;
+  openModal('done',`<h3 id="mTitle">Challenge ${L.n} complete!</h3><p class="bigstars" aria-label="${stars} of 3 stars">${starText(stars)}</p>
+    <p class="sub">${L.title}: done on Day ${S.day} of ${L.days}. ${stars<3?`For 3 stars, finish by Day ${Math.ceil(L.days*.6)}.`:'Perfect run!'}</p>
+    <div class="cards"><div class="card"><div class="row">${ic('coin',28)}<span class="num">${S.coins}</span></div><p>Coins in the bank</p></div>
+    <div class="card"><div class="row">${ic(IND().product,28)}<span class="num">${S.B.delivered}</span></div><p>Delivered</p></div>
+    <div class="card"><div class="row">${ic('dozer',28)}<span class="num">${S.B.spent}</span></div><p>Coins spent building</p></div></div>
+    <div class="summary"><p>${nx?`Next: Challenge ${nx.n}, ${nx.title}`:'You beat every challenge!'}<small>${nx?INDUSTRIES[nx.ind].name+' · '+nx.intro:'Try the Sandbox and build anything you like.'}</small></p>
+    <span class="hud-btns"><button class="btn" data-chals>All challenges</button>${nx?`<button class="btn go" data-cstart="${nx.n}">Next challenge</button>`:''}</span></div>`);
+}
+function openChallengeOver(){
+  const o=S.over, L=CHAL(), b=IND().b;
+  const why=o.reason==='bankrupt'?`You ran out of coins. Running costs are paid every day, so a big network needs to earn its keep.`
+    :`Day ${L.days} ended before you reached the goal: ${chalGoalText(true).toLowerCase()}.`;
+  const fix=o.reason==='bankrupt'?`Build fewer, cheaper buildings at first, and add more once coins are coming in.`
+    :`Connect everything early and keep trucks busy. ${CHALLENGES[L.n].goal.saved?`Put a ${b.wh} near each ${b.shop} so goods stay fresh.`:'A second factory doubles your output.'}`;
+  openModal('over',`<h3 id="mTitle">${o.reason==='bankrupt'?'Out of money!':'Time is up!'}</h3><p class="sub">${why}</p>
+    <div class="summary"><p>Try this: ${fix}<small>Try again restarts Challenge ${L.n} from the beginning.</small></p>
+    <span class="hud-btns"><button class="btn" data-chals>All challenges</button><button class="btn go" data-cstart="${L.n}">Try again</button></span></div>`);
 }
 function mkCell(type){ return {type,buf:type==='src'?1:0,t:0,raw:0,out:[],items:[],crafting:0,demand:type==='shop'?5:0,busy:false,incoming:0}; }
 function loadExample(){
@@ -1327,6 +1448,8 @@ function dispatch(){
       if(!t){ t=bestShop(k); if(t) n=Math.min(n,Math.floor(room(C[t.key]))); }
       if(t&&n>0) send(k,t,takeOldest(c,'out',n));
     } else if(c.type==='wh'&&c.items.length){
+      // "hold stock" keeps goods in storage while prices are below normal (spoiling goods still go if they're getting old)
+      if(S.B.hold&&S.B.mkt&&S.B.mkt.f<.95&&!(I.perish&&c.items.some(it=>it.fresh<.4))) continue;
       const t=bestShop(k); if(t){ const n=Math.min(c.items.length,4,Math.floor(room(C[t.key]))); if(n>0) send(k,t,takeOldest(c,'items',n)); }
     }
   }
@@ -1345,13 +1468,13 @@ function bArrive(t){
       if(it.fresh<=0){ w++; continue; }
       if(c.demand<1){ w++; continue; }
       c.demand--; B.delivered++; bump('bDelivered'); if(B.ev) B.evDeliv++;
-      const price=ITEMS[it.k].price;
+      const price=curPrice();
       if(I.perish){ const f=it.fresh; B.freshSum+=f; B.freshN++;
         coins+=Math.max(1,Math.round(price*(.5+.5*f))); S.hearts+=f>=.85?3:f>=.5?2:1; pts+=f>=.85?15:f>=.5?10:5; if(f>=.85) superFresh++; }
       else { coins+=price; S.hearts+=2; pts+=10; }
       if(B.ev) pts+=5;
     }
-    S.coins+=coins; S.waste+=w; B.score+=pts;
+    S.coins+=coins; B.earned=(B.earned||0)+coins; S.waste+=w; B.score+=pts;
     if(coins) floatAt(x+.5,y+.3,`+${coins} coins`,'#ffc83d');
     if(superFresh) floatAt(x+.5,y-.2,`Super fresh! +${superFresh*15}`,'#9ff59a');
     if(w) floatAt(x+.5,y+.9,`${w} wasted`,'#ff8a95');
@@ -1443,6 +1566,7 @@ function loseBEvent(){
   B.ev=null; refresh(); openGameOver();
 }
 function openGameOver(){
+  if(S.over&&S.over.reason) return openChallengeOver();
   const o=S.over, B=S.B, b=IND().b, E=BEVENTS[o.type], O=EVOBJ[o.type];
   openModal('over',`<h3 id="mTitle">Network down!</h3><p class="sub">${E.title} You needed to <b>${O.text.toLowerCase()}</b>, but time ran out.</p>
     <div class="cards"><div class="card"><div class="row">${ic('coin',28)}<span class="num">${o.score}</span></div><p>Points</p></div>
@@ -1462,11 +1586,17 @@ function retryBEvent(){
 }
 const evIs=(type,k)=>S.B.ev&&S.B.ev.type===type&&(k===undefined||S.B.ev.target===k);
 function tickBuild(dt){
-  if(S.paused||S.over) return;
-  const B=S.B, C=B.cells, I=IND(); S.t+=dt;
+  if(S.paused||S.over||S.done) return;
+  const B=S.B, C=B.cells, I=IND(), CL=CHAL(); S.t+=dt;
   const day=Math.floor(S.t/40)+1;
   if(day!==S.day){ const o=season(); S.day=day; const n=season();
+    if(CL){ const cost=econ().cost; if(cost){ S.coins-=cost; floatAt(8,2,`-${cost} running costs`,'#ffb3a0'); say('A new day: your buildings cost coins to run. Make sure your network earns more than it costs!','chalrun'); }
+      if(S.coins<0){ S.over={reason:'bankrupt'}; refresh(); return openGameOver(); }
+      if(S.day>CL.days){ S.over={reason:'time'}; refresh(); return openGameOver(); }
+      if(S.day===CL.days) say(`Last day! ${chalGoalText(true)}.`); }
     if(I.seasonM&&n!==o) say(`It's ${n.name}! ${(I.seasonTip&&I.seasonTip[n.name])||'Demand shifts with the season.'}`); }
+  tickMarket(dt);
+  if(CL&&chalGoalMet()){ S.done=true; refresh(); return openChallengeDone(); }
   if(I.rush&&S.t>=B.nextRush){ B.rushUntil=S.t+15; B.nextRush=S.t+60; say(I.rushMsg||'Rush time! Everyone wants more right now.'); }
   // disruptions
   if(B.disrupt!==false){
@@ -1492,7 +1622,7 @@ function tickBuild(dt){
       c.out=spoil(c.out,1);
     }
     else if(c.type==='wh') c.items=spoil(c.items,evIs('power',k)?1:1/3);
-    else if(c.type==='shop'){ const m=(I.seasonM?I.seasonM[season().name]:1)*(rush?(evIs('surge')?3:4):1); c.demand=Math.min(10,c.demand+I.rate*m*dt); }
+    else if(c.type==='shop'){ const m=(I.seasonM?I.seasonM[season().name]:1)*(rush?(evIs('surge')?3:4):1)*(B.mkt?B.mkt.df:1); c.demand=Math.min(10,c.demand+I.rate*m*dt); }
   }
   B.trucks.forEach(t=>t.cargo=spoil(t.cargo,1));
   if(spoiled){ S.waste+=spoiled; B.spoiled=(B.spoiled||0)+spoiled; B.score=Math.max(0,(B.score||0)-5*spoiled);
@@ -1533,15 +1663,21 @@ function checks(){
   return rows.join('');
 }
 function buildBuildUI(){
-  const I=IND();
-  $('lvlChip').textContent='Creative'; $('lvlTitle').textContent=I.title; $('lvlConcept').textContent='Teaches: designing a supply network';
+  const I=IND(), CL=CHAL();
+  $('lvlChip').textContent=CL?'Challenge '+CL.n:'Sandbox'; $('lvlTitle').textContent=CL?CL.title:I.title;
+  $('lvlConcept').textContent=CL?'Goal: '+chalGoalText(true):'Teaches: designing a supply network';
   $('bIndName').textContent=I.name;
-  $('bInd').innerHTML=indChain(I)+`<p class="fine" style="margin:0">${I.need} ${PLURAL[I.raw]} make 1 ${ITEMS[I.product].name.toLowerCase()} in ${I.time}s · sells for up to ${ITEMS[I.product].price} coins</p>
+  $('bInd').innerHTML=(CL?`<ul class="checks" style="margin-bottom:10px">${chalRules().map(r=>`<li class="warn"><i>!</i><span>${r}</span></li>`).join('')}</ul>`:'')+
+    indChain(I)+`<p class="fine" style="margin:0">${I.need} ${PLURAL[I.raw]} make 1 ${ITEMS[I.product].name.toLowerCase()} in ${I.time}s · normal price ${ITEMS[I.product].price} coins, but the market moves</p>
     <p class="fine" style="margin-top:4px">${I.perish?`<span class="tag bad">Spoils in about ${I.life}s</span> 3× slower inside a ${I.b.wh}. Fresher deliveries earn more.`:'<span class="tag good">Never spoils</span>'}</p><p class="fine">${I.fact}</p>
-    <div class="btnrow"><button class="btn" data-bex>Example network</button><button class="btn" data-bclear>Clear land</button><button class="btn warn" data-bchange>Change industry</button>
-    <button class="btn" data-bdisrupt aria-pressed="${S.B.disrupt!==false}">Disruptions: ${S.B.disrupt!==false?'On':'Off'}</button></div>`;
-  const tools=[['inspect','Inspect','magnify'],['road','Road','road'],['src',I.b.src,I.raw],['fac',I.b.fac,'factory'],['wh',I.b.wh,'crate'],['shop',I.b.shop,'house'],['bulldoze','Bulldoze','dozer']];
-  $('actions').innerHTML=tools.map(([id,n,icn])=>`<button class="act tool" data-tool="${id}" aria-pressed="false">${ic(icn,28)}<span class="lbl">${n}</span><small>${BDESC[id]||BCOST[id]+' coin'+(BCOST[id]>1?'s':'')+'/day'}</small></button>`).join('');
+    <div class="btnrow">${CL?`<button class="btn warn" data-chals>All challenges</button><button class="btn" data-cstart="${CL.n}">Restart challenge</button>`
+      :`<button class="btn" data-bex>Example network</button><button class="btn" data-bclear>Clear land</button><button class="btn warn" data-bchange>Change industry</button>
+      <button class="btn" data-bdisrupt aria-pressed="${S.B.disrupt!==false}">Disruptions: ${S.B.disrupt!==false?'On':'Off'}</button>`}
+      <button class="btn" data-bhold aria-pressed="${!!S.B.hold}" title="Warehouses wait to sell while prices are below normal">Hold stock when cheap: ${S.B.hold?'On':'Off'}</button></div>`;
+  const tools=[['inspect','Inspect','magnify'],['road','Road','road'],['src',I.b.src,I.raw],['fac',I.b.fac,'factory'],['wh',I.b.wh,'crate'],['shop',I.b.shop,'house'],['bulldoze','Bulldoze','dozer']]
+    .filter(([id])=>!(CL&&CL.noShop&&id==='shop'));
+  const sub=id=>BDESC[id]&&!(CL&&id==='road')?BDESC[id]:CL?`${BPRICE[id]} coin${BPRICE[id]>1?'s':''}${id==='road'?' · bridge 4':` · ${BCOST[id]}/day`}${CL.max&&CL.max[id]!=null?` · max ${CL.max[id]}`:''}`:BCOST[id]+' coin'+(BCOST[id]>1?'s':'')+'/day';
+  $('actions').innerHTML=tools.map(([id,n,icn])=>`<button class="act tool" data-tool="${id}" aria-pressed="false">${ic(icn,28)}<span class="lbl">${n}</span><small>${sub(id)}</small></button>`).join('');
   refresh();
 }
 function inspectHTML(){
@@ -1557,10 +1693,12 @@ function inspectHTML(){
   return h+`<div class="btnrow"><button class="btn" data-bremove>Remove</button></div>`;
 }
 function refreshBuild(){
-  const B=S.B, C=B.cells, I=IND(), L=lists();
+  const B=S.B, C=B.cells, I=IND(), L=lists(), CL=CHAL();
   const avg=L.shop.length?L.shop.reduce((s,k)=>s+C[k].demand,0)/L.shop.length:10;
-  $('coins').textContent=S.coins; $('goalText').textContent=S.hearts; $('goalFill').style.width=Math.round(100-avg*10)+'%';
-  $('day').textContent=`Day ${S.day} · ${season().name}`;
+  $('coins').textContent=S.coins;
+  if(CL){ $('goalText').textContent=Math.round(chalProgress()*100)+'%'; $('goalFill').style.width=Math.round(chalProgress()*100)+'%'; }
+  else { $('goalText').textContent=S.hearts; $('goalFill').style.width=Math.round(100-avg*10)+'%'; }
+  $('day').textContent=CL?`Day ${S.day} of ${CL.days} · ${season().name}`:`Day ${S.day} · ${season().name}`;
   $('btnPause').textContent=S.paused?'Resume':'Pause'; $('pausedLayer').hidden=!S.paused;
   document.querySelectorAll('#actions .tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===B.tool));
   setHTML('bChecks',checks());
@@ -1573,7 +1711,13 @@ function refreshBuild(){
   if(I.perish) rows.push(['face_sad','Spoiled',B.spoiled],['face_happy','Saved from spoiling',Math.round(savedRate()*100)+'%'],
     ['face_ok','Average freshness',B.freshN?Math.round(B.freshSum/B.freshN*100)+'%':'–']);
   rows.push(['truck','Trucks on the road',B.trucks.length],['dozer','Disruptions survived',B.survived],['coin','Coins earned',S.coins]);
-  setHTML('bStats',`<div class="rating"><span class="bigstars" aria-label="${stars} of 3 stars">${stars?starText(stars):'☆☆☆'}</span>
+  const m=B.mkt||{f:1,df:1,hist:[]}, pr=curPrice(), base=ITEMS[I.product].price, chg=Math.round((m.f-1)*100), h=m.hist.length>1?m.hist:[pr,pr];
+  const hi=Math.max(...h,base), lo=Math.min(...h,base), sx=i=>(i/(h.length-1)*120).toFixed(1), sy=v=>(26-(v-lo)/Math.max(1,hi-lo)*22).toFixed(1);
+  const spark=`<svg class="spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="120" y1="${sy(base)}" y2="${sy(base)}" class="base"/><polyline points="${h.map((v,i)=>sx(i)+','+sy(v)).join(' ')}"/><circle cx="120" cy="${sy(h[h.length-1])}" r="2.5"/></svg>`;
+  const dem=m.df>1.15?'High':m.df<.85?'Low':'Normal';
+  const market=`<div class="market"><div class="mrow">${ic(I.product,22)}<span>Market price</span><b class="num">${pr}</b><span class="trend ${chg>3?'up':chg<-3?'down':''}">${chg>3?'▲':chg<-3?'▼':'•'} ${chg>0?'+':''}${chg}%</span></div>${spark}
+    <div class="mrow"><small>Normal price ${base} · Shopper demand: <b>${dem}</b> ${m.df>1.15?'▲':m.df<.85?'▼':''}</small>${S.t<m.newsUntil&&m.news?`<span class="tag ${m.news.dir>0?'good':'bad'}">News</span>`:''}</div></div>`;
+  setHTML('bStats',market+`<div class="rating"><span class="bigstars" aria-label="${stars} of 3 stars">${stars?starText(stars):'☆☆☆'}</span>
     <span><b class="num">${B.score}</b> points<small>${I.perish?(B.delivered+B.spoiled<5?'Deliver 5 goods to get a rating':'Rating = how much you save from spoiling'):'Rating = how many goods you deliver'} · best ${best}</small></span></div>`+
     rows.map(([i,l,v])=>`<div class="srow">${ic(i,22)}<span>${l}</span><span class="num">${v}</span></div>`).join('')+
     `<p class="fine">Running cost ${cost} coins/day · earning about ${perDay}/day <span class="tag ${perDay>=cost?'good':'bad'}">${perDay>=cost?'Profitable':'Costs more than it earns'}</span></p>`);
@@ -1597,10 +1741,22 @@ function tipOnPlace(t){
        shop:`${b.shop} open! Shoppers here want ${PLURAL[I.product]}.`}[t],'place_'+t);
 }
 function bApply(x,y,drag){
-  const B=S.B, k=x+','+y, c=B.cells[k], tool=B.tool;
+  const B=S.B, k=x+','+y, c=B.cells[k], tool=B.tool, CL=CHAL(), ter=B.terrain&&B.terrain[k];
+  if(S.over||S.done) return;
   if(tool==='inspect'){ if(!drag){ B.sel=c&&c.type!=='road'?k:null; if(c&&c.type==='fac') bump('inspFac'); refresh(); } return; }
-  if(tool==='bulldoze'){ if(c){ delete B.cells[k]; if(B.sel===k) B.sel=null; refresh(); } return; }
+  if(tool==='bulldoze'){ if(c){ if(c.fixed){ if(!drag) say('That town was here first. You can’t remove it.'); return; }
+      if(CL){ const back=Math.floor(BPRICE[c.type]*(ter==='water'?4:1)/2); S.coins+=back; if(back) floatAt(x+.5,y+.5,`+${back} back`,'#ffc83d'); }
+      delete B.cells[k]; if(B.sel===k) B.sel=null; refresh(); } return; }
   if(c){ if(!drag) say("That spot is taken. Use Bulldoze to clear it first."); return; }
+  if(ter==='rock'){ if(!drag) say('Rocks here. Build somewhere else.'); return; }
+  if(ter==='water'&&tool!=='road'){ if(!drag) say('Only roads can go on water. They become bridges.'); return; }
+  if(CL){
+    if(tool==='shop'&&CL.noShop){ if(!drag) say('The towns are already built here. Connect to them instead.'); return; }
+    if(CL.max&&CL.max[tool]!=null&&lists()[tool].length>=CL.max[tool]){ if(!drag) say(`This challenge allows only ${CL.max[tool]} ${pl(bName(tool),CL.max[tool])}.`); return; }
+    const price=BPRICE[tool]*(ter==='water'?4:1);
+    if(S.coins<price){ if(!drag) say(`Not enough coins! A ${ter==='water'?'bridge':bName(tool)} costs ${price}. Deliver goods to earn more.`); return; }
+    S.coins-=price; B.spent=(B.spent||0)+price; floatAt(x+.5,y+.5,`-${price}`,'#ffb3a0');
+  }
   B.cells[k]=mkCell(tool);
   if(tool!=='road'){ B.sel=k; tipOnPlace(tool); }
   refresh();
@@ -1619,7 +1775,9 @@ function bMove(e){
   let txt;
   if(B.tool==='inspect') txt=c&&c.type!=='road'?`${bName(c.type)} · tap to inspect`:'Tap a building to inspect it';
   else if(B.tool==='bulldoze') txt=c?`Remove ${bName(c.type)}`:'Nothing to remove here';
-  else txt=B.cells[k]?'This spot is taken':`Place ${bName(B.tool)}${B.tool==='road'?' · drag to draw':''}`;
+  else { const ter=B.terrain&&B.terrain[k], CL=CHAL();
+    txt=B.cells[k]?'This spot is taken':ter==='rock'?'Rocks: can’t build here':ter==='water'&&B.tool!=='road'?'Water: only roads (bridges)'
+      :`Place ${ter==='water'?'bridge':bName(B.tool)}${CL?` · ${BPRICE[B.tool]*(ter==='water'?4:1)} coins`:''}${B.tool==='road'?' · drag to draw':''}`; }
   const r=worldEl.getBoundingClientRect(); hoverEl.hidden=false; hoverEl.textContent=txt;
   hoverEl.style.left=Math.min(Math.max(e.clientX-r.left,90),r.width-90)+'px'; hoverEl.style.top=(e.clientY-r.top)+'px';
 }
@@ -1627,10 +1785,12 @@ on('click','#bInd',e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.bex!=null){ loadExample(); say(`Example ${IND().name.toLowerCase()} network loaded. Can you make it faster?`); refresh(); }
   else if(b.dataset.bclear!=null){ S.B.cells={}; S.B.trucks=[]; S.B.sel=null; S.B.tool='src'; say(`Clear land! Start with a ${IND().b.src}.`); refresh(); }
   else if(b.dataset.bchange!=null) openModes(true);
+  else if(b.dataset.bhold!=null){ S.B.hold=!S.B.hold; b.setAttribute('aria-pressed',S.B.hold); b.textContent='Hold stock when cheap: '+(S.B.hold?'On':'Off');
+    say(S.B.hold?`Your ${pl(IND().b.wh,2)} will wait for better prices before selling. Careful: goods that spoil can't wait forever!`:'Your warehouses sell straight away again.'); refresh(); }
   else if(b.dataset.bdisrupt!=null){ S.B.disrupt=S.B.disrupt===false; if(!S.B.disrupt) S.B.ev=null; else S.B.nextEv=S.t+30;
     b.setAttribute('aria-pressed',S.B.disrupt); b.textContent='Disruptions: '+(S.B.disrupt?'On':'Off');
     say(S.B.disrupt?'Disruptions are on. Floods, breakdowns and power cuts will test your network, so build backups!':'Disruptions are off. Build in peace.'); refresh(); } });
-on('click','#bInspect',e=>{ if(e.target.closest('[data-bremove]')&&S.B.sel){ delete S.B.cells[S.B.sel]; S.B.sel=null; refresh(); } });
+on('click','#bInspect',e=>{ if(e.target.closest('[data-bremove]')&&S.B.sel){ const [x,y]=keyXY(S.B.sel), t=S.B.tool; S.B.tool='bulldoze'; bApply(x,y,false); S.B.tool=t; refresh(); } });
 
 function drawBCell(x,y,c,time){
   const I=IND();
@@ -1674,19 +1834,26 @@ function drawBuild(time){
   for(let y=0;y<MH;y++) for(let x=0;x<MW;x++){
     const c=C[x+','+y], pts=[P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)], hv=hash(x,y);
     let col=(x+y)%2?'#86d061':'#7cc757';
-    if(c&&c.type==='road') col=evIs('flood',x+','+y)?'#46aee9':(x+y)%2?'#ddc088':'#d4b67c'; else if(c&&c.type==='src'&&I.ground) col=I.ground;
+    const ter=B.terrain&&B.terrain[x+','+y];
+    if(ter==='water') col=(x+y)%2?'#46aee9':'#3fa3df';
+    else if(ter==='rock') col=(x+y)%2?'#9ea8b3':'#949eaa';
+    if(c&&c.type==='road'&&ter!=='water') col=evIs('flood',x+','+y)?'#46aee9':(x+y)%2?'#ddc088':'#d4b67c'; else if(c&&c.type==='src'&&I.ground) col=I.ground;
     poly(pts,col,false);
-    if(!c&&hv>.78){ const [sx,sy]=P(x+.3+hv*.4,y+.5); ctx.fillStyle=hv>.9?'#fff6c8':'#ff9aa5'; ctx.fillRect(sx-1.5,sy-1.5,3,3); }
+    if(ter==='water'){ const s=Math.sin(time*2+y*1.3)*.15, a=P(x+.25,y+.4+s), b2=P(x+.65,y+.4+s); ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b2[0],b2[1]); ctx.stroke();
+      if(c&&c.type==='road'&&!evIs('flood',x+','+y)) box(x,y+.12,x+1,y+.88,.04,.1,'#b07a45'); }
+    if(!c&&!ter&&hv>.78){ const [sx,sy]=P(x+.3+hv*.4,y+.5); ctx.fillStyle=hv>.9?'#fff6c8':'#ff9aa5'; ctx.fillRect(sx-1.5,sy-1.5,3,3); }
   }
   const outline=(x,y,stroke,fill,w)=>{ poly([P(x,y,.02),P(x+1,y,.02),P(x+1,y+1,.02),P(x,y+1,.02)],fill,false); ctx.strokeStyle=stroke; ctx.lineWidth=w; ctx.stroke(); };
   let ghost=null;
-  if(B.hover){ const [x,y]=B.hover, c=C[x+','+y]; const valid=B.tool==='inspect'?!!c&&c.type!=='road':B.tool==='bulldoze'?!!c:!c;
+  if(B.hover){ const [x,y]=B.hover, c=C[x+','+y], ter=B.terrain&&B.terrain[x+','+y];
+    const valid=B.tool==='inspect'?!!c&&c.type!=='road':B.tool==='bulldoze'?!!c&&!c.fixed:!c&&ter!=='rock'&&!(ter==='water'&&B.tool!=='road');
     outline(x,y,valid?'#ffffff':'#ff5c6c',valid?'rgba(255,255,255,.25)':'rgba(255,92,108,.3)',2);
     if(valid&&['src','fac','wh','shop'].includes(B.tool)) ghost=[x,y]; }
   if(B.sel&&C[B.sel]){ const [x,y]=keyXY(B.sel); outline(x,y,'#ffc83d','rgba(255,200,61,.25)',3); }
   if(B.ev&&B.ev.target&&C[B.ev.target]){ const [x,y]=keyXY(B.ev.target), pu=.5+.5*Math.sin(time*6); outline(x,y,`rgba(255,92,108,${.6+.4*pu})`,`rgba(255,92,108,${.15+.2*pu})`,3); }
   const objs=[];
   for(const k in C){ const c=C[k]; if(c.type==='road') continue; const [x,y]=keyXY(k); objs.push({d:x+y+1,fn:()=>drawBCell(x,y,c,time)}); }
+  for(const k in (B.terrain||{})) if(B.terrain[k]==='rock'){ const [x,y]=keyXY(k); objs.push({d:x+y+1,fn:()=>{ cube(x+.35,y+.4,.5,0,.55,'#7f8a99','#a7b0ba'); cube(x+.7,y+.68,.36,0,.36,'#8e99a6','#b3bdc8'); }}); }
   if(ghost){ const g=mkCell(B.tool); g.buf=SRC_CAP; objs.push({d:ghost[0]+ghost[1]+1.01,dim:true,fn:()=>drawBCell(ghost[0],ghost[1],g,time)}); }
   for(const t of B.trucks){ const [x,y]=posAt(t.path,t.s); objs.push({d:x+y+.2,fn:()=>drawVehicle('truck',x,y,false,t.cargo)}); }
   objs.sort((a,b)=>a.d-b.d).forEach(o=>{ ctx.globalAlpha=o.dim?.5:1; o.fn(); ctx.globalAlpha=1; });
@@ -1753,13 +1920,14 @@ const at=(k,z)=>{ if(!k) return null; const [x,y]=keyXY(k); return [x+.5,y+.5,z]
 const toolDom=t=>()=>S.B.tool!==t?`[data-tool="${t}"]`:null;
 const srcFac=()=>lists().src.some(k=>reach(k,'fac').length);
 const facOut=()=>lists().fac.some(k=>reach(k,'shop').length||reach(k,'wh').some(o=>reach(o.key,'shop').length));
-function econ(){ const C=S.B.cells; return {cost:Object.values(C).reduce((s,c)=>s+BCOST[c.type],0),perDay:Math.round(S.coins/Math.max(.25,S.t/40))}; }
+function econ(){ const C=S.B.cells; return {cost:Object.values(C).reduce((s,c)=>s+(c.fixed?0:BCOST[c.type]),0),perDay:Math.round((S.B.earned!=null?S.B.earned:S.coins)/Math.max(.25,S.t/40))}; }
 function nearEmpty(x0,y0){ const C=S.B.cells; for(let r=0;r<8;r++) for(let dx=-r;dx<=r;dx++) for(let dy=-r;dy<=r;dy++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=x0+dx,y=y0+dy; if(x>=0&&y>=0&&x<MW&&y<MH&&!C[x+','+y]) return [x,y]; } return null; }
+function nearEmptyOk(x0,y0){ const C=S.B.cells, T=S.B.terrain||{}; for(let r=0;r<8;r++) for(let dx=-r;dx<=r;dx++) for(let dy=-r;dy<=r;dy++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=x0+dx,y=y0+dy,k=x+','+y; if(x>=0&&y>=0&&x<MW&&y<MH&&!C[k]&&!T[k]) return [x,y]; } return null; }
 function spotByRoad(){ const C=S.B.cells; const roads=Object.keys(C).filter(k=>C[k].type==='road').sort((a,b)=>{const A=keyXY(a),B=keyXY(b); return (A[1]-B[1])||(A[0]-B[0]);});
   for(const k of roads.slice(Math.floor(roads.length/3)).concat(roads)){ const [x,y]=keyXY(k); for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){ const nx=x+dx,ny=y+dy; if(nx>=0&&ny>=0&&nx<MW&&ny<MH&&!C[nx+','+ny]) return [nx,ny]; } } return null; }
 function planRoad(a,b){
   const C=S.B.cells, [ax,ay]=keyXY(a), [bx,by]=keyXY(b);
-  const free=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&(!C[x+','+y]||C[x+','+y].type==='road');
+  const T=S.B.terrain||{}, free=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&T[x+','+y]!=='rock'&&(!C[x+','+y]||C[x+','+y].type==='road');
   const prev={}, q=[];
   for(const [dx,dy] of DIRS){ const x=ax+dx,y=ay+dy,k=x+','+y; if(free(x,y)&&!(k in prev)){ prev[k]=null; q.push([x,y]); } }
   while(q.length){ const [x,y]=q.shift();
@@ -1832,6 +2000,12 @@ function getQuests(key){
     Q('Driver: ship goods','Player 3 plans a delivery to Maple Village.',()=>d('shipped')>=1,{dom:roleDom('driver','[data-a="ship"]'),map:[...SPOT.v0,1.8],modal:{ship:shipModal}}),
     Q('Shopkeeper: stock the shelves','When the delivery arrives, Player 4 stocks the shelves.',()=>d('shelved')>=1,{dom:roleDom('keeper',()=>S.vil.some(v=>v.crate.length)?'[data-a="shelves"]':null),map:tripTarget}),
     goalQuest()];
+  if(key==='chal'){ const L=CHAL(), b=IND().b;
+    return [
+      Q('Plan on a budget',`Every building costs coins. Start with one ${b.src}, one ${b.fac}${L.noShop?'':` and one ${b.shop}`}, then join them with roads.`,
+        ()=>lists().src.length&&lists().fac.length&&srcFac()&&facOut(),{dom:()=>!lists().src.length?toolDom('src')():!lists().fac.length?toolDom('fac')():toolDom('road')(),
+        tiles:()=>{ const L2=lists(); return !L2.src.length?[nearEmptyOk(2,3)]:!L2.fac.length?[nearEmptyOk(6,4)]:roadTiles(); }}),
+      Q(`Challenge ${L.n}: ${L.title}`,()=>chalGoalText(false),()=>chalGoalMet(),{prog:()=>[Math.round(chalProgress()*100),100]})]; }
   if(key==='build_empty'||key==='build_example'){
     const I=IND(), b=I.b, prod=PLURAL[I.product];
     const start=key==='build_empty'?[
@@ -1944,20 +2118,21 @@ const prof=()=>PID?saveData.profiles[PID]:null;
 const isDone=n=>!!(prof()&&prof().completed.includes(n));
 function readStore(){ try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const s=JSON.parse(raw); if(s&&s.profiles) saveData={profiles:s.profiles,last:s.last||null}; } }catch(e){ canSave=false; } }
 function writeStore(){ if(!canSave) return; try{ localStorage.setItem(STORE_KEY,JSON.stringify(saveData)); }catch(e){ canSave=false; } }
-function slotKey(){ return S.mode==='build'?'build_'+S.B.ind:S.mode; }
+function slotKey(){ return S.mode==='build'?(S.B.lvl?'chal_'+S.B.lvl:'build_'+S.B.ind):S.mode; }
 function save(){ const p=prof(); if(!p||!S||!live()) return; const k=slotKey(); p.slots[k]=JSON.parse(JSON.stringify(S)); p.current=k; p.lastPlayed=Date.now(); p.guideOn=guideOn; writeStore(); }
 function loadSlot(k){
   const p=prof(), data=p&&p.slots[k]; if(!data) return false;
   S=JSON.parse(JSON.stringify(data)); normalizeS();
   CFG=cfgFor(S.mode,S.level); buildUI(); $('tip').textContent=S.tip||'';
-  if(S.done) openLevelDone();
+  if(S.done) (S.mode==='build'&&S.B.lvl?openChallengeDone:openLevelDone)();
   if(S.over) openGameOver();
   return true;
 }
 function normalizeS(){
   S.stats=S.stats||{}; S.said=S.said||{}; if(!S.guide) initGuide('none'); questsKey='';
   if(S.B){ S.B.hover=null; S.B.trucks=S.B.trucks||[];
-    for(const [k,v] of Object.entries({spoiled:0,freshSum:0,freshN:0,score:0,survived:0,evDeliv:0,nextEv:S.t+40,disrupt:true,attempt:1})) if(S.B[k]==null) S.B[k]=v; }
+    for(const [k,v] of Object.entries({spoiled:0,freshSum:0,freshN:0,score:0,survived:0,evDeliv:0,nextEv:S.t+40,disrupt:true,attempt:1,lvl:0,terrain:{},hold:false,spent:0})) if(S.B[k]==null) S.B[k]=v;
+    if(!S.B.mkt) S.B.mkt={f:1,df:1,hist:[],t:0,news:null,newsUntil:0,nextNews:S.t+40}; }
   S.paused=false; floaters.length=0; puffs.length=0; confetti.length=0;
 }
 function resumeLine(){
@@ -1986,6 +2161,15 @@ function createProfile(name,avatar){
   writeStore(); selectProfile(id);
 }
 function deleteProfile(id){ delete saveData.profiles[id]; if(saveData.last===id) saveData.last=null; if(PID===id){ PID=null; updatePlayerChip(); } whoState.confirm=null; writeStore(); renderWho(); }
+// wipe every player and all saved progress on this device, then start fresh
+function resetEverything(){
+  saveData={profiles:{},last:null}; PID=null; playing=false;
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  if(modalKind) closeModal();
+  newGame('campaign',1); updatePlayerChip();
+  whoState={adding:true,confirm:null,reset:false,avatar:AVATARS[0]}; renderWho();
+  say('Everything has been reset. Make a new player to start again!',null,true);
+}
 function openWho(){ if(modalKind) closeModal(); save(); whoOpen=true; const n=Object.keys(saveData.profiles).length;
   whoState={adding:!n,confirm:null,avatar:AVATARS[n%AVATARS.length]}; renderWho(); $('who').hidden=false; }
 function closeWho(){ whoOpen=false; $('who').hidden=true; refresh(); }
@@ -2000,6 +2184,10 @@ function renderWho(){
     <div class="qbtns"><button class="btn go" type="submit">Start playing</button>${list.length?'<button class="btn" type="button" data-pcancel>Cancel</button>':''}</div></form>`;
   else h+=`<div class="qbtns" style="margin-top:14px"><button class="btn warn" data-padd>+ New player</button>${playing?'<button class="btn" data-pback>Back to the game</button>':''}</div>`;
   h+=`<p class="fine">${canSave?'Progress is saved in this browser on this device. No account or email needed.':'This browser is blocking saving, so progress resets when the page closes.'} <button class="qlink" data-pguest style="margin:0">Play without saving</button></p>`;
+  if(Object.keys(saveData.profiles).length) h+=whoState.reset
+    ?`<div class="newp resetbox"><b>Reset everything?</b><p class="fine" style="margin:0">This erases all ${Object.keys(saveData.profiles).length} player${Object.keys(saveData.profiles).length>1?'s':''} and every saved level, challenge, network and star on this device. It can't be undone.</p>
+      <div class="qbtns"><button class="btn" data-rno>Keep everything</button><button class="btn danger" data-ryes>Erase all players and progress</button></div></div>`
+    :`<div class="qbtns" style="margin-top:10px"><button class="qlink" data-reset style="margin:0">Reset everything</button></div>`;
   $('whoBody').innerHTML=h;
   if(whoState.adding) setTimeout(()=>{ try{ $('newName').focus(); }catch(e){} },30);
 }
@@ -2013,6 +2201,9 @@ on('click','#who',e=>{ const t=e.target.closest('button'); if(!t) return; const 
   else if(d.pcancel!=null){ whoState.adding=false; renderWho(); }
   else if(d.pback!=null) closeWho();
   else if(d.pguest!=null) playGuest();
+  else if(d.reset!=null){ whoState.reset=true; whoState.adding=false; renderWho(); }
+  else if(d.rno!=null){ whoState.reset=false; renderWho(); }
+  else if(d.ryes!=null) resetEverything();
   else if(d.av){ whoState.avatar=d.av; document.querySelectorAll('#who [data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===d.av)); } });
 document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='newPlayer') return; e.preventDefault();
   const inp=$('newName'), name=inp.value.trim().replace(/\s+/g,' ').slice(0,16);
