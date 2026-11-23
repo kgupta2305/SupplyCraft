@@ -474,7 +474,7 @@ const LAST_LEVEL=LEVELS.length-1;
 const LV=k=>(CFG&&CFG[k]!=null)?CFG[k]:({dm:1,spoil:1,regen:2,coins:6,run:1,price:1,par:5,seasonAmp:1,breadBoost:1})[k];
 const upPrice=u=>Math.round(u.price*LV('price'));
 const MODES={
-  campaign:{name:'Campaign',desc:'Six levels. Each one adds a real supply chain idea.'},
+  campaign:{name:'Campaign',desc:'Ten levels. Each one adds a real supply chain idea.'},
   coop:{name:'Co-op',desc:'3 to 4 kids, one role each. If one role lags, the whole chain stalls.'},
   creative:{name:'Creative',desc:'Pick an industry and build your own supply network: farms, factories, warehouses, shops and roads.'}};
 const STEPS=[['gather','Gather','Collect raw materials'],['craft','Craft','Turn them into goods'],['store','Store','Keep goods in a warehouse'],
@@ -1085,8 +1085,8 @@ function drawWorld(time){
   // parked vehicles
   if(!vehBusy('cart')) add(9,()=>drawVehicle('cart',8.5,4.5,vehBroken('cart'),[]));
   if(S.veh.truck.owned&&!vehBusy('truck')) add(11,()=>drawVehicle('truck',8.5,5.55,vehBroken('truck'),[]));
-  if(!vehBusy('boat')) add(19,()=>drawVehicle('boat',11.5,7.5,vehBroken('boat'),[]),locked('boat'));
-  S.trips.forEach(t=>{ const [x,y]=posAt(t.path,t.s); add(x+y+.2,()=>drawVehicle(t.veh,x,y,false,t.cargo)); });
+  if(!vehBusy('boat')) add(19,()=>drawVehicle('boat',11.5,7.5,vehBroken('boat'),[],-Math.PI/2),locked('boat'));
+  S.trips.forEach(t=>{ const [x,y]=posAt(t.path,t.s), ang=headingAt(t.path,t.s,t.phase==='back'); add(x+y+.2,()=>drawVehicle(t.veh,x,y,false,t.cargo,ang)); });
   objs.sort((a,b)=>a.d-b.d).forEach(o=>{ ctx.globalAlpha=o.dim?.38:1; o.fn(); ctx.globalAlpha=1; });
   // smoke
   for(const p of puffs){ if(p.age<0) continue; const [sx,sy]=P(p.x+p.dx*p.age,p.y,p.z+p.age*1.2); const s=6+p.age*10; ctx.fillStyle=`rgba(230,236,242,${Math.max(0,.85-p.age*.6)})`; ctx.fillRect(sx-s/2,sy-s/2,s,s); }
@@ -1187,21 +1187,53 @@ function drawLock(id){
   ctx.imageSmoothingEnabled=false; ctx.drawImage(IMG.lock,sx-30,sy-11,20,20); ctx.imageSmoothingEnabled=true;
   ctx.fillStyle='#ffc83d'; ctx.font='900 13px Nunito, "Segoe UI", sans-serif'; ctx.textAlign='left'; ctx.fillText('Level '+UNLOCK[id],sx-6,sy+4);
 }
-function drawVehicle(type,x,y,broken,cargo){
+// a box turned to angle `ang` (radians, in map space) around (cx,cy); (ou,ov) shifts it along/across the heading.
+// Only the sides facing the camera are drawn, back to front, shaded by which way they face.
+function rbox(cx,cy,l,w,z,h,ang,col,top,ou=0,ov=0){
+  const c=Math.cos(ang), s=Math.sin(ang), L=(u,v)=>[cx+(u+ou)*c-(v+ov)*s, cy+(u+ou)*s+(v+ov)*c];
+  const pts=[L(-l/2,-w/2),L(l/2,-w/2),L(l/2,w/2),L(-l/2,w/2)], mid=L(0,0), faces=[];
+  for(let i=0;i<4;i++){ const a=pts[i], b=pts[(i+1)%4], mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, nx=mx-mid[0], ny=my-mid[1], n=Math.hypot(nx,ny)||1;
+    if(nx+ny>0) faces.push({a,b,d:mx+my,f:.72+.08*(ny-nx)/n}); }
+  faces.sort((p,q)=>p.d-q.d).forEach(F=>poly([P(F.a[0],F.a[1],z),P(F.b[0],F.b[1],z),P(F.b[0],F.b[1],z+h),P(F.a[0],F.a[1],z+h)],shade(col,F.f)));
+  poly(pts.map(p=>P(p[0],p[1],z+h)),top||col);
+}
+// which way a vehicle points at distance s along its path: looking a little behind and ahead
+// makes it swing smoothly around corners instead of snapping
+function headingAt(p,s,back){
+  const len=pathLen(p), a=posAt(p,Math.max(0,s-.3)), b=posAt(p,Math.min(len,s+.3));
+  let dx=b[0]-a[0], dy=b[1]-a[1]; if(back){ dx=-dx; dy=-dy; }
+  return Math.abs(dx)+Math.abs(dy)<1e-6?0:Math.atan2(dy,dx);
+}
+function drawVehicle(type,x,y,broken,cargo,ang=0){
   const onWater=T[Math.floor(y)]&&(T[Math.floor(y)][Math.floor(x)]==='water');
+  const c=Math.cos(ang), s=Math.sin(ang), at=(u,v)=>[x+u*c-v*s, y+u*s+v*c];
+  // wheels behind the body are drawn first, wheels in front of it last
+  const wheels=(list,r)=>{ const back=[], front=[]; list.forEach(([u,v])=>{ const [wx,wy]=at(u,v); ((wx+wy)<(x+y)?back:front).push([u,v]); });
+    return [()=>back.forEach(([u,v])=>rbox(x,y,r,.05,.02,r,ang,'#1d232b','#3a414b',u,v)), ()=>front.forEach(([u,v])=>rbox(x,y,r,.05,.02,r,ang,'#1d232b','#3a414b',u,v))]; };
+  const load=(list,z,sz)=>list.forEach(([u,v],i)=>{ if(cargo[i]) rbox(x,y,sz,sz,z,sz,ang,ITEMS[cargo[i].k].col,null,u,v); });
   if(type==='boat'&&onWater||type==='boat'&&!cargo.length&&!vehBusy('boat')){
-    box(x-.36,y-.18,x+.36,y+.18,-.02,.18,'#8b5a2b','#c58b4e'); box(x-.03,y-.03,x+.03,y+.03,.16,.85,'#5a3a1b');
-    poly([P(x+.03,y,.3),P(x+.03,y,1.0),P(x+.34,y,.32)],'#ffffff');
-    cargo.slice(0,3).forEach((c,i)=>cube(x-.22+i*.15,y,.12,.16,.12,ITEMS[c.k].col));
+    rbox(x,y,.72,.34,-.02,.18,ang,'#8b5a2b','#c58b4e');
+    rbox(x,y,.06,.06,.16,.85,ang,'#5a3a1b');
+    const m=at(-.02,0), t=at(-.34,0);                          // sail trails behind the mast
+    poly([P(m[0],m[1],.32),P(m[0],m[1],1.0),P(t[0],t[1],.34)],'#ffffff');
+    load([[.12,0],[.24,0],[-.18,0]],.16,.12);
   } else if(type==='truck'){
-    box(x-.32,y-.18,x+.1,y+.18,.1,.42,'#e05548','#ee7468'); box(x+.1,y-.17,x+.32,y+.17,.1,.32,'#2f6dc4','#4a88e0');
-    faceX(x+.32,y-.12,y+.12,.25,.38,'#9fd2ff');
-    for(const [wx,wy] of [[-.2,.18],[.2,.18]]){ const [sx,sy]=P(x+wx,y+wy,.06); ctx.fillStyle='#1d232b'; ctx.fillRect(sx-3,sy-3,6,6); }
-    cargo.slice(0,4).forEach((c,i)=>cube(x-.22+(i%2)*.14,y-.06+Math.floor(i/2)*.14,.1,.52,.1,ITEMS[c.k].col));
+    const [wb,wf]=wheels([[-.2,-.19],[-.2,.19],[.2,-.19],[.2,.19]],.15);
+    wb();
+    // cab sits at the front; draw whichever of cab and cargo box is farther from the camera first
+    const cargoBox=()=>rbox(x,y,.42,.36,.1,.42,ang,'#e05548','#ee7468',-.1,0);
+    const cab=()=>{ rbox(x,y,.22,.34,.1,.32,ang,'#2f6dc4','#4a88e0',.21,0);
+      if(c+s>0){ const a=at(.32,-.12), b=at(.32,.12); poly([P(a[0],a[1],.26),P(b[0],b[1],.26),P(b[0],b[1],.39),P(a[0],a[1],.39)],'#9fd2ff',false); } };
+    if(c+s>0){ cargoBox(); cab(); } else { cab(); cargoBox(); }
+    load([[-.22,-.07],[-.22,.07],[-.06,-.07],[-.06,.07]],.52,.1);
+    wf();
   } else {
-    box(x-.25,y-.17,x+.25,y+.17,.12,.22,'#8b5a2b','#c58b4e');
-    for(const [wx,wy] of [[-.15,.17],[.15,.17]]){ const [sx,sy]=P(x+wx,y+wy,.07); ctx.fillStyle='#1d232b'; ctx.fillRect(sx-2.5,sy-2.5,5,5); }
-    cargo.slice(0,3).forEach((c,i)=>cube(x-.14+i*.14,y,.12,.34,.12,ITEMS[c.k].col));
+    const [wb,wf]=wheels([[-.02,-.2],[-.02,.2]],.2);
+    wb();
+    rbox(x,y,.5,.34,.12,.22,ang,'#8b5a2b','#c58b4e');
+    rbox(x,y,.2,.04,.24,.04,ang,'#5a3a1b',null,.34,-.11); rbox(x,y,.2,.04,.24,.04,ang,'#5a3a1b',null,.34,.11);   // pull handles at the front
+    load([[-.14,0],[0,0],[.14,0]],.34,.12);
+    wf();
   }
   if(broken){ const [sx,sy]=P(x,y,.9+Math.sin(performance.now()/300)*.1); ctx.fillStyle='rgba(80,86,96,.8)'; ctx.fillRect(sx-5,sy-5,10,10); ctx.fillRect(sx+3,sy-12,7,7);
     ctx.fillStyle='#ff5c6c'; ctx.font='900 14px Nunito, sans-serif'; ctx.textAlign='center'; ctx.fillText('!',sx,sy-16); }
@@ -1855,7 +1887,7 @@ function drawBuild(time){
   for(const k in C){ const c=C[k]; if(c.type==='road') continue; const [x,y]=keyXY(k); objs.push({d:x+y+1,fn:()=>drawBCell(x,y,c,time)}); }
   for(const k in (B.terrain||{})) if(B.terrain[k]==='rock'){ const [x,y]=keyXY(k); objs.push({d:x+y+1,fn:()=>{ cube(x+.35,y+.4,.5,0,.55,'#7f8a99','#a7b0ba'); cube(x+.7,y+.68,.36,0,.36,'#8e99a6','#b3bdc8'); }}); }
   if(ghost){ const g=mkCell(B.tool); g.buf=SRC_CAP; objs.push({d:ghost[0]+ghost[1]+1.01,dim:true,fn:()=>drawBCell(ghost[0],ghost[1],g,time)}); }
-  for(const t of B.trucks){ const [x,y]=posAt(t.path,t.s); objs.push({d:x+y+.2,fn:()=>drawVehicle('truck',x,y,false,t.cargo)}); }
+  for(const t of B.trucks){ const [x,y]=posAt(t.path,t.s), ang=headingAt(t.path,t.s,false); objs.push({d:x+y+.2,fn:()=>drawVehicle('truck',x,y,false,t.cargo,ang)}); }
   objs.sort((a,b)=>a.d-b.d).forEach(o=>{ ctx.globalAlpha=o.dim?.5:1; o.fn(); ctx.globalAlpha=1; });
   for(const p of puffs){ if(p.age<0) continue; const [sx,sy]=P(p.x+p.dx*p.age,p.y,p.z+p.age*1.2); const s=6+p.age*10; ctx.fillStyle=`rgba(230,236,242,${Math.max(0,.85-p.age*.6)})`; ctx.fillRect(sx-s/2,sy-s/2,s,s); }
   // status badges
