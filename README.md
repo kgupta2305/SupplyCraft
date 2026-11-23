@@ -5,10 +5,12 @@ A Minecraft-Style Supply Chain Game for Kids Ages 8-10
 
 `index.html` is a single-file, playable UI prototype of the game described in the design doc and pitch deck. Open it in any modern browser; no build step or server is needed.
 
-- **Campaign:** six levels, each adding a supply chain idea (sourcing, inventory allocation, multi-modal transport, prioritization, resilience).
+- **Campaign:** ten levels that get harder each time, each adding a supply chain idea (sourcing, inventory allocation, multi-modal transport, prioritization, resilience, forecasting, cost control, the cold chain). Finishing a level earns 1-3 stars.
 - **Co-op:** pass-and-play with four roles: Farmer, Factory Worker, Driver, Shopkeeper.
 - **Creative:** pick an industry (Food, Furniture, Clothing, Toys) and build your own supply network with sources, factories, storage, shops and roads.
 - **Guide:** step-by-step goals, "Tap here" highlights, map arrows and Chainy tips walk players through what to do next.
+- **Player profiles:** each player picks a name and badge, and the game resumes where they left off. Progress is saved in the browser on that device only; no account or email is collected.
+- **Layout:** the map fills the screen; the side panels slide out from tabs on hover and can be pinned open.
 
 ## Files
 

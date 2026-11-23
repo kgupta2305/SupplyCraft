@@ -24,8 +24,8 @@ button:focus-visible{outline:3px solid var(--sun); outline-offset:2px}
 img.px{image-rendering:pixelated; image-rendering:crisp-edges; display:block}
 
 #app{height:100%; display:grid; gap:10px; padding-block:10px; padding-inline:16px;
-  grid-template-columns:250px minmax(0,1fr) 300px; grid-template-rows:auto minmax(0,1fr) auto;
-  grid-template-areas:"hud hud hud" "left world right" "bar bar bar"}
+  grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"hud" "world" "bar"; overflow:hidden}
 
 .panel{background:var(--stone); border:3px solid var(--edge); border-radius:6px; padding:10px 12px 12px;
   box-shadow:inset 0 3px 0 var(--stone3), inset 0 -4px 0 rgba(0,0,0,.28), 0 4px 0 rgba(18,26,36,.35)}
@@ -34,7 +34,8 @@ img.px{image-rendering:pixelated; image-rendering:crisp-edges; display:block}
 .fine{font-size:12px; color:var(--ink2); margin:8px 0 0}
 
 /* HUD */
-.hud{grid-area:hud; display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding:8px 12px}
+.hud{grid-area:hud; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:6px 12px}
+.hud .btn{padding:5px 10px}
 .brand{display:flex; align-items:center; gap:10px; margin-right:6px}
 .brand-name{font-family:var(--font-display); font-size:26px; line-height:1; letter-spacing:.01em; color:var(--ink); text-shadow:0 3px 0 var(--edge)}
 .brand-name b{font-weight:400; color:var(--sun)}
@@ -59,8 +60,28 @@ img.px{image-rendering:pixelated; image-rendering:crisp-edges; display:block}
 .btn:disabled{opacity:.45; cursor:not-allowed; filter:none; transform:none}
 
 /* side columns */
-.left{grid-area:left} .right{grid-area:right}
-.left,.right{display:flex; flex-direction:column; gap:10px; min-height:0; overflow:auto; padding-bottom:4px}
+/* side drawers: collapse to a tab on the map edge, slide open on hover, tap the tab to pin */
+.drawer{grid-area:world; z-index:6; display:flex; align-items:stretch; min-height:0; width:310px; max-width:calc(100% - 40px);
+  transition:transform .25s ease .35s; pointer-events:none}
+.drawer>*{pointer-events:auto}
+.left{justify-self:start; transform:translateX(calc(-100% + 34px))}
+.right{justify-self:end; transform:translateX(calc(100% - 34px))}
+.drawer:hover,.drawer:focus-within,.drawer.open,.drawer.pinned{transform:none; transition-delay:0s}
+.drawer-body{flex:1; min-width:0; display:flex; flex-direction:column; gap:10px; overflow:auto; padding:10px; margin-block:3px;
+  background:rgba(18,26,36,.62); opacity:0; visibility:hidden; transition:opacity .2s ease .35s, visibility 0s linear .55s}
+.left .drawer-body{border-radius:0 6px 6px 0}
+.right .drawer-body{border-radius:6px 0 0 6px}
+.drawer:hover .drawer-body,.drawer:focus-within .drawer-body,.drawer.open .drawer-body,.drawer.pinned .drawer-body{opacity:1; visibility:visible; transition-delay:0s}
+.drawer-tab{flex:none; width:34px; align-self:center; display:grid; justify-items:center; gap:8px; padding:12px 0; background:var(--stone);
+  border:3px solid var(--edge); font-weight:900; font-size:12px; letter-spacing:.04em; box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
+.left .drawer-tab{border-left:0; border-radius:0 8px 8px 0}
+.right .drawer-tab{border-right:0; border-radius:8px 0 0 8px}
+.drawer-tab span{writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap}
+.drawer-tab img{width:20px; height:20px}
+.drawer-tab small{font-size:10px; color:var(--ink2); writing-mode:vertical-rl; transform:rotate(180deg)}
+.drawer.pinned .drawer-tab{background:var(--sun); color:var(--edge)}
+.drawer.pinned .drawer-tab small{color:var(--edge)}
+.drawer-tab.alert::after{content:""; width:10px; height:10px; background:var(--berry); border:2px solid var(--edge); border-radius:2px; animation:gpulse 1s infinite}
 
 .chain{list-style:none; margin:0; padding:0; display:grid; gap:4px}
 .chain li{display:grid; grid-template-columns:22px 26px 1fr; align-items:center; gap:6px; padding:5px 6px; border-radius:4px; color:var(--ink2)}
@@ -194,8 +215,36 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 .btnrow .btn{padding:4px 9px; font-size:12px}
 .act.tool[aria-pressed="true"]{background:var(--sun); color:var(--edge)}
 .act.tool[aria-pressed="true"] small,.act.tool[aria-pressed="true"] .stepn{color:var(--edge)}
+/* players */
+.who{position:fixed; inset:0; z-index:30; background:rgba(12,18,26,.72); display:grid; place-items:center; padding:16px; overflow:auto}
+.whobox{width:min(660px,100%); max-height:92vh; overflow:auto; background:var(--stone); border:3px solid var(--edge); border-radius:8px; padding:20px; box-shadow:inset 0 3px 0 var(--stone3), 0 8px 0 rgba(0,0,0,.35)}
+.whobox h3{font-family:var(--font-display); font-weight:400; font-size:30px; margin:0 0 2px}
+.whobox .sub{color:var(--ink2); margin:0 0 14px}
+.whobox h4{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink2); margin:0 0 8px}
+.players{display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px}
+.player{position:relative; background:var(--stone2); border:3px solid var(--edge); border-radius:6px; display:grid; gap:8px; padding:12px; align-content:start; min-width:0}
+.player.last{border-color:var(--sun)}
+.player .pick{display:grid; justify-items:center; gap:4px; text-align:center; background:none; border:0; padding:6px 0 0; width:100%}
+.player .pick img{width:52px; height:52px}
+.player .pick b{font-size:17px; overflow-wrap:anywhere}
+.player .pick small{color:var(--ink2); font-size:12px; line-height:1.35}
+.player .go{margin-top:6px; background:var(--leaf); color:var(--edge); font-weight:900; border:3px solid var(--edge); border-radius:6px; padding:4px 14px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.player:not(.last) .go{background:var(--stone3); color:var(--ink)}
+.player .pick:hover .go{filter:brightness(1.1)}
+.pdel{position:absolute; top:4px; right:6px}
+.newp{margin-top:16px; display:grid; gap:8px; background:var(--stone2); border:3px solid var(--edge); border-radius:6px; padding:12px}
+.newp label,.newp .lab{font-weight:800; font-size:13px}
+.field{width:100%; padding:8px 10px; border:3px solid var(--edge); border-radius:6px; background:var(--ink); color:var(--edge); font:800 17px var(--font-body)}
+.field:focus{outline:3px solid var(--sun); outline-offset:1px}
+.avatars{display:flex; flex-wrap:wrap; gap:6px}
+.avatars button{padding:5px; background:var(--stone); border:3px solid var(--edge); border-radius:6px; line-height:0}
+.avatars button[aria-pressed="true"]{border-color:var(--sun); background:var(--stone3)}
+.btn.danger{background:var(--berry); color:var(--edge)}
+.stars{color:var(--sun); letter-spacing:.06em; font-size:13px; white-space:nowrap}
+.bigstars{margin:2px 0 8px; font-size:40px; line-height:1; color:var(--sun); letter-spacing:.08em; text-shadow:0 3px 0 var(--edge)}
+#btnPlayer img{width:18px; height:18px}
 /* guide */
-.quest{position:absolute; left:10px; top:10px; z-index:2; width:min(300px,calc(100% - 20px)); background:var(--stone); border:3px solid var(--edge); border-radius:6px;
+.quest{position:absolute; left:44px; top:10px; z-index:2; width:min(300px,calc(100% - 20px)); background:var(--stone); border:3px solid var(--edge); border-radius:6px;
   padding:9px 11px 10px; box-shadow:inset 0 3px 0 var(--stone3), 0 4px 0 rgba(18,26,36,.35)}
 .quest.min{width:auto; padding:0; background:none; border:0; box-shadow:none}
 .quest.pop{animation:qpop .5s ease-out}
@@ -221,12 +270,16 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 @keyframes gflash{50%{transform:scale(1.08)}}
 .banner{top:auto; bottom:10px}
 @media (prefers-reduced-motion:reduce){ .guide-on,.guide-on.flash,.quest.pop{animation:none} }
-@media (max-width:1150px){ #app{grid-template-columns:220px minmax(0,1fr) 260px} }
+@media (max-width:1150px){ .drawer{width:285px} }
 @media (max-width:900px){
   html,body{height:auto}
-  #app{height:auto; grid-template-columns:minmax(0,1fr); grid-template-areas:"hud" "world" "bar" "left" "right"}
+  #app{height:auto; overflow:visible; grid-template-columns:minmax(0,1fr); grid-template-areas:"hud" "world" "bar" "left" "right"}
   .world{aspect-ratio:784/520; max-width:100%}
-  .left,.right{overflow:visible}
+  .drawer{transform:none; width:auto; max-width:none; display:block; pointer-events:auto}
+  .left{grid-area:left} .right{grid-area:right}
+  .drawer-tab{display:none}
+  .drawer-body{overflow:visible; background:none; padding:0; margin:0; opacity:1; visibility:visible}
+  .quest{left:10px}
   .meter{width:80px}
   .brand-name{font-size:22px}
 }
@@ -242,6 +295,7 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
     <div class="stat"><span class="num" id="day"></span></div>
     <span class="spacer"></span>
     <div class="hud-btns">
+      <button class="btn" id="btnPlayer" title="Switch player"><img class="px" id="playerIcon" alt=""><span id="playerName">Guest</span></button>
       <button class="btn" id="btnVoice" aria-pressed="false" title="Read Chainy's tips out loud">
         <svg width="18" height="16" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 3h2v2H0zM2 2h1v4H2zM3 1h1v6H3zM4 0h1v8H4zM6 2h1v1H6zM6 5h1v1H6zM7 3h1v2H7z"/></svg>Voice</button>
       <button class="btn" id="btnPause">Pause</button>
@@ -249,14 +303,14 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
     </div>
   </header>
 
-  <aside class="left">
+  <aside class="left drawer" id="drawerL"><div class="drawer-body">
     <section class="panel camp"><h2>The chain <small id="chainNow"></small></h2><ol class="chain" id="chain"></ol></section>
     <section class="panel" id="teamPanel" hidden><h2>Team <small>pass and play</small></h2><div id="team"></div></section>
     <section class="panel camp"><h2>Backpack <small id="bpCount"></small></h2><div class="slots" id="backpack"></div></section>
     <section class="panel camp"><h2>Factory tray <small id="trayCount"></small></h2><div class="slots" id="tray"></div><p class="fine">Crafted goods wait here until you store them.</p></section>
     <section class="panel bld" hidden><h2>Industry <small id="bIndName"></small></h2><div id="bInd"></div></section>
     <section class="panel bld" hidden><h2>Network check</h2><ul class="checks" id="bChecks"></ul></section>
-  </aside>
+  </div><button class="drawer-tab" aria-expanded="false" aria-controls="drawerL" title="Hover to open, tap to pin open"><img class="px" data-icon="wheat" alt=""><span id="tabL">Chain · Backpack</span><small>pin</small></button></aside>
 
   <main class="world" id="world" aria-label="SupplyCraft world. Tap fields to gather, the factory to craft, a warehouse to store, and a village to plan a delivery.">
     <canvas id="cv"></canvas>
@@ -266,13 +320,13 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
     <div class="paused" id="pausedLayer" hidden>Paused</div>
   </main>
 
-  <aside class="right">
+  <aside class="right drawer" id="drawerR"><button class="drawer-tab" aria-expanded="false" aria-controls="drawerR" title="Hover to open, tap to pin open"><img class="px" data-icon="house" alt=""><span id="tabR">Villages · Warehouse</span><small>pin</small></button><div class="drawer-body">
     <section class="panel camp"><h2>Village shops <small>demand</small></h2><div id="villages"></div></section>
     <section class="panel camp"><h2>Warehouse <small id="whCount"></small></h2><div class="tabs" id="whTabs" role="tablist"></div><div class="slots" id="whSlots"></div><p class="fine" id="waste"></p></section>
     <section class="panel camp"><h2>Vehicles</h2><div id="vehicles"></div></section>
     <section class="panel bld" hidden><h2>Network stats</h2><div id="bStats"></div></section>
     <section class="panel bld" hidden><h2>Inspect <small>tap a building</small></h2><div id="bInspect"></div></section>
-  </aside>
+  </div></aside>
 
   <footer class="bar panel">
     <div class="chainy">
@@ -291,6 +345,7 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
   </footer>
 </div>
 
+<div class="who" id="who" hidden><div class="whobox" role="dialog" aria-modal="true" aria-labelledby="whoTitle" id="whoBody"></div></div>
 <div class="scrim" id="scrim" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><button class="btn x" id="mClose" aria-label="Close">Close</button><div id="mBody"></div></div></div>
 
 <script>
@@ -360,12 +415,31 @@ const SEASONS=[
 const VEH={cart:{name:'Hand cart',cap:3,speed:1.2,icon:'cart'},truck:{name:'Delivery truck',cap:6,speed:2.4,icon:'truck'},boat:{name:'River boat',cap:8,speed:2.1,icon:'boat'}};
 const ALL_RAW=['wheat','wood','ore'], ALL_GOODS=['bread','chair','toolbox'];
 const LEVELS=[null,
-  {n:1,title:'One simple chain',concept:'Farm, factory, village',raw:['wheat'],goods:['bread'],wh:1,vil:1,boat:false,events:false,goal:25},
-  {n:2,title:'Many resources',concept:'Sourcing coordination',raw:ALL_RAW,goods:ALL_GOODS,wh:1,vil:1,boat:false,events:false,goal:40},
-  {n:3,title:'Two warehouses',concept:'Inventory allocation',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:1,boat:false,events:false,goal:50},
-  {n:4,title:'The river route',concept:'Multi-modal transport',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:1,boat:true,events:false,goal:60},
-  {n:5,title:'A second village',concept:'Prioritizing scarce goods',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:2,boat:true,events:false,goal:70},
-  {n:6,title:'Disruption!',concept:'Resilience and backups',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:2,boat:true,events:true,goal:80}];
+  // difficulty knobs: dm demand speed · spoil bread spoil speed · regen seconds per resource · coins at start
+  // run running-cost multiplier · price upgrade-price multiplier · penalty sad villages lose happiness · par days for 3 stars
+  {n:1,title:'One simple chain',concept:'Farm, factory, village',raw:['wheat'],goods:['bread'],wh:1,vil:1,boat:false,events:false,goal:25,
+    dm:1,spoil:.8,regen:2,coins:6,run:1,price:1,penalty:false,par:3},
+  {n:2,title:'Many resources',concept:'Sourcing coordination',raw:ALL_RAW,goods:ALL_GOODS,wh:1,vil:1,boat:false,events:false,goal:40,
+    dm:1.05,spoil:1,regen:2.2,coins:6,run:1,price:1,penalty:false,par:4},
+  {n:3,title:'Two warehouses',concept:'Inventory allocation',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:1,boat:false,events:false,goal:55,
+    dm:1.1,spoil:1,regen:2.4,coins:5,run:1,price:1,penalty:false,par:4},
+  {n:4,title:'The river route',concept:'Multi-modal transport',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:1,boat:true,events:false,goal:70,
+    dm:1.15,spoil:1.1,regen:2.5,coins:5,run:1,price:1,penalty:true,par:5},
+  {n:5,title:'A second village',concept:'Prioritizing scarce goods',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:2,boat:true,events:false,goal:85,
+    dm:1.2,spoil:1.2,regen:2.6,coins:4,run:1,price:1.1,penalty:true,par:5},
+  {n:6,title:'Disruption!',concept:'Resilience and backups',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:2,boat:true,events:true,goal:100,
+    dm:1.25,spoil:1.2,regen:2.8,coins:4,run:1,price:1.1,penalty:true,par:6,eventGap:[25,50]},
+  {n:7,title:'Busy seasons',concept:'Forecasting demand',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:2,boat:true,events:false,goal:115,
+    dm:1.35,spoil:1.3,regen:3,coins:4,run:1,price:1.2,penalty:true,par:6,seasonAmp:2.2},
+  {n:8,title:'Tight budget',concept:'Cost control',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:2,boat:true,events:false,goal:125,
+    dm:1.4,spoil:1.3,regen:3,coins:0,run:2,price:1.3,penalty:true,par:7},
+  {n:9,title:'Fresh food rush',concept:'Perishables and the cold chain',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:2,boat:true,events:false,goal:135,
+    dm:1.45,spoil:2,regen:3,coins:4,run:1,price:1.2,penalty:true,par:6,breadBoost:1.6},
+  {n:10,title:'Run the whole network',concept:'Putting it all together',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:2,boat:true,events:true,goal:150,
+    dm:1.55,spoil:1.6,regen:3.2,coins:2,run:1.5,price:1.3,penalty:true,par:8,eventGap:[15,30],seasonAmp:1.5}];
+const LAST_LEVEL=LEVELS.length-1;
+const LV=k=>(CFG&&CFG[k]!=null)?CFG[k]:({dm:1,spoil:1,regen:2,coins:6,run:1,price:1,par:5,seasonAmp:1,breadBoost:1})[k];
+const upPrice=u=>Math.round(u.price*LV('price'));
 const MODES={
   campaign:{name:'Campaign',desc:'Six levels. Each one adds a real supply chain idea.'},
   coop:{name:'Co-op',desc:'3 to 4 kids, one role each. If one role lags, the whole chain stalls.'},
@@ -400,7 +474,7 @@ function cfgFor(mode,level){
 function newGame(mode,level){
   CFG=cfgFor(mode,level);
   const creative=mode==='creative';
-  S={mode,level,t:0,day:1,coins:creative?9999:6,hearts:0,waste:0,
+  S={mode,level,t:0,day:1,coins:creative?9999:LV('coins'),hearts:0,waste:0,penT:0,
     backpack:{wheat:2,wood:0,ore:0},tray:[],
     nodes:{wheat:{stock:5,max:6},wood:{stock:6,max:6},ore:{stock:6,max:6}},
     wh:[0,1].map(i=>({name:WH_NAMES[i],items:[]})),
@@ -427,7 +501,12 @@ function firstTip(){
     "Two warehouses now! The South one is closer to the long road and Hilltop.",
     "A river route! The boat carries lots of goods. Moving goods by road and by water is called multi-modal transport.",
     "Hilltop Village wants goods too. You can't fill everyone at once, so choose who needs it most.",
-    "Watch out! Storms and breakdowns can hit the chain. Plan backups."][S.level];
+    "Watch out! Storms and breakdowns can hit the chain. Plan backups.",
+    "Seasons swing hard here! Watch which goods each season wants, and stock up before demand jumps. That's called forecasting.",
+    "Tight budget! You start with no coins and upgrades cost twice as much to run. Only buy what really helps.",
+    "Bread spoils twice as fast here, and everyone wants bread. Short trips and a cool room keep it fresh. That's the cold chain.",
+    "The final level! Seasons, storms, breakdowns and two hungry villages. Use everything you've learned."][S.level]
+    +(S.level===4?" Careful: from now on, sad villages slowly lose Happiness Points.":"");
 }
 const isCreative=()=>S.mode==='creative';
 const season=()=>SEASONS[Math.floor((S.day-1)/2)%4];
@@ -523,7 +602,7 @@ function sellAll(v,items){
   const r={coins:0,hearts:0,waste:0};
   for(const it of items){
     if(it.fresh<=0){ r.waste++; continue; }
-    if(v.demand[it.k]>=1){ v.demand[it.k]-=1; r.coins+=ITEMS[it.k].price; r.hearts+=2; }
+    if(v.demand[it.k]>=1){ v.demand[it.k]-=1; r.coins+=ITEMS[it.k].price; r.hearts+=2; if(it.k==='bread') bump('breadSold'); }
     else r.waste++;
   }
   if(!isCreative()) S.coins+=r.coins; S.hearts+=r.hearts; S.waste+=r.waste;
@@ -562,7 +641,7 @@ function doShip(){
 }
 function buy(id){
   const u=UPGRADES.find(u=>u.id===id); if(S.up[id]) return;
-  if(!isCreative()){ if(S.coins<u.price) return; S.coins-=u.price; }
+  if(!isCreative()){ if(S.coins<upPrice(u)) return; S.coins-=upPrice(u); }
   S.up[id]=true; if(id==='truck') S.veh.truck.owned=true;
   say({truck:"A truck! Faster and bigger, but it needs fuel. Faster costs more.",big:"More room! Now you can keep more goods ready to ship.",cool:"A cool room keeps bread fresh longer. Real stores use fridges for this.",helper:"Your helper gathers for you. More workers means more output!"}[id]);
   refresh(); openShop();
@@ -587,17 +666,22 @@ function tick(dt){
   S.t+=dt;
   const day=Math.floor(S.t/40)+1;
   if(day!==S.day){ const oldS=season(); S.day=day; newDay(oldS); }
-  S.regen+=dt; if(S.regen>=2){ S.regen-=2; for(const k of CFG.raw){const n=S.nodes[k]; if(n.stock<n.max) n.stock++;} }
+  const rg=LV('regen'); S.regen+=dt; if(S.regen>=rg){ S.regen-=rg; for(const k of CFG.raw){const n=S.nodes[k]; if(n.stock<n.max) n.stock++;} }
   if(S.up.helper){ S.helperT+=dt; if(S.helperT>=4){ S.helperT=0; helperGather(); } }
-  const rate=dt/(S.up.cool?170:70);
+  const rate=dt/(S.up.cool?170:70)*LV('spoil');
   let spoiled=0;
   const spoil=list=>list.filter(it=>{ if(!ITEMS[it.k].perish) return true; it.fresh-=rate; if(it.fresh<=0){spoiled++; return false;} return true; });
   S.tray=spoil(S.tray);
   S.wh.forEach((w,i)=>{ const before=spoiled; w.items=spoil(w.items); if(spoiled>before) floatAt(...SPOT['wh'+i],'bread spoiled','#ff8a95'); });
   S.trips.forEach(t=>t.cargo=spoil(t.cargo));
   if(spoiled){ S.waste+=spoiled; say("Oh no, some bread got too old and was thrown away. Food spoils! Ship it before it goes bad.",'spoil'); }
-  const sm=season().m;
-  S.vil.slice(0,CFG.vil).forEach(v=>{ for(const k of CFG.goods) v.demand[k]=Math.min(10,v.demand[k]+BASE_RATE[k]*sm[k]*dt*(storm()&&k==='bread'?1.6:1)); });
+  const sm=season().m, amp=LV('seasonAmp'), dm=LV('dm');
+  S.vil.slice(0,CFG.vil).forEach(v=>{ for(const k of CFG.goods){ const sk=Math.max(.2,1+(sm[k]-1)*amp);
+    v.demand[k]=Math.min(10,v.demand[k]+BASE_RATE[k]*sk*dm*dt*(storm()&&k==='bread'?1.6:1)*(k==='bread'?LV('breadBoost'):1)); } });
+  // harder levels: sad villages slowly lose Happiness Points
+  if(CFG.penalty&&!isCreative()){ S.penT=(S.penT||0)+dt; if(S.penT>=6){ S.penT=0;
+    S.vil.slice(0,CFG.vil).forEach((v,i)=>{ if(mood(v)==='sad'&&S.hearts>0){ S.hearts--; floatAt(...SPOT['v'+i],'-1 happy','#ff8a95');
+      say(`${v.name} is sad, so you're losing Happiness Points. Ship them what they want most!`,'penalty'); } }); } }
   const sp=storm()?.6:1;
   for(const tr of S.trips){
     const v=VEH[tr.veh].speed*sp;
@@ -606,12 +690,12 @@ function tick(dt){
   }
   S.trips=S.trips.filter(t=>!t.done);
   if(S.event&&S.t>=S.event.until){ S.event=null; say("Things are back to normal. Good job keeping the chain going!"); }
-  if(CFG.events&&!S.event&&S.t>=S.nextEvent){ const ks=Object.keys(EVENTS); triggerEvent(ks[Math.floor(Math.random()*ks.length)]); S.nextEvent=S.t+EVENTS[S.event.type].dur+25+Math.random()*25; }
+  if(CFG.events&&!S.event&&S.t>=S.nextEvent){ const ks=Object.keys(EVENTS); triggerEvent(ks[Math.floor(Math.random()*ks.length)]); const g=CFG.eventGap||[25,50]; S.nextEvent=S.t+EVENTS[S.event.type].dur+g[0]+Math.random()*(g[1]-g[0]); }
   S.vil.slice(0,CFG.vil).forEach(v=>{ if(mood(v)==='sad') say(`${v.name} is sad. Their shelves are empty! Ship what they want most.`,'sad'+v.name); });
   if(CFG.goal&&S.hearts>=CFG.goal&&!S.done){ S.done=true; openLevelDone(); }
 }
 function newDay(oldSeason){
-  const cost=isCreative()?0:(S.up.big?1:0)+(S.up.cool?1:0)+(S.up.helper?2:0);
+  const cost=isCreative()?0:Math.round(((S.up.big?1:0)+(S.up.cool?1:0)+(S.up.helper?2:0))*LV('run'));
   if(cost){ S.coins=Math.max(0,S.coins-cost); floatAt(7.1,1.3,`-${cost} running costs`,'#ffb3a0'); say("A new day. Your upgrades cost a little every day to run. That's a real trade-off!",'run'); }
   const ns=season(); if(ns!==oldSeason) say(`It's ${ns.name} now! ${ns.name==='Winter'?'People want more bread when it is cold.':ns.name==='Summer'?'Summer means more chairs for picnics.':'Demand changes with the seasons.'}`);
 }
@@ -623,7 +707,7 @@ function nextStep(){
   if(goods&&free&&S.vil.slice(0,CFG.vil).some(v=>CFG.goods.some(k=>v.demand[k]>=1))) return 'transport';
   if(CFG.goods.some(canCraft)&&S.tray.length<TRAY_CAP) return 'craft';
   if(S.trips.some(t=>t.phase==='out')) return 'deliver';
-  if(!isCreative()&&UPGRADES.some(u=>!S.up[u.id]&&u.price<=S.coins)) return 'reinvest';
+  if(!isCreative()&&UPGRADES.some(u=>!S.up[u.id]&&upPrice(u)<=S.coins)) return 'reinvest';
   return 'gather';
 }
 
@@ -634,12 +718,14 @@ function setHTML(id,html){ if(lastSig[id]!==html){ lastSig[id]=html; $(id).inner
 function buildUI(){
   lastSig={};
   const isB=S.mode==='build';
+  $('tabL').textContent=isB?'Industry · Checks':S.mode==='coop'?'Team · Chain · Backpack':'Chain · Backpack';
+  $('tabR').textContent=isB?'Stats · Inspect':'Villages · Warehouse';
   $('teamPanel').hidden=S.mode!=='coop';
   document.querySelectorAll('.camp').forEach(e=>e.hidden=isB);
   document.querySelectorAll('.bld').forEach(e=>e.hidden=!isB);
   if(isB) return buildBuildUI();
   $('lvlChip').textContent=S.mode==='campaign'?'Level '+S.level:MODES[S.mode].name;
-  $('lvlTitle').textContent=CFG.title; $('lvlConcept').textContent='Teaches: '+CFG.concept;
+  $('lvlTitle').textContent=CFG.title; $('lvlConcept').textContent='Teaches: '+CFG.concept+(S.mode==='campaign'?` · 3★ by Day ${LV('par')}`:'');
   $('chain').innerHTML=STEPS.map(([id,n,d],i)=>`<li data-step="${id}"><span class="n">${i+1}</span>${ic(STEP_ICON[id],22)}<span><b>${n}</b><small>${d}</small></span></li>`).join('');
   $('teamPanel').hidden=S.mode!=='coop';
   const acts=[];
@@ -690,7 +776,7 @@ function refresh(){
   // vehicles
   setHTML('vehicles',['cart','truck','boat'].filter(id=>id!=='boat'||CFG.boat).map(id=>{
     const V=S.veh[id], trp=S.trips.find(t=>t.veh===id); let st, bar='';
-    if(!V.owned) st=`Not bought yet · ${UPGRADES.find(u=>u.id==='truck').price} coins`;
+    if(!V.owned) st=`Not bought yet · ${upPrice(UPGRADES.find(u=>u.id==='truck'))} coins`;
     else if(trp){ const pct=trp.phase==='out'?trp.s/trp.len:1-trp.s/trp.len; st=trp.phase==='out'?`Driving to ${S.vil[trp.vil].name.split(' ')[0]} · ${trp.cargo.length} goods`:'Coming back empty'; bar=`<span class="prog"><i style="width:${Math.round(pct*100)}%"></i></span>`; }
     else if(vehBroken(id)) st=`Broken · fixed in ${Math.ceil(V.broken-S.t)}s`;
     else st=`Parked · carries ${VEH[id].cap}`;
@@ -720,6 +806,8 @@ function refresh(){
   if(S.event){ const E=EVENTS[S.event.type]; const title=S.event.type==='truck'?`The ${VEH[S.event.target].name.toLowerCase()} broke down!`:E.title;
     bn.hidden=false; bn.innerHTML=`<span>${title} <small>${E.hint}</small></span><span class="num">${Math.ceil(S.event.until-S.t)}s</span>`; }
   else bn.hidden=true;
+  $('tabR').parentElement.classList.toggle('alert',S.vil.slice(0,CFG.vil).some(v=>mood(v)==='sad'));
+  $('tabL').parentElement.classList.remove('alert');
   renderGuide(); applyGuide();
 }
 
@@ -787,9 +875,9 @@ function renderShip(){
 function openShop(){
   bump('shopOpened');
   openModal('shop',`<h3 id="mTitle">Reinvest your coins</h3><p class="sub">You have ${isCreative()?'unlimited':S.coins} coins. Upgrades make the chain faster or bigger, but most cost a little to keep running.</p><div class="cards">`+
-    UPGRADES.map(u=>{const own=S.up[u.id], can=isCreative()||S.coins>=u.price;
-      return `<div class="card"><div class="row">${ic(u.icon,32)}<span class="tag ${own?'good':''}">${own?'Owned':isCreative()?'Free':u.price+' coins'}</span></div><b>${u.name}</b><p>${u.does}</p><p>Running cost: ${u.run}</p>
-      <button class="btn go" data-buy="${u.id}" ${own||!can?'disabled':''}>${own?'Owned':can?'Buy':'Need '+(u.price-S.coins)+' more coins'}</button></div>`}).join('')+`</div>`);
+    UPGRADES.map(u=>{const own=S.up[u.id], can=isCreative()||S.coins>=upPrice(u);
+      return `<div class="card"><div class="row">${ic(u.icon,32)}<span class="tag ${own?'good':''}">${own?'Owned':isCreative()?'Free':upPrice(u)+' coins'}</span></div><b>${u.name}</b><p>${u.does}</p><p>Running cost: ${u.run}</p>
+      <button class="btn go" data-buy="${u.id}" ${own||!can?'disabled':''}>${own?'Owned':can?'Buy':'Need '+(upPrice(u)-S.coins)+' more coins'}</button></div>`}).join('')+`</div>`);
 }
 let pick={mode:'campaign',level:1};
 function openModes(forceCreative){
@@ -800,16 +888,28 @@ function indChain(I,s=26){ return `<div class="indchain">${['src','fac','wh','sh
 function renderModes(){
   let h=`<h3 id="mTitle">Levels and modes</h3><p class="sub">Prototype build: every level is open so you can preview each one.</p><h4>Mode</h4><div class="cards">`+
     Object.entries(MODES).map(([id,m])=>`<button class="card" data-pmode="${id}" aria-pressed="${pick.mode===id}"><b>${m.name}</b><p>${m.desc}</p></button>`).join('')+`</div>`;
-  if(pick.mode==='campaign') h+=`<h4>Campaign level</h4><div class="levels">`+LEVELS.slice(1).map(L=>`<button class="lvbtn" data-plevel="${L.n}" aria-pressed="${pick.level===L.n}"><span class="lvl-chip">L${L.n}</span><b>${L.title}</b><small>${L.concept}</small></button>`).join('')+`</div>`;
+  if(pick.mode==='campaign') h+=`<h4>Campaign level</h4><div class="levels">`+LEVELS.slice(1).map(L=>`<button class="lvbtn" data-plevel="${L.n}" aria-pressed="${pick.level===L.n}"><span class="lvl-chip">L${L.n}</span><b>${L.title} <span class="stars">${starText(bestStars(L.n))}</span></b><small>${L.concept} · goal ${L.goal}</small></button>`).join('')+`</div>`;
   if(pick.mode==='creative') h+=`<h4>Pick an industry</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p></button>`).join('')+`</div>`;
-  if(pick.mode==='creative') h+=`<div class="summary"><p>Starting Creative: ${INDUSTRIES[pick.ind].title}<small>Your current progress on this screen will reset.</small></p><span class="hud-btns"><button class="btn" data-startempty>Empty land</button><button class="btn go" data-start>Start with an example</button></span></div>`;
-  else h+=`<div class="summary"><p>Starting ${pick.mode==='campaign'?'Level '+pick.level+': '+LEVELS[pick.level].title:MODES[pick.mode].name+' mode'}<small>Your current progress on this screen will reset.</small></p><button class="btn go" data-start>Start</button></div>`;
+  const pk=pick.mode==='creative'?'build_'+pick.ind:pick.mode, saved=prof()&&prof().slots[pk]&&slotKey()!==pk?prof().slots[pk]:null;
+  const cont=saved?`<button class="btn go" data-pcontinue="${pk}">Continue ${saved.mode==='campaign'?'Level '+saved.level:saved.mode==='build'?'my network':'my team'}</button>`:'';
+  const warn=prof()?'Starting over replaces your saved game for this mode.':'Your current progress on this screen will reset.';
+  if(pick.mode==='creative') h+=`<div class="summary"><p>${saved?'You have a saved network here':'Starting Creative: '+INDUSTRIES[pick.ind].title}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn" data-startempty>Empty land</button><button class="btn ${saved?'':'go'}" data-start>Start with an example</button></span></div>`;
+  else h+=`<div class="summary"><p>${saved?(pick.mode==='campaign'?`You have a saved game at Level ${saved.level}`:'You have a saved team game'):'Starting '+(pick.mode==='campaign'?'Level '+pick.level+': '+LEVELS[pick.level].title:MODES[pick.mode].name+' mode')}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn ${saved?'':'go'}" data-start>${saved?'Start '+(pick.mode==='campaign'?'Level '+pick.level:'over'):'Start'}</button></span></div>`;
   if(S.mode!=='build') h+=`<h4>Preview a disruption now</h4><div class="hud-btns"><button class="btn" data-ev="bridge">Wash out the bridge</button><button class="btn" data-ev="truck">Break a vehicle</button><button class="btn" data-ev="storm">Send a storm</button></div>`;
   openModal('modes',h);
 }
+// stars: 3 = within par days and little waste, 2 = within 1.5× par days, 1 = finished
+function wasteAllow(){ return Math.ceil((CFG.goal||40)/10); }
+function earnStars(){ const par=LV('par'); if(S.day<=par&&S.waste<=wasteAllow()) return 3; if(S.day<=Math.ceil(par*1.5)) return 2; return 1; }
+function bestStars(n){ const p=prof(); return p&&p.stars?(p.stars[n]||0):(isDone(n)?1:0); }
+const starText=n=>n?'★'.repeat(n)+'☆'.repeat(3-n):'';
 function openLevelDone(){
-  const last=S.mode!=='campaign'||S.level>=6;
-  openModal('done',`<h3 id="mTitle">${S.mode==='coop'?'Team goal reached!':`Level ${S.level} complete!`}</h3><p class="sub">You made the village happy with ${S.hearts} Happiness Points. Big idea learned: <b>${CFG.concept}</b>.</p>
+  const p=prof(), stars=S.mode==='campaign'?(S.stars||(S.stars=earnStars())):0;
+  if(p&&S.mode==='campaign'){ if(!p.completed.includes(S.level)) p.completed.push(S.level); p.stars=p.stars||{}; p.stars[S.level]=Math.max(p.stars[S.level]||0,stars); }
+  save();
+  const last=S.mode!=='campaign'||S.level>=LAST_LEVEL, par=LV('par');
+  const how=stars===3?'Perfect run!':`For 3 stars: finish by Day ${par} with ${wasteAllow()} or fewer goods wasted.`;
+  openModal('done',`<h3 id="mTitle">${S.mode==='coop'?'Team goal reached!':`Level ${S.level} complete!`}</h3>${stars?`<p class="bigstars" aria-label="${stars} of 3 stars">${starText(stars)}</p>`:''}<p class="sub">You made the village happy with ${S.hearts} Happiness Points. Big idea learned: <b>${CFG.concept}</b>.${stars?' '+how:''}</p>
    <div class="cards"><div class="card"><div class="row">${ic('coin',28)}<span class="num">${isCreative()?'∞':S.coins}</span></div><p>Coins left</p></div><div class="card"><div class="row">${ic('bread',28)}<span class="num">${S.waste}</span></div><p>Goods wasted</p></div><div class="card"><div class="row">${ic('house',28)}<span class="num">Day ${S.day}</span></div><p>Days it took</p></div></div>
    <div class="summary"><p>${last?'You finished the campaign! Try Creative mode next.':`Next: Level ${S.level+1}, ${LEVELS[S.level+1].title}`}<small>${last?'Build the biggest chain you can.':'Teaches: '+LEVELS[S.level+1].concept}</small></p><button class="btn go" data-next>${last?'Play Creative':'Next level'}</button></div>`);
 }
@@ -843,15 +943,16 @@ on('click','#mBody',e=>{
   else if(d.pmode){pick.mode=d.pmode; renderModes();}
   else if(d.plevel){pick.level=+d.plevel; renderModes();}
   else if(d.pind){pick.ind=d.pind; renderModes();}
-  else if(d.start!=null||d.startempty!=null){closeModal(); const v=S.voice; if(pick.mode==='creative') newBuild(pick.ind,d.start!=null); else newGame(pick.mode,pick.level); S.voice=v;}
+  else if(d.start!=null||d.startempty!=null){save(); closeModal(); const v=S.voice; if(pick.mode==='creative') newBuild(pick.ind,d.start!=null); else newGame(pick.mode,pick.level); S.voice=v; save();}
+  else if(d.pcontinue){save(); closeModal(); const v=S.voice; if(loadSlot(d.pcontinue)){ S.voice=v; say(`Welcome back! ${resumeLine()}`,null,true); save(); }}
   else if(d.ev){closeModal(); triggerEvent(d.ev);}
-  else if(d.next!=null){closeModal(); const v=S.voice; if(S.mode!=='campaign'||S.level>=6) newBuild('food',true); else newGame('campaign',S.level+1); S.voice=v;}
+  else if(d.next!=null){save(); closeModal(); const v=S.voice; if(S.mode!=='campaign'||S.level>=LAST_LEVEL) newBuild('food',true); else newGame('campaign',S.level+1); S.voice=v; save();}
 });
 
 /* ---------- world rendering ---------- */
 let cv=$('cv'), ctx=cv.getContext('2d'), worldEl=$('world'), hoverEl=$('hover');
-const TW=56, TH=28, ZH=30, MW=16, MH=12, WORLD_W=(MW+MH)*TW/2, WORLD_H=(MW+MH)*TH/2+120;
-const OX=MH*TW/2, OY=96;
+const TW=56, TH=28, ZH=30, MW=16, MH=12, WORLD_W=(MW+MH)*TW/2, WORLD_H=(MW+MH)*TH/2+84;
+const OX=MH*TW/2, OY=62;
 let scale=1, offX=0, offY=0, dpr=1;
 const P=(x,y,z=0)=>[OX+(x-y)*TW/2, OY+(x+y)*TH/2-z*ZH];
 function resize(){ const r=worldEl.getBoundingClientRect(); dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.max(1,r.width*dpr); cv.height=Math.max(1,r.height*dpr);
@@ -1280,6 +1381,8 @@ function refreshBuild(){
   setHTML('bInspect',inspectHTML());
   const bn=$('banner');
   if(S.t<B.rushUntil){ bn.hidden=false; bn.innerHTML=`<span>Holiday rush! <small>Toy stores want 4× more.</small></span><span class="num">${Math.ceil(B.rushUntil-S.t)}s</span>`; } else bn.hidden=true;
+  $('tabL').parentElement.classList.toggle('alert',/class="bad"/.test(lastSig.bChecks||''));
+  $('tabR').parentElement.classList.remove('alert');
   renderGuide(); applyGuide();
 }
 function tipOnPlace(t){
@@ -1399,6 +1502,8 @@ const DEFAULT_MODAL={craft:'[data-craft]:not(:disabled)',ship:shipModal,shop:'[d
 function tripTarget(){ const t=S.trips&&S.trips.find(t=>t.phase==='out'); if(t){ const [x,y]=posAt(t.path,t.s); return [x,y,1.1]; } return [...SPOT.v0,1.8]; }
 const freeVeh=()=>['cart','truck','boat'].some(id=>vehReady(id)&&(id!=='boat'||CFG.boat));
 function anyTrip(){ const t=S.trips[0]; if(!t) return [...SPOT.v0,1.8]; const [x,y]=posAt(t.path,t.s); return [x,y,1.1]; }
+const truckPrice=()=>upPrice(UPGRADES.find(u=>u.id==='truck'));
+const whTotal=()=>S.wh.slice(0,CFG.wh).reduce((s,w)=>s+w.items.length,0);
 const roleDom=(role,sel)=>()=>S.role!==role?`[data-role="${role}"]`:val(sel);
 function goalQuest(){ return Q('Make the village happy',()=>`Earn ${CFG.goal} Happiness Points. ${nextMove().title}: ${nextMove().text}`,()=>S.hearts>=CFG.goal,
   {prog:()=>[S.hearts,CFG.goal],dom:()=>nextMove().dom,map:()=>nextMove().map}); }
@@ -1467,9 +1572,33 @@ function getQuests(key){
     Q('Deliver to Hilltop Village','Press Ship and choose To: Hilltop Village. Both villages need goods now.',()=>d('hilltop')>=1,{dom:'[data-a="ship"]',map:[...SPOT.v1,1.8],modal:{ship:()=>S.ship.vil!==1?'[data-svil="1"]':shipModal()}}),
     goalQuest()];
   if(key==='c6') return [
-    Q('Buy a backup truck',()=>S.coins>=20?'Open Upgrades and buy the Delivery truck. If one vehicle breaks, you still have another.':`Earn 20 coins, then buy the Delivery truck as a backup. ${nextMove().text}`,()=>S.up.truck,
-      {prog:()=>[Math.min(20,S.coins),20],dom:()=>S.coins>=20?'[data-a="shop"]':nextMove().dom,map:()=>S.coins>=20?null:nextMove().map,modal:{shop:'[data-buy="truck"]'}}),
+    Q('Buy a backup truck',()=>S.coins>=truckPrice()?'Open Upgrades and buy the Delivery truck. If one vehicle breaks, you still have another.':`Earn ${truckPrice()} coins, then buy the Delivery truck as a backup. ${nextMove().text}`,()=>S.up.truck,
+      {prog:()=>[Math.min(truckPrice(),S.coins),truckPrice()],dom:()=>S.coins>=truckPrice()?'[data-a="shop"]':nextMove().dom,map:()=>S.coins>=truckPrice()?null:nextMove().map,modal:{shop:'[data-buy="truck"]'}}),
     Q('Deliver during a disruption','When trouble hits, switch routes or vehicles to keep delivering. Use Levels & modes to send one now.',()=>d('eventDeliv')>=1,{dom:()=>S.event?nextMove().dom:'#btnModes',map:()=>nextMove().map,modal:{modes:'[data-ev]'}}),
+    goalQuest()];
+  if(key==='c7') return [
+    Q('Stock up before the rush','Seasons swing hard here. Keep at least 5 goods in your warehouses so you are ready when demand jumps.',()=>whTotal()>=5,
+      {prog:()=>[Math.min(5,whTotal()),5],dom:()=>nextMove().dom,map:()=>nextMove().map}),
+    Q('Read the season',()=>`It's ${season().name}. Make 4 deliveries of what villages want most right now.`,()=>d('delivered')>=4,
+      {prog:()=>[Math.min(4,d('delivered')),4],dom:()=>nextMove().dom,map:()=>nextMove().map}),
+    goalQuest()];
+  if(key==='c8') return [
+    Q('Earn before you spend','You start with no coins. Make 3 deliveries before you buy anything.',()=>d('delivered')>=3,
+      {prog:()=>[Math.min(3,d('delivered')),3],dom:()=>nextMove().dom,map:()=>nextMove().map}),
+    Q('Choose one smart upgrade','Running costs are doubled here. Buy just one upgrade that helps most. The truck is a good pick.',()=>Object.values(S.up).some(Boolean),
+      {dom:()=>'[data-a="shop"]',modal:{shop:'[data-buy]:not(:disabled)'}}),
+    goalQuest()];
+  if(key==='c9') return [
+    Q('Ship bread while it is fresh','Bread spoils twice as fast. Deliver 6 bread before it goes stale.',()=>d('breadSold')>=6,
+      {prog:()=>[Math.min(6,d('breadSold')),6],dom:()=>nextMove().dom,map:()=>nextMove().map}),
+    Q('Build a cold chain',()=>`Buy the Cool room so bread lasts longer. It costs ${upPrice(UPGRADES.find(u=>u.id==='cool'))} coins.`,()=>S.up.cool,
+      {dom:()=>'[data-a="shop"]',modal:{shop:'[data-buy="cool"]'}}),
+    goalQuest()];
+  if(key==='c10') return [
+    Q('Keep both villages okay','Two hungry villages, storms and breakdowns. Make 6 deliveries without letting anyone stay sad.',()=>d('delivered')>=6,
+      {prog:()=>[Math.min(6,d('delivered')),6],dom:()=>nextMove().dom,map:()=>nextMove().map}),
+    Q('Survive two disruptions','Keep delivering while trouble hits. Switch routes or vehicles when you need to.',()=>d('eventDeliv')>=2,
+      {prog:()=>[Math.min(2,d('eventDeliv')),2],dom:()=>nextMove().dom,map:()=>nextMove().map}),
     goalQuest()];
   if(key==='coop') return [
     Q('Pick your role','Each player taps their role card. Player 1 is the Farmer.',()=>d('roleClicks')>=1,{dom:'[data-role="farmer"]'}),
@@ -1529,7 +1658,10 @@ function applyGuide(){
   const t=guideTarget();
   document.querySelectorAll('.guide-on').forEach(e=>{ if(e!==t) e.classList.remove('guide-on','flash'); });
   if(t&&!t.disabled) t.classList.add('guide-on');
+  // a goal pointing inside a hidden drawer slides that drawer open
+  document.querySelectorAll('.drawer').forEach(d=>d.classList.toggle('open',!!t&&!modalKind&&d.contains(t)));
 }
+on('click','.drawer-tab',(e,t)=>{ const d=t.closest('.drawer'), pinned=d.classList.toggle('pinned'); t.setAttribute('aria-expanded',pinned); t.querySelector('small').textContent=pinned?'unpin':'pin'; if(!pinned) t.blur(); });
 on('click','#quest',e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.gtoggle!=null){ guideOn=!guideOn; lastSig.quest=null; refresh(); }
   else if(b.dataset.gskip!=null){ S.guide.i++; S.guide.base={...S.stats}; guidePop=true; refresh(); }
@@ -1568,17 +1700,102 @@ function frame(now){
   try{ step(dt,now); }catch(err){ console.error(err); }
 }
 function step(dt,now){
-  if(S.mode==='build') tickBuild(dt); else tick(dt);
+  if(!whoOpen){ if(S.mode==='build') tickBuild(dt); else tick(dt); }
   for(const f of floaters) f.age+=dt; while(floaters.length&&floaters[0].age>1.8) floaters.shift();
   for(const p of puffs) p.age+=dt; for(let i=puffs.length-1;i>=0;i--) if(puffs[i].age>1.4) puffs.splice(i,1);
   for(const c of confetti){ c.age+=dt; c.vy+=520*dt; c.x+=c.vx*dt; c.y+=c.vy*dt; } for(let i=confetti.length-1;i>=0;i--) if(confetti[i].age>2) confetti.splice(i,1);
   uiAcc+=dt; if(uiAcc>.25){ uiAcc=0; refresh(); }
   if(S.mode==='build') drawBuild(now/1000); else drawWorld(now/1000);
 }
+/* ---------- players & saving (stored on this device only) ---------- */
+const STORE_KEY='supplycraft.players.v1';
+const AVATARS=['wheat','wood','ore','cotton','bread','chair','toolbox','shirt','toy','coin'];
+let saveData={profiles:{},last:null}, PID=null, canSave=true, whoOpen=false, playing=false, whoState={adding:false,confirm:null,avatar:'wheat'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const prof=()=>PID?saveData.profiles[PID]:null;
+const isDone=n=>!!(prof()&&prof().completed.includes(n));
+function readStore(){ try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const s=JSON.parse(raw); if(s&&s.profiles) saveData={profiles:s.profiles,last:s.last||null}; } }catch(e){ canSave=false; } }
+function writeStore(){ if(!canSave) return; try{ localStorage.setItem(STORE_KEY,JSON.stringify(saveData)); }catch(e){ canSave=false; } }
+function slotKey(){ return S.mode==='build'?'build_'+S.B.ind:S.mode; }
+function save(){ const p=prof(); if(!p||!S||!live()) return; const k=slotKey(); p.slots[k]=JSON.parse(JSON.stringify(S)); p.current=k; p.lastPlayed=Date.now(); p.guideOn=guideOn; writeStore(); }
+function loadSlot(k){
+  const p=prof(), data=p&&p.slots[k]; if(!data) return false;
+  S=JSON.parse(JSON.stringify(data)); S.stats=S.stats||{}; S.said=S.said||{}; if(!S.guide) initGuide('none'); questsKey='';
+  if(S.B){ S.B.hover=null; S.B.trucks=S.B.trucks||[]; }
+  S.paused=false; floaters.length=0; puffs.length=0; confetti.length=0;
+  CFG=cfgFor(S.mode,S.level); buildUI(); $('tip').textContent=S.tip||'';
+  if(S.done) openLevelDone();
+  return true;
+}
+function resumeLine(){
+  if(S.mode==='campaign') return `You're on Level ${S.level}, with ${S.hearts} of ${CFG.goal} Happiness Points.`;
+  if(S.mode==='build') return `Your ${IND().name.toLowerCase()} network is right where you left it.`;
+  return 'Your team chain is right where you left it.';
+}
+function ago(ts){ const d=new Date(ts), now=new Date(); if(d.toDateString()===now.toDateString()) return 'played today';
+  const days=Math.max(1,Math.round((new Date(now.toDateString())-new Date(d.toDateString()))/86400000)); return days===1?'played yesterday':`played ${days} days ago`; }
+function profSummary(p){
+  const s=p.current&&p.slots[p.current]; let t='Just started';
+  if(s) t=s.mode==='campaign'?`Level ${s.level} · ${s.hearts} happy`:s.mode==='build'?`Creative · ${INDUSTRIES[s.B.ind].name}`:'Co-op team';
+  const n=p.completed.length; return `${t}${n?` · ${n} of ${LAST_LEVEL} levels done`:''}<br>${ago(p.lastPlayed)}`;
+}
+function updatePlayerChip(){ const p=prof(); $('playerName').textContent=p?p.name:'Guest'; $('playerIcon').src=ICON[p?p.avatar:'crate']; }
+function selectProfile(id){
+  save(); PID=id; saveData.last=id; const p=prof(); guideOn=p.guideOn!==false; lastSig={};
+  if(p.current&&loadSlot(p.current)) say(`Welcome back, ${p.name}! ${resumeLine()}`,null,true);
+  else { newGame('campaign',1); say(`Hi ${p.name}! I'm Chainy. Tap the wheat field to gather wheat, then bake bread at the factory.`,null,true); }
+  playing=true; save(); updatePlayerChip(); closeWho();
+}
+function playGuest(){ save(); PID=null; guideOn=true; newGame('campaign',1); playing=true; updatePlayerChip(); closeWho(); }
+function createProfile(name,avatar){
+  const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  saveData.profiles[id]={id,name,avatar,created:Date.now(),lastPlayed:Date.now(),completed:[],slots:{},current:null,guideOn:true};
+  writeStore(); selectProfile(id);
+}
+function deleteProfile(id){ delete saveData.profiles[id]; if(saveData.last===id) saveData.last=null; if(PID===id){ PID=null; updatePlayerChip(); } whoState.confirm=null; writeStore(); renderWho(); }
+function openWho(){ if(modalKind) closeModal(); save(); whoOpen=true; const n=Object.keys(saveData.profiles).length;
+  whoState={adding:!n,confirm:null,avatar:AVATARS[n%AVATARS.length]}; renderWho(); $('who').hidden=false; }
+function closeWho(){ whoOpen=false; $('who').hidden=true; refresh(); }
+function renderWho(){
+  const list=Object.values(saveData.profiles).sort((a,b)=>b.lastPlayed-a.lastPlayed);
+  let h=`<h3 id="whoTitle">Who's playing?</h3><p class="sub">${list.length?'Pick your name to carry on right where you left off.':'Make a player so the game remembers where you got to.'}</p>`;
+  if(list.length) h+=`<div class="players">`+list.map(p=>whoState.confirm===p.id
+    ?`<div class="player"><b>Delete ${esc(p.name)}?</b><small class="fine" style="margin:0">All of ${esc(p.name)}'s progress on this device will be erased. This can't be undone.</small><div class="qbtns"><button class="btn" data-pno>Keep</button><button class="btn danger" data-pyes="${p.id}">Delete</button></div></div>`
+    :`<div class="player${p.id===saveData.last?' last':''}"><button class="pick" data-pick="${p.id}">${ic(p.avatar,52)}<b>${esc(p.name)}</b><small>${profSummary(p)}</small><span class="go">${p.id===saveData.last?'Continue':'Play'}</span></button><button class="qlink pdel" data-pdel="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')+`</div>`;
+  if(whoState.adding) h+=`<form class="newp" id="newPlayer" novalidate><h4>New player</h4><label for="newName">Your name</label><input class="field" id="newName" maxlength="16" autocomplete="off" placeholder="Type your first name">
+    <span class="lab">Pick a badge</span><div class="avatars">${AVATARS.map(a=>`<button type="button" data-av="${a}" aria-pressed="${whoState.avatar===a}" aria-label="${ITEMS[a]?ITEMS[a].name:a} badge">${ic(a,30)}</button>`).join('')}</div>
+    <div class="qbtns"><button class="btn go" type="submit">Start playing</button>${list.length?'<button class="btn" type="button" data-pcancel>Cancel</button>':''}</div></form>`;
+  else h+=`<div class="qbtns" style="margin-top:14px"><button class="btn warn" data-padd>+ New player</button>${playing?'<button class="btn" data-pback>Back to the game</button>':''}</div>`;
+  h+=`<p class="fine">${canSave?'Progress is saved in this browser on this device. No account or email needed.':'This browser is blocking saving, so progress resets when the page closes.'} <button class="qlink" data-pguest style="margin:0">Play without saving</button></p>`;
+  $('whoBody').innerHTML=h;
+  if(whoState.adding) setTimeout(()=>{ try{ $('newName').focus(); }catch(e){} },30);
+}
+on('click','#btnPlayer',()=>openWho());
+on('click','#who',e=>{ const t=e.target.closest('button'); if(!t) return; const d=t.dataset;
+  if(d.pick) selectProfile(d.pick);
+  else if(d.pdel){ whoState.confirm=d.pdel; renderWho(); }
+  else if(d.pno!=null){ whoState.confirm=null; renderWho(); }
+  else if(d.pyes) deleteProfile(d.pyes);
+  else if(d.padd!=null){ whoState.adding=true; renderWho(); }
+  else if(d.pcancel!=null){ whoState.adding=false; renderWho(); }
+  else if(d.pback!=null) closeWho();
+  else if(d.pguest!=null) playGuest();
+  else if(d.av){ whoState.avatar=d.av; document.querySelectorAll('#who [data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===d.av)); } });
+document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='newPlayer') return; e.preventDefault();
+  const inp=$('newName'), name=inp.value.trim().replace(/\s+/g,' ').slice(0,16);
+  if(!name){ inp.placeholder='Type your name first'; inp.focus(); return; }
+  createProfile(name,whoState.avatar); });
+setInterval(()=>{ if(live()&&!whoOpen) save(); },5000);
+window.addEventListener('pagehide',()=>{ if(live()) save(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&live()) save(); });
+
 function start(){
   window.__supplycraft=INSTANCE;
+  readStore();
   newGame('campaign',1);
+  updatePlayerChip();
   resize(); requestAnimationFrame(frame);
+  openWho();
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>start()); else start();
 })();
