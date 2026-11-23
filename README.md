@@ -7,7 +7,8 @@ A Minecraft-Style Supply Chain Game for Kids Ages 8-10
 
 - **Campaign:** ten levels that get harder each time, each adding a supply chain idea (sourcing, inventory allocation, multi-modal transport, prioritization, resilience, forecasting, cost control, the cold chain). Finishing a level earns 1-3 stars.
 - **Co-op:** pass-and-play with four roles: Farmer, Factory Worker, Driver, Shopkeeper.
-- **Creative:** pick an industry (Food, Furniture, Clothing, Toys) and build your own supply network with sources, factories, storage, shops and roads.
+- **Creative:** pick one of nine industries (Bakery, Dairy, Seafood, Flowers, Fruit juice, Furniture, Clothing, Toys, Electronics) and build your own supply network with sources, factories, storage, shops and roads. Perishable goods spoil over time; fresher deliveries earn more points, and the network is rated 1-3 stars on how much is saved from spoiling.
+- **Disruptions:** floods, power cuts, breakdowns, heat waves, bad weather, traffic jams and shopping rushes target weak spots in the player's own network. Each has a countdown and a goal; if the network isn't saved in time it's game over, and the player can retry from just before the trouble.
 - **Guide:** step-by-step goals, "Tap here" highlights, map arrows and Chainy tips walk players through what to do next.
 - **Player profiles:** each player picks a name and badge, and the game resumes where they left off. Progress is saved in the browser on that device only; no account or email is collected.
 - **Layout:** the map fills the screen; the side panels slide out from tabs on hover and can be pinned open.

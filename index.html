@@ -136,6 +136,9 @@ img.px{image-rendering:pixelated; image-rendering:crisp-edges; display:block}
   background:var(--berry); color:var(--edge); border:3px solid var(--edge); border-radius:6px; padding:6px 12px; font-weight:900;
   display:flex; gap:10px; align-items:center; box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
 .banner small{font-weight:700}
+.banner .evprog{background:var(--edge); color:var(--ink); border-radius:4px; padding:2px 8px; font-weight:900; white-space:nowrap; font-variant-numeric:tabular-nums}
+.banner.urgent{animation:bflash .5s ease-in-out infinite}
+@keyframes bflash{50%{background:var(--sun)}}
 .banner .num{font-size:15px}
 .hover{position:absolute; pointer-events:none; background:var(--edge); color:var(--ink); font-weight:800; font-size:12px; padding:4px 8px; border-radius:4px; white-space:nowrap; transform:translate(-50%,-130%)}
 .paused{position:absolute; inset:0; display:grid; place-items:center; background:rgba(18,26,36,.35); font-family:var(--font-display); font-size:34px; text-shadow:0 3px 0 var(--edge)}
@@ -240,6 +243,9 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 .avatars button{padding:5px; background:var(--stone); border:3px solid var(--edge); border-radius:6px; line-height:0}
 .avatars button[aria-pressed="true"]{border-color:var(--sun); background:var(--stone3)}
 .btn.danger{background:var(--berry); color:var(--edge)}
+.rating{display:flex; align-items:center; gap:12px; padding:4px 0 10px; border-bottom:1px solid var(--stone3); margin-bottom:4px}
+.rating .bigstars{margin:0; font-size:30px}
+.rating small{display:block; color:var(--ink2); font-size:11px; line-height:1.3}
 .stars{color:var(--sun); letter-spacing:.06em; font-size:13px; white-space:nowrap}
 .bigstars{margin:2px 0 8px; font-size:40px; line-height:1; color:var(--sun); letter-spacing:.08em; text-shadow:0 3px 0 var(--edge)}
 #btnPlayer img{width:18px; height:18px}
@@ -381,6 +387,16 @@ const PIX={
  dozer:{p:{y:'#ffc83d',Y:'#ffe07a',k:'#2b3038'},m:["........","...yyy..","...ykky.","yyyyyyy.","yYYYYYy.","kkkkkkk.","k.k.k.k.","........"]},
  factory:{p:{k:'#7f8a99',r:'#b8382f',R:'#e05548',w:'#ffd27a',d:'#3a2418'},m:["k.......","k.......","kr.r.r..","rrrrrrrr","rRwRRwRr","rRRRRRRr","rRRddRRr","rrrddrrr"]},
  magnify:{p:{k:'#dfe6ee',c:'#79c3ec',w:'#c58b4e'},m:[".kkkk...","kcccck..","kcccck..","kcccck..",".kkkkw..",".....ww.","......ww","........"]},
+ milk:{p:{w:'#ffffff',W:'#eef3f8',b:'#3b7dd8',k:'#8a97a8'},m:["...kk...","...ww...","..wWWw..",".wWWWWw.",".wbbbbw.",".wWWWWw.",".wWWWWw.","..wwww.."]},
+ cheese:{p:{y:'#e0a92a',Y:'#ffd75e',o:'#c9962a'},m:["........","......yy","....yyYy","..yyYYyy","yyYYyoYy","yYyYYYYy","yYYoYYYy","yyyyyyyy"]},
+ fish:{p:{b:'#2f6da3',B:'#79c3ec',w:'#121a24'},m:["........","........","b..bbbb.","bbbBBBwb","bbBBBBBb","b..bbbb.","........","........"]},
+ fillet:{p:{p:'#e0704f',P:'#ffb49a',w:'#ffffff'},m:["........","..pppp..",".pPPPPp.","pPwPPwPp","pPPPPPPp",".pppppp.","........","........"]},
+ flower:{p:{r:'#e8483e',R:'#ff8a95',Y:'#ffc83d',g:'#5fae45'},m:["..r.r...",".rRrRr..","..rYr...",".rRrRr..","..r.r...","...g....","..gg....","...g...."]},
+ bouquet:{p:{r:'#e8483e',R:'#ff8a95',y:'#ffc83d',Y:'#fff0a8',p:'#a66be0',P:'#d2b0ff',g:'#5fae45',k:'#c58b4e',K:'#f3e7cf'},m:["r.y.p...","RryYpP..",".rgygp..","..ggg...","..kKk...","..kKk...","...k....","........"]},
+ apple:{p:{r:'#d33a32',R:'#ff8a7a',g:'#6aa84f'},m:["....g...","...g....",".rrrrr..","rRrrrrr.","rRrrrrr.","rrrrrrr.",".rrrrr..","..r.r..."]},
+ juice:{p:{w:'#dfe6ee',o:'#ffa52e',O:'#ffd27a',s:'#5fae45'},m:["....s...","..wwswww","..woooow","..woOoow","..woooow","..woooow","..wwwwww","........"]},
+ sand:{p:{y:'#d9b56a',Y:'#f0dca2'},m:["........","........","...yy...","..yYYy..",".yYyYYy.","yYYYyYYy","yyyyyyyy","........"]},
+ gadget:{p:{k:'#2b3038',c:'#3aa6e6',C:'#9fd2ff',w:'#dfe6ee'},m:[".kkkkkk.",".kcCcck.",".kcccck.",".kccCck.",".kcccck.",".kcccck.",".kkwkkk.","........"]},
  face_happy:{p:{f:'#2f8a2b',B:'#7be276',k:'#16361a'},m:["ffffffff","fBBBBBBf","fBkBBkBf","fBkBBkBf","fBBBBBBf","fkBBBBkf","fBkkkkBf","ffffffff"]},
  face_ok:{p:{f:'#b9821c',B:'#ffd75e',k:'#4a3608'},m:["ffffffff","fBBBBBBf","fBkBBkBf","fBkBBkBf","fBBBBBBf","fBkkkkBf","fBBBBBBf","ffffffff"]},
  face_sad:{p:{f:'#b8303d',B:'#ff8a95',k:'#4a0d14'},m:["ffffffff","fBBBBBBf","fBkBBkBf","fBkBBkBf","fBBBBBBf","fBkkkkBf","fkBBBBkf","ffffffff"]},
@@ -399,6 +415,11 @@ document.getElementById('logoIcon').src=ICON.crate;
 const ITEMS={
   wheat:{name:'Wheat',col:'#e6b842'}, wood:{name:'Wood',col:'#8b5a2b'}, ore:{name:'Ore',col:'#8e99a6'}, cotton:{name:'Cotton',col:'#f4f4f4'},
   shirt:{name:'T-shirt',price:4,col:'#3b7dd8'}, toy:{name:'Robot toy',price:7,col:'#ff8a3d'},
+  milk:{name:'Milk',col:'#f4f4f4'}, cheese:{name:'Cheese',price:5,perish:true,col:'#ffd75e'},
+  fish:{name:'Fish',col:'#2f6da3'}, fillet:{name:'Fish fillet',price:6,perish:true,col:'#ffb49a'},
+  flower:{name:'Flowers',col:'#e8483e'}, bouquet:{name:'Bouquet',price:6,perish:true,col:'#ff8a95'},
+  apple:{name:'Apples',col:'#d33a32'}, juice:{name:'Juice',price:4,perish:true,col:'#ffa52e'},
+  sand:{name:'Sand',col:'#e8d295'}, gadget:{name:'Tablet',price:12,col:'#3aa6e6'},
   bread:{name:'Bread',price:3,perish:true,col:'#e2a64b'},
   chair:{name:'Chair',price:5,col:'#c58b4e'},
   toolbox:{name:'Toolbox',price:8,col:'#e05548'}};
@@ -460,7 +481,19 @@ const UPGRADES=[
 const EVENTS={
   bridge:{title:'The bridge washed out!',hint:'Use the long road or the river boat.',dur:45,tip:"The bridge is broken! Real companies plan a backup route. Try the long road."},
   truck:{title:'A vehicle broke down!',hint:'Use another vehicle while it gets fixed.',dur:30,tip:"Your truck broke down! Real companies keep a backup plan called redundancy."},
-  storm:{title:'Big storm!',hint:'Everyone wants bread, and roads are slow.',dur:35,tip:"Storms make people stock up. That is why shelves can go empty before a storm!"}};
+  storm:{title:'Big storm!',hint:'Everyone wants bread, and roads are slow.',dur:35,tip:"Storms make people stock up. That is why shelves can go empty before a storm!"},
+  heat:{title:'Heat wave!',hint:'Bread spoils twice as fast. Ship it out quickly.',dur:30,tip:"It's a heat wave! Food spoils faster when it's hot. Ship bread out fast, or buy a cool room."},
+  festival:{title:'Village festival!',hint:'One village suddenly wants lots more.',dur:30,tip:"A festival! Demand just jumped in one village. Companies watch for events like this and plan ahead."}};
+// pick the disruption that tests the player's habits hardest
+function pickCampaignEvent(){
+  const w={bridge:1,truck:1,storm:1,heat:1,festival:CFG.vil>1?2:1};
+  const recent=(S.recentRoutes||[]).slice(-4); if(recent.filter(r=>r==='bridge').length>=2) w.bridge=3;   // always using the bridge
+  if(!S.veh.truck.owned) w.truck=2.5;                                                                     // only one vehicle
+  if(S.wh.reduce((s,x)=>s+x.items.filter(i=>i.k==='bread').length,0)>=4) w.heat=3;                       // lots of bread sitting around
+  if(S.lastEvent&&w[S.lastEvent]) w[S.lastEvent]*=.25;
+  const ks=Object.keys(w); let r=Math.random()*ks.reduce((s,k)=>s+w[k],0);
+  for(const k of ks){ r-=w[k]; if(r<=0) return k; } return ks[0];
+}
 const VIL_NAMES=['Maple Village','Hilltop Village'], WH_NAMES=['Main Warehouse','South Warehouse'];
 
 /* ---------- state ---------- */
@@ -634,6 +667,7 @@ function doShip(){
   const p=pathFor(sh.wh,sh.vil,sh.route);
   S.trips.push({veh:sh.veh,path:p,len:pathLen(p),s:0,phase:'out',cargo,vil:sh.vil,route:sh.route});
   bump('shipped'); if(sh.wh===1) bump('shipFromB'); if(sh.route==='boat') bump('boatShips');
+  S.recentRoutes=(S.recentRoutes||[]).concat(sh.route).slice(-6);
   closeModal();
   if(cargo.some(c=>c.k==='bread')) say("The oldest bread went first. Warehouses call this first in, first out.",'fifo');
   else say("On the road! Longer routes take more time.",'ship1');
@@ -650,7 +684,8 @@ function triggerEvent(type){
   const e={type,until:S.t+EVENTS[type].dur};
   if(type==='truck'){ e.target=S.veh.truck.owned?'truck':'cart'; S.veh[e.target].broken=S.t+EVENTS.truck.dur; }
   if(type==='storm'){ for(const v of S.vil) v.demand.bread=Math.min(10,v.demand.bread+4); }
-  S.event=e;
+  if(type==='festival'){ e.target=Math.floor(Math.random()*Math.max(1,CFG.vil)); const v=S.vil[e.target]; for(const k of CFG.goods) v.demand[k]=Math.min(10,v.demand[k]+4); }
+  S.event=e; S.lastEvent=type;
   say(type==='truck'&&e.target==='cart'?"Your hand cart broke down! With a second vehicle you'd have a backup. That's called redundancy.":EVENTS[type].tip);
   refresh();
 }
@@ -668,7 +703,7 @@ function tick(dt){
   if(day!==S.day){ const oldS=season(); S.day=day; newDay(oldS); }
   const rg=LV('regen'); S.regen+=dt; if(S.regen>=rg){ S.regen-=rg; for(const k of CFG.raw){const n=S.nodes[k]; if(n.stock<n.max) n.stock++;} }
   if(S.up.helper){ S.helperT+=dt; if(S.helperT>=4){ S.helperT=0; helperGather(); } }
-  const rate=dt/(S.up.cool?170:70)*LV('spoil');
+  const rate=dt/(S.up.cool?170:70)*LV('spoil')*(S.event&&S.event.type==='heat'?2:1);
   let spoiled=0;
   const spoil=list=>list.filter(it=>{ if(!ITEMS[it.k].perish) return true; it.fresh-=rate; if(it.fresh<=0){spoiled++; return false;} return true; });
   S.tray=spoil(S.tray);
@@ -690,7 +725,7 @@ function tick(dt){
   }
   S.trips=S.trips.filter(t=>!t.done);
   if(S.event&&S.t>=S.event.until){ S.event=null; say("Things are back to normal. Good job keeping the chain going!"); }
-  if(CFG.events&&!S.event&&S.t>=S.nextEvent){ const ks=Object.keys(EVENTS); triggerEvent(ks[Math.floor(Math.random()*ks.length)]); const g=CFG.eventGap||[25,50]; S.nextEvent=S.t+EVENTS[S.event.type].dur+g[0]+Math.random()*(g[1]-g[0]); }
+  if(CFG.events&&!S.event&&S.t>=S.nextEvent){ triggerEvent(pickCampaignEvent()); const g=CFG.eventGap||[25,50]; S.nextEvent=S.t+EVENTS[S.event.type].dur+g[0]+Math.random()*(g[1]-g[0]); }
   S.vil.slice(0,CFG.vil).forEach(v=>{ if(mood(v)==='sad') say(`${v.name} is sad. Their shelves are empty! Ship what they want most.`,'sad'+v.name); });
   if(CFG.goal&&S.hearts>=CFG.goal&&!S.done){ S.done=true; openLevelDone(); }
 }
@@ -803,7 +838,7 @@ function refresh(){
   });
   // banner
   const bn=$('banner');
-  if(S.event){ const E=EVENTS[S.event.type]; const title=S.event.type==='truck'?`The ${VEH[S.event.target].name.toLowerCase()} broke down!`:E.title;
+  if(S.event){ const E=EVENTS[S.event.type]; const title=S.event.type==='truck'?`The ${VEH[S.event.target].name.toLowerCase()} broke down!`:S.event.type==='festival'?`${S.vil[S.event.target].name} is having a festival!`:E.title;
     bn.hidden=false; bn.innerHTML=`<span>${title} <small>${E.hint}</small></span><span class="num">${Math.ceil(S.event.until-S.t)}s</span>`; }
   else bn.hidden=true;
   $('tabR').parentElement.classList.toggle('alert',S.vil.slice(0,CFG.vil).some(v=>mood(v)==='sad'));
@@ -889,13 +924,15 @@ function renderModes(){
   let h=`<h3 id="mTitle">Levels and modes</h3><p class="sub">Prototype build: every level is open so you can preview each one.</p><h4>Mode</h4><div class="cards">`+
     Object.entries(MODES).map(([id,m])=>`<button class="card" data-pmode="${id}" aria-pressed="${pick.mode===id}"><b>${m.name}</b><p>${m.desc}</p></button>`).join('')+`</div>`;
   if(pick.mode==='campaign') h+=`<h4>Campaign level</h4><div class="levels">`+LEVELS.slice(1).map(L=>`<button class="lvbtn" data-plevel="${L.n}" aria-pressed="${pick.level===L.n}"><span class="lvl-chip">L${L.n}</span><b>${L.title} <span class="stars">${starText(bestStars(L.n))}</span></b><small>${L.concept} · goal ${L.goal}</small></button>`).join('')+`</div>`;
-  if(pick.mode==='creative') h+=`<h4>Pick an industry</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p></button>`).join('')+`</div>`;
+  if(pick.mode==='creative') h+=`<h4>Pick an industry</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p>
+    <div class="row"><span class="tag ${I.perish?(I.life<=35?'bad':''):'good'}">${I.perish?(I.life<=35?'Spoils very fast':'Spoils'):'Never spoils'}</span>${prof()&&prof().best&&prof().best[id]?`<small class="fine" style="margin:0">Best ${prof().best[id]} pts</small>`:''}</div></button>`).join('')+`</div>`;
   const pk=pick.mode==='creative'?'build_'+pick.ind:pick.mode, saved=prof()&&prof().slots[pk]&&slotKey()!==pk?prof().slots[pk]:null;
   const cont=saved?`<button class="btn go" data-pcontinue="${pk}">Continue ${saved.mode==='campaign'?'Level '+saved.level:saved.mode==='build'?'my network':'my team'}</button>`:'';
   const warn=prof()?'Starting over replaces your saved game for this mode.':'Your current progress on this screen will reset.';
   if(pick.mode==='creative') h+=`<div class="summary"><p>${saved?'You have a saved network here':'Starting Creative: '+INDUSTRIES[pick.ind].title}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn" data-startempty>Empty land</button><button class="btn ${saved?'':'go'}" data-start>Start with an example</button></span></div>`;
   else h+=`<div class="summary"><p>${saved?(pick.mode==='campaign'?`You have a saved game at Level ${saved.level}`:'You have a saved team game'):'Starting '+(pick.mode==='campaign'?'Level '+pick.level+': '+LEVELS[pick.level].title:MODES[pick.mode].name+' mode')}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn ${saved?'':'go'}" data-start>${saved?'Start '+(pick.mode==='campaign'?'Level '+pick.level:'over'):'Start'}</button></span></div>`;
-  if(S.mode!=='build') h+=`<h4>Preview a disruption now</h4><div class="hud-btns"><button class="btn" data-ev="bridge">Wash out the bridge</button><button class="btn" data-ev="truck">Break a vehicle</button><button class="btn" data-ev="storm">Send a storm</button></div>`;
+  if(S.mode!=='build') h+=`<h4>Preview a disruption now</h4><div class="hud-btns"><button class="btn" data-ev="bridge">Wash out the bridge</button><button class="btn" data-ev="truck">Break a vehicle</button><button class="btn" data-ev="storm">Send a storm</button><button class="btn" data-ev="heat">Heat wave</button><button class="btn" data-ev="festival">Village festival</button></div>`;
+  else h+=`<h4>Preview a disruption now</h4><div class="hud-btns">${Object.entries(BEVENTS).map(([k,E])=>`<button class="btn" data-bev="${k}">${E.title.replace('!','')}</button>`).join('')}</div>`;
   openModal('modes',h);
 }
 // stars: 3 = within par days and little waste, 2 = within 1.5× par days, 1 = finished
@@ -926,8 +963,9 @@ on('click','#btnModes',()=>openModes());
 on('click','#btnVoice',()=>{S.voice=!S.voice; $('btnVoice').setAttribute('aria-pressed',S.voice); if(S.voice) speak(S.tip); else try{speechSynthesis.cancel()}catch(e){}});
 on('click','#btnSay',()=>speak(S.tip));
 on('click','#mClose',()=>closeModal());
-on('click','#scrim',e=>{ if(e.target===$('scrim')&&modalKind!=='done') closeModal(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&modalKind&&modalKind!=='done') closeModal(); });
+const lockedModal=()=>modalKind==='done'||modalKind==='over';
+on('click','#scrim',e=>{ if(e.target===$('scrim')&&!lockedModal()) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&modalKind&&!lockedModal()) closeModal(); });
 on('click','#mBody',e=>{
   const t=e.target.closest('button'); if(!t||t.disabled) return; const d=t.dataset, sh=S.ship;
   if(d.craft) craft(d.craft);
@@ -946,6 +984,10 @@ on('click','#mBody',e=>{
   else if(d.start!=null||d.startempty!=null){save(); closeModal(); const v=S.voice; if(pick.mode==='creative') newBuild(pick.ind,d.start!=null); else newGame(pick.mode,pick.level); S.voice=v; save();}
   else if(d.pcontinue){save(); closeModal(); const v=S.voice; if(loadSlot(d.pcontinue)){ S.voice=v; say(`Welcome back! ${resumeLine()}`,null,true); save(); }}
   else if(d.ev){closeModal(); triggerEvent(d.ev);}
+  else if(d.retry!=null){ closeModal(); retryBEvent(); }
+  else if(d.restart!=null){ closeModal(); const v=S.voice, ind=S.B.ind; newBuild(ind,true); S.voice=v; save(); }
+  else if(d.bev){closeModal(); S.B.ev=null; const e=pickBEvent(d.bev);
+    if(e) startBEvent(e); else say(`Your network doesn't have what that disruption hits yet. ${d.bev==='power'||d.bev==='heat'?'It needs goods that spoil and a storage building.':'Build more of your network first.'}`); refresh();}
   else if(d.next!=null){save(); closeModal(); const v=S.voice; if(S.mode!=='campaign'||S.level>=LAST_LEVEL) newBuild('food',true); else newGame('campaign',S.level+1); S.voice=v; save();}
 });
 
@@ -1181,21 +1223,41 @@ document.addEventListener('click',e=>{ if(!live()||!onMap(e)||S.mode==='build') 
 });
 
 /* ---------- creative: build your own supply network ---------- */
+// life = seconds a perishable lasts out in the open (storage slows it 3×); draw = how the source is drawn on the map
 const INDUSTRIES={
-  food:{name:'Food',title:'Bakery network',raw:'wheat',product:'bread',need:2,time:2,rate:.16,perish:true,ground:'#8b5e34',
+  food:{name:'Bakery',title:'Bakery network',raw:'wheat',product:'bread',need:2,time:2,rate:.16,perish:true,life:50,ground:'#8b5e34',draw:'crop',
     b:{src:'Wheat farm',fac:'Bakery',wh:'Cold store',shop:'Grocery store'},facCol:'#e9a35b',whCol:'#d6ecf8',shopCol:'#e8483e',
     fact:'Bread goes stale fast, so food companies use cold stores and keep trips short.'},
-  furniture:{name:'Furniture',title:'Furniture network',raw:'wood',product:'chair',need:3,time:4,rate:.07,ground:null,
+  dairy:{name:'Dairy',title:'Dairy network',raw:'milk',product:'cheese',need:2,time:3,rate:.12,perish:true,life:35,ground:null,draw:'cows',
+    b:{src:'Dairy farm',fac:'Creamery',wh:'Cold store',shop:'Grocery store'},facCol:'#eef0e2',whCol:'#d6ecf8',shopCol:'#3b7dd8',
+    fact:'Milk goes sour quickly. Dairies keep it cold all the way from the cow to the shop.'},
+  seafood:{name:'Seafood',title:'Seafood network',raw:'fish',product:'fillet',need:1,time:2,rate:.12,perish:true,life:25,ground:'#46aee9',draw:'pond',
+    b:{src:'Fishing dock',fac:'Fish plant',wh:'Ice house',shop:'Fish market'},facCol:'#5d8fb8',whCol:'#e3f4ff',shopCol:'#1f8a8a',
+    fact:'Fish spoils faster than almost anything. It is packed in ice the moment it is caught.'},
+  flowers:{name:'Flowers',title:'Flower network',raw:'flower',product:'bouquet',need:3,time:2,rate:.09,perish:true,life:40,ground:null,draw:'bush',
+    rush:true,rushMsg:"Valentine's Day rush! Everyone wants flowers at once. Fresh stock in the cool room saves the day.",
+    b:{src:'Flower farm',fac:'Florist',wh:'Cool room',shop:'Flower shop'},facCol:'#f3b6c8',whCol:'#d6ecf8',shopCol:'#a66be0',
+    fact:'Cut flowers wilt in a few days, and everyone wants them on the same holidays.'},
+  fruit:{name:'Fruit juice',title:'Juice network',raw:'apple',product:'juice',need:2,time:3,rate:.1,perish:true,life:60,ground:null,draw:'orchard',
+    seasonM:{Spring:1,Summer:1.6,Autumn:1.1,Winter:.7},seasonTip:{Summer:'Hot weather! Everyone wants cold juice.',Winter:'Fewer people buy juice in winter.'},
+    b:{src:'Apple orchard',fac:'Juice factory',wh:'Cold store',shop:'Juice bar'},facCol:'#ffb347',whCol:'#d6ecf8',shopCol:'#5fae45',
+    fact:'Fresh juice only lasts a few days, and people drink much more of it in summer.'},
+  furniture:{name:'Furniture',title:'Furniture network',raw:'wood',product:'chair',need:3,time:4,rate:.07,ground:null,draw:'trees',
     b:{src:'Forest',fac:'Sawmill',wh:'Big warehouse',shop:'Furniture store'},facCol:'#a8703b',whCol:'#c58b4e',shopCol:'#3fa36b',
     fact:'Furniture never spoils, but every piece takes lots of wood and time to build.'},
-  clothing:{name:'Clothing',title:'Clothing network',raw:'cotton',product:'shirt',need:2,time:3,rate:.1,season:true,ground:'#8b6b44',
+  clothing:{name:'Clothing',title:'Clothing network',raw:'cotton',product:'shirt',need:2,time:3,rate:.1,ground:'#8b6b44',draw:'cotton',
+    seasonM:{Spring:1,Summer:1.5,Autumn:.8,Winter:1.3},seasonTip:{Summer:'T-shirt season, clothes shops sell more.',Winter:'Cold weather, everyone needs new clothes.'},
     b:{src:'Cotton field',fac:'Textile mill',wh:'Distribution center',shop:'Clothes shop'},facCol:'#8a5ad6',whCol:'#d9cdf0',shopCol:'#2f6dc4',
     fact:'People buy different clothes each season, so demand goes up and down.'},
-  toys:{name:'Toys',title:'Toy network',raw:'ore',product:'toy',need:2,time:4,rate:.06,rush:true,ground:'#a9b2bd',
+  toys:{name:'Toys',title:'Toy network',raw:'ore',product:'toy',need:2,time:4,rate:.06,rush:true,ground:'#a9b2bd',draw:'rocks',
+    rushMsg:'Holiday rush! Everyone wants toys right now. Stock in the warehouse saves the day.',
     b:{src:'Metal mine',fac:'Toy factory',wh:'Warehouse',shop:'Toy store'},facCol:'#e05548',whCol:'#c58b4e',shopCol:'#ff8a3d',
-    fact:'Toy stores get a big holiday rush, so smart factories build up stock early.'}};
-const SEASON_CLOTH={Spring:1,Summer:1.5,Autumn:.8,Winter:1.3};
-const PLURAL={bread:'bread',chair:'chairs',shirt:'T-shirts',toy:'robot toys',wheat:'wheat',wood:'wood',cotton:'cotton',ore:'ore'};
+    fact:'Toy stores get a big holiday rush, so smart factories build up stock early.'},
+  electronics:{name:'Electronics',title:'Gadget network',raw:'sand',product:'gadget',need:3,time:5,rate:.05,ground:'#e8d295',draw:'sand',
+    b:{src:'Sand quarry',fac:'Chip factory',wh:'Warehouse',shop:'Gadget store'},facCol:'#7f8a99',whCol:'#c58b4e',shopCol:'#2b3038',
+    fact:'Tablets never spoil, but they take lots of sand and many steps to make, so each one sells for a lot.'}};
+const PLURAL={bread:'bread',chair:'chairs',shirt:'T-shirts',toy:'robot toys',wheat:'wheat',wood:'wood',cotton:'cotton',ore:'ore',
+  milk:'milk',cheese:'cheese',fish:'fish',fillet:'fish fillets',flower:'flowers',bouquet:'bouquets',apple:'apples',juice:'juice',sand:'sand',gadget:'tablets'};
 const BCOST={src:1,fac:3,wh:2,shop:1,road:0};
 const BDESC={inspect:'see inside',road:'drag to draw',bulldoze:'remove'};
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -1211,7 +1273,8 @@ const shopMood=c=>c.demand<3.5?'happy':c.demand<6.5?'ok':'sad';
 function newBuild(ind,example){
   const voice=S&&S.voice;
   S={mode:'build',level:0,t:0,day:1,coins:0,hearts:0,waste:0,said:{},paused:false,tip:'',voice,
-     B:{ind,cells:{},trucks:[],tool:example?'inspect':'road',sel:null,made:0,delivered:0,rushUntil:0,nextRush:40,lastInsight:'',insightT:10,dispT:0,hover:null},stats:{}};
+     B:{ind,cells:{},trucks:[],tool:example?'inspect':'road',sel:null,made:0,delivered:0,rushUntil:0,nextRush:40,lastInsight:'',insightT:10,dispT:0,hover:null,
+        spoiled:0,freshSum:0,freshN:0,score:0,ev:null,nextEv:example?35:60,lastEv:null,survived:0,evDeliv:0,disrupt:true},stats:{}};
   CFG=cfgFor('build');
   if(example) loadExample();
   initGuide(example?'build_example':'build_empty');
@@ -1233,12 +1296,13 @@ function hasRoad(k){ const [x,y]=keyXY(k), C=S.B.cells; return DIRS.some(([dx,dy
 // every building of `type` reachable from building `from` over roads, nearest first, with the tile path
 function reach(from,type){
   const C=S.B.cells, [fx,fy]=keyXY(from), prev={}, q=[], found={}, out=[];
-  for(const [dx,dy] of DIRS){ const k=(fx+dx)+','+(fy+dy); if(C[k]&&C[k].type==='road'&&!(k in prev)){ prev[k]=from; q.push(k); } }
+  const blk=S.B.ev&&S.B.ev.type==='flood'?S.B.ev.target:null;   // a flooded road can't be driven on
+  for(const [dx,dy] of DIRS){ const k=(fx+dx)+','+(fy+dy); if(k!==blk&&C[k]&&C[k].type==='road'&&!(k in prev)){ prev[k]=from; q.push(k); } }
   while(q.length){
     const k=q.shift(), [x,y]=keyXY(k);
     for(const [dx,dy] of DIRS){
       const nk=(x+dx)+','+(y+dy), c=C[nk]; if(!c) continue;
-      if(c.type==='road'){ if(!(nk in prev)){ prev[nk]=k; q.push(nk); } }
+      if(c.type==='road'){ if(nk!==blk&&!(nk in prev)){ prev[nk]=k; q.push(nk); } }
       else if(c.type===type&&nk!==from&&!found[nk]){
         found[nk]=1; const path=[nk]; let cur=k; while(cur!==from){ path.push(cur); cur=prev[cur]; } path.push(from); path.reverse();
         out.push({key:nk,path:path.map(s=>keyXY(s).map(n=>n+.5))});
@@ -1275,40 +1339,169 @@ function bArrive(t){
   if(c.type==='fac') c.raw+=t.cargo.length;
   else if(c.type==='wh') c.items.push(...t.cargo);
   else if(c.type==='shop'){
-    let coins=0,w=0;
-    for(const it of t.cargo){ if(it.fresh<=0){w++; continue;} if(c.demand>=1){ c.demand--; coins+=ITEMS[it.k].price; S.hearts+=2; S.B.delivered++; bump('bDelivered'); } else w++; }
-    S.coins+=coins; S.waste+=w;
+    // fresher goods earn more: coins scale with freshness, and very fresh goods score a bonus
+    const B=S.B, I=IND(); let coins=0,w=0,pts=0,superFresh=0;
+    for(const it of t.cargo){
+      if(it.fresh<=0){ w++; continue; }
+      if(c.demand<1){ w++; continue; }
+      c.demand--; B.delivered++; bump('bDelivered'); if(B.ev) B.evDeliv++;
+      const price=ITEMS[it.k].price;
+      if(I.perish){ const f=it.fresh; B.freshSum+=f; B.freshN++;
+        coins+=Math.max(1,Math.round(price*(.5+.5*f))); S.hearts+=f>=.85?3:f>=.5?2:1; pts+=f>=.85?15:f>=.5?10:5; if(f>=.85) superFresh++; }
+      else { coins+=price; S.hearts+=2; pts+=10; }
+      if(B.ev) pts+=5;
+    }
+    S.coins+=coins; S.waste+=w; B.score+=pts;
     if(coins) floatAt(x+.5,y+.3,`+${coins} coins`,'#ffc83d');
+    if(superFresh) floatAt(x+.5,y-.2,`Super fresh! +${superFresh*15}`,'#9ff59a');
     if(w) floatAt(x+.5,y+.9,`${w} wasted`,'#ff8a95');
   }
 }
+// share of goods that made it to a shop instead of spoiling
+function savedRate(){ const B=S.B, t=B.delivered+B.spoiled; return t?B.delivered/t:1; }
+function netStars(){ const B=S.B, I=IND();
+  if(I.perish){ if(B.delivered+B.spoiled<5) return 0; const r=savedRate(); return r>=.95?3:r>=.85?2:r>=.7?1:0; }
+  return B.delivered>=60?3:B.delivered>=30?2:B.delivered>=10?1:0; }
+
+/* ---------- creative disruptions: aimed at the weak spots of the player's own network ---------- */
+const BEVENTS={
+  flood:{title:'A road flooded!',hint:'Trucks can’t use that road. Build a way around it.',dur:40,
+    tip:'A flood closed a road! Build a second road around it so trucks can still get through.'},
+  power:{title:'Power cut!',hint:'Goods in this storage spoil at full speed.',dur:35,
+    tip:b=>`Power cut at the ${b.wh}! Goods spoil fast in there now. A second ${b.wh} spreads the risk.`},
+  breakdown:{title:'Machine breakdown!',hint:'This factory has stopped.',dur:35,
+    tip:b=>`The ${b.fac} broke down! A second ${b.fac} keeps things running. That's called redundancy.`},
+  heat:{title:'Heat wave!',hint:'Everything spoils twice as fast.',dur:30,
+    tip:b=>`Heat wave! Goods spoil twice as fast. Keep stock in the ${b.wh} and ship it quickly.`},
+  blight:{title:'Bad weather!',hint:'One source has stopped producing.',dur:40,
+    tip:b=>`Bad weather hit a ${b.src}. Having more than one ${b.src} spreads the risk.`},
+  jam:{title:'Traffic jam!',hint:'All trucks drive at half speed.',dur:30,
+    tip:'Traffic jam! Every truck is slow. Shorter roads matter more than ever.'},
+  surge:{title:'Shopping rush!',hint:'Every shop wants 3× more.',dur:20,
+    tip:b=>`Shopping rush! Every ${b.shop} wants more right now. Backup stock in storage pays off.`}};
+function roadUse(){ // how many delivery routes pass over each road tile
+  const C=S.B.cells, n={}, L=lists();
+  for(const k of [...L.src,...L.fac,...L.wh]) for(const t of ['fac','wh','shop']) for(const o of reach(k,t)) for(const p of o.path.slice(1,-1)){ const kk=(p[0]-.5)+','+(p[1]-.5); n[kk]=(n[kk]||0)+1; }
+  return n;
+}
+function pickBEvent(force){
+  const B=S.B, I=IND(), L=lists(), w={}, tgt={};
+  const use=roadUse(), roads=Object.keys(use).sort((a,b)=>use[b]-use[a]);
+  if(roads.length){ w.flood=2; tgt.flood=roads[0]; }                                         // the busiest road
+  if(L.fac.length){ w.breakdown=L.fac.length===1?3:1; tgt.breakdown=L.fac.slice().sort((a,b)=>B.cells[b].out.length-B.cells[a].out.length)[0]; }
+  if(L.src.length){ w.blight=L.src.length<=2?2:1; tgt.blight=L.src[Math.floor(Math.random()*L.src.length)]; }
+  if(I.perish&&L.wh.length){ w.power=L.wh.length===1?3:1; tgt.power=L.wh.slice().sort((a,b)=>B.cells[b].items.length-B.cells[a].items.length)[0]; }
+  if(I.perish) w.heat=2;
+  if(B.trucks.length>=2) w.jam=1;
+  if(L.shop.length) w.surge=L.wh.length?1:2;
+  if(force) return w[force]?{type:force,target:tgt[force]||null}:null;
+  if(B.lastEv&&w[B.lastEv]) w[B.lastEv]*=.25;                                                  // don't repeat the same trouble
+  const ks=Object.keys(w); if(!ks.length) return null;
+  let r=Math.random()*ks.reduce((s,k)=>s+w[k],0); for(const k of ks){ r-=w[k]; if(r<=0) return {type:k,target:tgt[k]||null}; }
+  return {type:ks[0],target:tgt[ks[0]]||null};
+}
+// what the player must do before the red marker's countdown runs out.
+// kind 'goal': reach n before time is up · kind 'limit': don't let more than n spoil until time is up
+const networkOK=()=>{ const L=lists(); return L.src.length&&L.src.every(k=>reach(k,'fac').length)&&facOut(); };
+const EVOBJ={
+  flood:{kind:'goal',n:2,text:'Build a road around the flood, or make 2 deliveries',
+    prog:ev=>networkOK()?2:Math.min(2,S.B.delivered-ev.d0),fix:b=>`Build a second road next to your busiest road, so trucks have another way to the ${b.shop}.`},
+  breakdown:{kind:'goal',n:2,text:'Make 2 goods anyway',prog:ev=>S.B.made-ev.m0,
+    fix:b=>`Build a second ${b.fac} before trouble hits. If one breaks, the other keeps working.`},
+  blight:{kind:'goal',n:2,text:'Deliver 2 goods anyway',prog:ev=>S.B.delivered-ev.d0,
+    fix:b=>`Build more ${pl(b.src,2)} and keep stock in a ${b.wh}, so one bad harvest can't stop you.`},
+  jam:{kind:'goal',n:2,text:'Deliver 2 goods anyway',prog:ev=>S.B.delivered-ev.d0,
+    fix:b=>`Put your ${pl(b.wh,2)} close to the shops. Short trips still work when traffic is slow.`},
+  surge:{kind:'goal',n:3,text:'Deliver 3 goods during the rush',prog:ev=>S.B.delivered-ev.d0,
+    fix:b=>`Keep backup stock in a ${b.wh} near the shops, ready for rush days.`},
+  power:{kind:'limit',n:3,text:'Don’t let more than 3 goods spoil',prog:ev=>S.B.spoiled-ev.s0,
+    fix:b=>`Build a second ${b.wh}, and don't let goods pile up in one place.`},
+  heat:{kind:'limit',n:4,text:'Don’t let more than 4 goods spoil',prog:ev=>S.B.spoiled-ev.s0,
+    fix:b=>`Ship goods quickly and keep them in a ${b.wh}. Shorter roads mean less time in the heat.`}};
+function startBEvent(e){
+  const B=S.B, E=BEVENTS[e.type]; if(!E) return;
+  // checkpoint just before the trouble, so a lost attempt can be retried from here
+  const ck=B.checkpoint; B.checkpoint=null; B.checkpoint=JSON.stringify(S); if(!B.checkpoint) B.checkpoint=ck;
+  B.ev={type:e.type,target:e.target,until:S.t+E.dur,d0:B.delivered,m0:B.made,s0:B.spoiled}; B.lastEv=e.type; B.evDeliv=0;
+  if(e.type==='surge') B.rushUntil=S.t+E.dur;
+  if(e.target){ const [x,y]=keyXY(e.target); floatAt(x+.5,y+.5,'Trouble!','#ff8a95'); }
+  const O=EVOBJ[e.type];
+  say(`${typeof E.tip==='function'?E.tip(IND().b):E.tip} To save it: ${O.text.toLowerCase()} in ${E.dur} seconds!`);
+}
+function evProgress(){ const ev=S.B.ev, O=ev&&EVOBJ[ev.type]; if(!O) return null; return {O,v:Math.max(0,O.prog(ev))}; }
+function winBEvent(early){
+  const B=S.B; B.survived++; B.attempt=1; B.retryEv=null;
+  const bonus=20+(early?Math.round(Math.max(0,B.ev.until-S.t)):0);
+  B.score+=bonus; bump('adapted'); floatAt(8,6,`Saved! +${bonus}`,'#9ff59a');
+  for(let i=0;i<30;i++) confetti.push({x:WORLD_W*.5+(Math.random()-.5)*160,y:WORLD_H*.35,vx:(Math.random()-.5)*260,vy:-120-Math.random()*220,col:['#ffc83d','#5fcf5a','#3aa6e6','#ffffff'][i%4],age:0});
+  say(`You saved your network! +${bonus} points${early?', with a bonus for being quick':''}.`);
+  B.ev=null;
+  B.nextEv=S.t+Math.max(18,45-B.delivered/3)+Math.random()*15;   // bigger networks get tested more often
+}
+function loseBEvent(){
+  const B=S.B; S.over={type:B.ev.type,target:B.ev.target,score:B.score,delivered:B.delivered,saved:Math.round(savedRate()*100)};
+  B.ev=null; refresh(); openGameOver();
+}
+function openGameOver(){
+  const o=S.over, B=S.B, b=IND().b, E=BEVENTS[o.type], O=EVOBJ[o.type];
+  openModal('over',`<h3 id="mTitle">Network down!</h3><p class="sub">${E.title} You needed to <b>${O.text.toLowerCase()}</b>, but time ran out.</p>
+    <div class="cards"><div class="card"><div class="row">${ic('coin',28)}<span class="num">${o.score}</span></div><p>Points</p></div>
+    <div class="card"><div class="row">${ic(IND().product,28)}<span class="num">${o.delivered}</span></div><p>Delivered</p></div>
+    ${IND().perish?`<div class="card"><div class="row">${ic('face_happy',28)}<span class="num">${o.saved}%</span></div><p>Saved from spoiling</p></div>`:''}</div>
+    <div class="summary"><p>Try this: ${O.fix(b)}<small>${B.checkpoint?'Retry goes back to just before the trouble, and the same trouble comes again.':'Start again with a fresh network.'}</small></p>
+    <span class="hud-btns"><button class="btn" data-restart>Start over</button>${B.checkpoint?'<button class="btn go" data-retry>Try again</button>':''}</span></div>`);
+}
+function retryBEvent(){
+  const B=S.B, ck=B.checkpoint, over=S.over; if(!ck) return;
+  const voice=S.voice, attempt=(B.attempt||1)+1;
+  S=JSON.parse(ck); normalizeS(); S.voice=voice; S.over=null;
+  S.B.checkpoint=ck; S.B.attempt=attempt; S.B.retryEv={type:over.type,target:over.target}; S.B.nextEv=S.t+10;
+  CFG=cfgFor(S.mode,S.level); buildUI();
+  say(`Attempt ${attempt}! The ${BEVENTS[over.type].title.replace('!','').toLowerCase()} comes back in 10 seconds. Get ready: ${EVOBJ[over.type].fix(IND().b)}`);
+  save();
+}
+const evIs=(type,k)=>S.B.ev&&S.B.ev.type===type&&(k===undefined||S.B.ev.target===k);
 function tickBuild(dt){
-  if(S.paused) return;
+  if(S.paused||S.over) return;
   const B=S.B, C=B.cells, I=IND(); S.t+=dt;
   const day=Math.floor(S.t/40)+1;
   if(day!==S.day){ const o=season(); S.day=day; const n=season();
-    if(I.season&&n!==o) say(`It's ${n.name}! ${n.name==='Summer'?'T-shirt season, clothes shops sell more.':n.name==='Winter'?'Cold weather, everyone needs new clothes.':'Clothing demand shifts with the weather.'}`); }
-  if(I.rush&&S.t>=B.nextRush){ B.rushUntil=S.t+15; B.nextRush=S.t+60; say("Holiday rush! Everyone wants toys right now. Stock in the warehouse saves the day."); }
-  const rush=S.t<B.rushUntil;
+    if(I.seasonM&&n!==o) say(`It's ${n.name}! ${(I.seasonTip&&I.seasonTip[n.name])||'Demand shifts with the season.'}`); }
+  if(I.rush&&S.t>=B.nextRush){ B.rushUntil=S.t+15; B.nextRush=S.t+60; say(I.rushMsg||'Rush time! Everyone wants more right now.'); }
+  // disruptions
+  if(B.disrupt!==false){
+    if(B.ev){ const p=evProgress();
+      if(p.O.kind==='goal'&&p.v>=p.O.n) winBEvent(true);
+      else if(p.O.kind==='limit'&&p.v>p.O.n) return loseBEvent();
+      else if(S.t>=B.ev.until){ if(p.O.kind==='limit') winBEvent(false); else return loseBEvent(); } }
+    else if(S.t>=(B.nextEv||60)&&(B.delivered>=2||B.retryEv)){
+      let e=B.retryEv&&pickBEvent(B.retryEv.type); if(e&&B.retryEv.target&&B.cells[B.retryEv.target]) e.target=B.retryEv.target;
+      if(!e) e=pickBEvent(); B.retryEv=null; if(e) startBEvent(e); else B.nextEv=S.t+20; }
+  } else if(B.ev) B.ev=null;
+  const rush=S.t<B.rushUntil, heat=evIs('heat')?2:1, life=I.life||50;
   let spoiled=0;
-  const spoil=(list,f)=>!I.perish?list:list.filter(it=>{ it.fresh-=dt/50*f; if(it.fresh<=0){ spoiled++; return false; } return true; });
+  const spoil=(list,f)=>!I.perish?list:list.filter(it=>{ it.fresh-=dt/life*f*heat; if(it.fresh<=0){ spoiled++; return false; } return true; });
   for(const k in C){
     const c=C[k];
-    if(c.type==='src'){ c.t+=dt; if(c.t>=2.2){ c.t=0; if(c.buf<SRC_CAP) c.buf++; } }
+    if(c.type==='src'){ if(evIs('blight',k)) continue; c.t+=dt; if(c.t>=2.2){ c.t=0; if(c.buf<SRC_CAP) c.buf++; } }
     else if(c.type==='fac'){
-      if(c.crafting>0){ c.crafting-=dt; if(c.crafting<=0){ c.out.push({k:I.product,fresh:1}); B.made++; const [x,y]=keyXY(k); for(let i=0;i<3;i++) puffs.push({x:x+.3,y:y+.3,z:1.55,age:-i*.12,dx:(Math.random()-.5)*.3}); } }
-      else if(c.raw>=I.need&&c.out.length<FAC_OUT){ c.raw-=I.need; c.crafting=I.time; }
+      if(!evIs('breakdown',k)){
+        if(c.crafting>0){ c.crafting-=dt; if(c.crafting<=0){ c.out.push({k:I.product,fresh:1}); B.made++; const [x,y]=keyXY(k); for(let i=0;i<3;i++) puffs.push({x:x+.3,y:y+.3,z:1.55,age:-i*.12,dx:(Math.random()-.5)*.3}); } }
+        else if(c.raw>=I.need&&c.out.length<FAC_OUT){ c.raw-=I.need; c.crafting=I.time; }
+      }
       c.out=spoil(c.out,1);
     }
-    else if(c.type==='wh') c.items=spoil(c.items,1/3);
-    else if(c.type==='shop'){ const m=(I.season?SEASON_CLOTH[season().name]:1)*(rush?4:1); c.demand=Math.min(10,c.demand+I.rate*m*dt); }
+    else if(c.type==='wh') c.items=spoil(c.items,evIs('power',k)?1:1/3);
+    else if(c.type==='shop'){ const m=(I.seasonM?I.seasonM[season().name]:1)*(rush?(evIs('surge')?3:4):1); c.demand=Math.min(10,c.demand+I.rate*m*dt); }
   }
   B.trucks.forEach(t=>t.cargo=spoil(t.cargo,1));
-  if(spoiled){ S.waste+=spoiled; say(`Some ${PLURAL[I.product]} went stale. Food needs short roads and a cold store!`,'bspoil'); }
-  for(const t of B.trucks){ t.s+=2.6*dt; if(t.s>=t.len){ t.done=true; bArrive(t); } }
+  if(spoiled){ S.waste+=spoiled; B.spoiled=(B.spoiled||0)+spoiled; B.score=Math.max(0,(B.score||0)-5*spoiled);
+    say(`Some ${PLURAL[I.product]} spoiled! Short roads and a ${I.b.wh} near the shops keep goods fresh.`,'bspoil'); }
+  const tsp=2.6*(evIs('jam')?.5:1);
+  for(const t of B.trucks){ t.s+=tsp*dt; if(t.s>=t.len){ t.done=true; bArrive(t); } }
   B.trucks=B.trucks.filter(t=>!t.done);
   B.dispT+=dt; if(B.dispT>.4){ B.dispT=0; dispatch(); }
-  B.insightT-=dt; if(B.insightT<=0){ B.insightT=9; const s=insight(); if(s!==B.lastInsight){ B.lastInsight=s; say(s); } }
+  B.insightT-=dt; if(B.insightT<=0&&!B.ev){ B.insightT=9; const s=insight(); if(s!==B.lastInsight){ B.lastInsight=s; say(s); } }
 }
 function lists(){ const C=S.B.cells, L={src:[],fac:[],wh:[],shop:[]}; for(const k in C) if(L[C[k].type]) L[C[k].type].push(k); return L; }
 function insight(){
@@ -1318,6 +1511,7 @@ function insight(){
   if(!L.shop.length) return `Add a ${b.shop} so people can buy your ${prod}.`;
   if(Object.keys(C).some(k=>C[k].type!=='road'&&!hasRoad(k))) return "Some buildings aren't touching a road. Trucks can only drive on roads!";
   if(L.src.some(k=>!reach(k,'fac').length)) return `A ${b.src} has no road to a ${b.fac}. Connect them.`;
+  if(I.perish&&S.B.spoiled>=3&&savedRate()<.8) return `${S.B.spoiled} ${prod} spoiled so far. Shorter roads, more ${pl(b.wh,2)} near the shops, and fewer goods sitting in factories keep them fresh.`;
   if(L.src.every(k=>C[k].buf>=SRC_CAP)) return `Your ${pl(b.src,2)} are full and waiting. That's a bottleneck! Build another ${b.fac}.`;
   if(L.fac.every(k=>C[k].raw<I.need&&C[k].crafting<=0&&!C[k].incoming)) return `The ${b.fac} is waiting for ${raw}. Add more ${pl(b.src,2)} or a shorter road.`;
   const avg=L.shop.reduce((s,k)=>s+C[k].demand,0)/L.shop.length;
@@ -1342,8 +1536,10 @@ function buildBuildUI(){
   const I=IND();
   $('lvlChip').textContent='Creative'; $('lvlTitle').textContent=I.title; $('lvlConcept').textContent='Teaches: designing a supply network';
   $('bIndName').textContent=I.name;
-  $('bInd').innerHTML=indChain(I)+`<p class="fine" style="margin:0">${I.need} ${PLURAL[I.raw]} make 1 ${ITEMS[I.product].name.toLowerCase()} in ${I.time}s · sells for ${ITEMS[I.product].price} coins${I.perish?' · spoils':''}</p><p class="fine">${I.fact}</p>
-    <div class="btnrow"><button class="btn" data-bex>Example network</button><button class="btn" data-bclear>Clear land</button><button class="btn warn" data-bchange>Change industry</button></div>`;
+  $('bInd').innerHTML=indChain(I)+`<p class="fine" style="margin:0">${I.need} ${PLURAL[I.raw]} make 1 ${ITEMS[I.product].name.toLowerCase()} in ${I.time}s · sells for up to ${ITEMS[I.product].price} coins</p>
+    <p class="fine" style="margin-top:4px">${I.perish?`<span class="tag bad">Spoils in about ${I.life}s</span> 3× slower inside a ${I.b.wh}. Fresher deliveries earn more.`:'<span class="tag good">Never spoils</span>'}</p><p class="fine">${I.fact}</p>
+    <div class="btnrow"><button class="btn" data-bex>Example network</button><button class="btn" data-bclear>Clear land</button><button class="btn warn" data-bchange>Change industry</button>
+    <button class="btn" data-bdisrupt aria-pressed="${S.B.disrupt!==false}">Disruptions: ${S.B.disrupt!==false?'On':'Off'}</button></div>`;
   const tools=[['inspect','Inspect','magnify'],['road','Road','road'],['src',I.b.src,I.raw],['fac',I.b.fac,'factory'],['wh',I.b.wh,'crate'],['shop',I.b.shop,'house'],['bulldoze','Bulldoze','dozer']];
   $('actions').innerHTML=tools.map(([id,n,icn])=>`<button class="act tool" data-tool="${id}" aria-pressed="false">${ic(icn,28)}<span class="lbl">${n}</span><small>${BDESC[id]||BCOST[id]+' coin'+(BCOST[id]>1?'s':'')+'/day'}</small></button>`).join('');
   refresh();
@@ -1368,19 +1564,27 @@ function refreshBuild(){
   $('btnPause').textContent=S.paused?'Resume':'Pause'; $('pausedLayer').hidden=!S.paused;
   document.querySelectorAll('#actions .tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===B.tool));
   setHTML('bChecks',checks());
-  const {cost,perDay}=econ();
-  setHTML('bStats',[
-    [I.raw,`${pl(I.b.src,2)} hold`,L.src.reduce((s,k)=>s+C[k].buf,0)],
+  const {cost,perDay}=econ(), stars=netStars(), p=prof();
+  if(p){ p.best=p.best||{}; if(B.score>(p.best[B.ind]||0)) p.best[B.ind]=B.score; }
+  const best=p&&p.best?p.best[B.ind]||0:B.score;
+  const rows=[[I.raw,`${pl(I.b.src,2)} hold`,L.src.reduce((s,k)=>s+C[k].buf,0)],
     ['factory',`${ITEMS[I.product].name} made`,B.made],
-    ['house','Delivered to shops',B.delivered],
-    ['truck','Trucks on the road',B.trucks.length],
-    ['bread','Wasted',S.waste],
-    ['coin','Coins earned',S.coins]].map(([i,l,v])=>`<div class="srow">${ic(i,22)}<span>${l}</span><span class="num">${v}</span></div>`).join('')+
+    [I.product,I.perish?'Saved and delivered':'Delivered to shops',B.delivered]];
+  if(I.perish) rows.push(['face_sad','Spoiled',B.spoiled],['face_happy','Saved from spoiling',Math.round(savedRate()*100)+'%'],
+    ['face_ok','Average freshness',B.freshN?Math.round(B.freshSum/B.freshN*100)+'%':'–']);
+  rows.push(['truck','Trucks on the road',B.trucks.length],['dozer','Disruptions survived',B.survived],['coin','Coins earned',S.coins]);
+  setHTML('bStats',`<div class="rating"><span class="bigstars" aria-label="${stars} of 3 stars">${stars?starText(stars):'☆☆☆'}</span>
+    <span><b class="num">${B.score}</b> points<small>${I.perish?(B.delivered+B.spoiled<5?'Deliver 5 goods to get a rating':'Rating = how much you save from spoiling'):'Rating = how many goods you deliver'} · best ${best}</small></span></div>`+
+    rows.map(([i,l,v])=>`<div class="srow">${ic(i,22)}<span>${l}</span><span class="num">${v}</span></div>`).join('')+
     `<p class="fine">Running cost ${cost} coins/day · earning about ${perDay}/day <span class="tag ${perDay>=cost?'good':'bad'}">${perDay>=cost?'Profitable':'Costs more than it earns'}</span></p>`);
   if(B.sel&&!C[B.sel]) B.sel=null;
   setHTML('bInspect',inspectHTML());
   const bn=$('banner');
-  if(S.t<B.rushUntil){ bn.hidden=false; bn.innerHTML=`<span>Holiday rush! <small>Toy stores want 4× more.</small></span><span class="num">${Math.ceil(B.rushUntil-S.t)}s</span>`; } else bn.hidden=true;
+  if(B.ev){ const E=BEVENTS[B.ev.type], p=evProgress(), left=Math.max(0,Math.ceil(B.ev.until-S.t));
+    bn.hidden=false; bn.classList.toggle('urgent',left<=10);
+    bn.innerHTML=`<span>${E.title}${B.ev.target&&C[B.ev.target]&&C[B.ev.target].type!=='road'?' '+bName(C[B.ev.target].type)+'.':''} <small>Save it: ${p.O.text.toLowerCase()}</small></span>
+      <span class="evprog">${p.O.kind==='goal'?`${Math.min(p.v,p.O.n)} / ${p.O.n}`:`${p.v} / ${p.O.n} spoiled`}</span><span class="num">${left}s</span>`; }
+  else if(S.t<B.rushUntil){ bn.hidden=false; bn.innerHTML=`<span>Rush time! <small>Every ${I.b.shop} wants 4× more.</small></span><span class="num">${Math.ceil(B.rushUntil-S.t)}s</span>`; } else bn.hidden=true;
   $('tabL').parentElement.classList.toggle('alert',/class="bad"/.test(lastSig.bChecks||''));
   $('tabR').parentElement.classList.remove('alert');
   renderGuide(); applyGuide();
@@ -1422,15 +1626,27 @@ function bMove(e){
 on('click','#bInd',e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.bex!=null){ loadExample(); say(`Example ${IND().name.toLowerCase()} network loaded. Can you make it faster?`); refresh(); }
   else if(b.dataset.bclear!=null){ S.B.cells={}; S.B.trucks=[]; S.B.sel=null; S.B.tool='src'; say(`Clear land! Start with a ${IND().b.src}.`); refresh(); }
-  else if(b.dataset.bchange!=null) openModes(true); });
+  else if(b.dataset.bchange!=null) openModes(true);
+  else if(b.dataset.bdisrupt!=null){ S.B.disrupt=S.B.disrupt===false; if(!S.B.disrupt) S.B.ev=null; else S.B.nextEv=S.t+30;
+    b.setAttribute('aria-pressed',S.B.disrupt); b.textContent='Disruptions: '+(S.B.disrupt?'On':'Off');
+    say(S.B.disrupt?'Disruptions are on. Floods, breakdowns and power cuts will test your network, so build backups!':'Disruptions are off. Build in peace.'); refresh(); } });
 on('click','#bInspect',e=>{ if(e.target.closest('[data-bremove]')&&S.B.sel){ delete S.B.cells[S.B.sel]; S.B.sel=null; refresh(); } });
 
 function drawBCell(x,y,c,time){
   const I=IND();
   if(c.type==='src'){
-    if(I.raw==='wheat') drawCrop(x,y,c.buf>=2);
-    else if(I.raw==='wood'){ drawTree(x+.32,y+.32,c.buf>=2,.75); drawTree(x+.7,y+.68,c.buf>=4,.75); }
-    else if(I.raw==='cotton') [[.28,.28],[.72,.3],[.3,.72],[.72,.72]].forEach(([dx,dy],i)=>{ cube(x+dx,y+dy,.08,0,.28,'#6aa84f'); if(c.buf>i*1.5) cube(x+dx,y+dy,.2,.26,.16,'#e9eef3','#ffffff'); });
+    const four=[[.28,.28],[.72,.3],[.3,.72],[.72,.72]];
+    if(I.draw==='crop') drawCrop(x,y,c.buf>=2);
+    else if(I.draw==='trees'){ drawTree(x+.32,y+.32,c.buf>=2,.75); drawTree(x+.7,y+.68,c.buf>=4,.75); }
+    else if(I.draw==='cotton') four.forEach(([dx,dy],i)=>{ cube(x+dx,y+dy,.08,0,.28,'#6aa84f'); if(c.buf>i*1.5) cube(x+dx,y+dy,.2,.26,.16,'#e9eef3','#ffffff'); });
+    else if(I.draw==='bush') four.forEach(([dx,dy],i)=>{ cube(x+dx,y+dy,.2,0,.18,'#4f9e43'); if(c.buf>i*1.5) cube(x+dx,y+dy,.16,.18,.1,['#e8483e','#ffc83d','#a66be0','#ff8a95'][i]); });
+    else if(I.draw==='orchard'){ [[.32,.32,2],[.7,.68,4]].forEach(([dx,dy,need])=>{ drawTree(x+dx,y+dy,true,.75); if(c.buf>=need){ cube(x+dx-.12,y+dy+.05,.08,.75,.08,'#d33a32'); cube(x+dx+.1,y+dy-.08,.08,.85,.08,'#d33a32'); } }); }
+    else if(I.draw==='cows'){ box(x+.05,y+.05,x+.95,y+.08,0,.18,'#c58b4e'); box(x+.92,y+.05,x+.95,y+.95,0,.18,'#c58b4e');
+      [[.35,.4],[.62,.66]].forEach(([dx,dy])=>{ box(x+dx-.16,y+dy-.09,x+dx+.12,y+dy+.09,.08,.18,'#ffffff','#f4f4f4'); cube(x+dx-.04,y+dy,.08,.26,.01,'#2b3038'); box(x+dx+.12,y+dy-.06,x+dx+.22,y+dy+.06,.16,.12,'#f2c39b'); });
+      for(let i=0;i<Math.min(3,c.buf);i++) cube(x+.22+i*.14,y+.85,.1,0,.14,'#dfe6ee','#ffffff'); }
+    else if(I.draw==='pond'){ box(x+.1,y+.55,x+.9,y+.75,.02,.08,'#a8743f'); box(x+.25,y+.2,x+.6,y+.42,0,.12,'#c8433b','#e05548');
+      for(let i=0;i<Math.min(3,Math.ceil(c.buf/2));i++) cube(x+.25+i*.2,y+.65,.14,.1,.1,'#79c3ec','#cfeeff'); }
+    else if(I.draw==='sand'){ roof(x+.1,y+.1,x+.6,y+.6,0,.1+.06*Math.min(c.buf,6),'#e0c27a'); roof(x+.45,y+.45,x+.92,y+.92,0,.08+.04*Math.min(c.buf,6),'#d9b56a'); }
     else { drawRock(x+.32,y+.38,c.buf>=1); drawRock(x+.68,y+.68,c.buf>=3); }
   } else if(c.type==='fac'){
     box(x+.08,y+.08,x+.92,y+.92,0,.9,I.facCol,shade(I.facCol,1.12));
@@ -1458,7 +1674,7 @@ function drawBuild(time){
   for(let y=0;y<MH;y++) for(let x=0;x<MW;x++){
     const c=C[x+','+y], pts=[P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)], hv=hash(x,y);
     let col=(x+y)%2?'#86d061':'#7cc757';
-    if(c&&c.type==='road') col=(x+y)%2?'#ddc088':'#d4b67c'; else if(c&&c.type==='src'&&I.ground) col=I.ground;
+    if(c&&c.type==='road') col=evIs('flood',x+','+y)?'#46aee9':(x+y)%2?'#ddc088':'#d4b67c'; else if(c&&c.type==='src'&&I.ground) col=I.ground;
     poly(pts,col,false);
     if(!c&&hv>.78){ const [sx,sy]=P(x+.3+hv*.4,y+.5); ctx.fillStyle=hv>.9?'#fff6c8':'#ff9aa5'; ctx.fillRect(sx-1.5,sy-1.5,3,3); }
   }
@@ -1468,6 +1684,7 @@ function drawBuild(time){
     outline(x,y,valid?'#ffffff':'#ff5c6c',valid?'rgba(255,255,255,.25)':'rgba(255,92,108,.3)',2);
     if(valid&&['src','fac','wh','shop'].includes(B.tool)) ghost=[x,y]; }
   if(B.sel&&C[B.sel]){ const [x,y]=keyXY(B.sel); outline(x,y,'#ffc83d','rgba(255,200,61,.25)',3); }
+  if(B.ev&&B.ev.target&&C[B.ev.target]){ const [x,y]=keyXY(B.ev.target), pu=.5+.5*Math.sin(time*6); outline(x,y,`rgba(255,92,108,${.6+.4*pu})`,`rgba(255,92,108,${.15+.2*pu})`,3); }
   const objs=[];
   for(const k in C){ const c=C[k]; if(c.type==='road') continue; const [x,y]=keyXY(k); objs.push({d:x+y+1,fn:()=>drawBCell(x,y,c,time)}); }
   if(ghost){ const g=mkCell(B.tool); g.buf=SRC_CAP; objs.push({d:ghost[0]+ghost[1]+1.01,dim:true,fn:()=>drawBCell(ghost[0],ghost[1],g,time)}); }
@@ -1483,6 +1700,14 @@ function drawBuild(time){
       ctx.fillStyle='#121a24'; ctx.fillRect(sx-15,sy-4,30,8); ctx.fillStyle=f>.8?'#ff5c6c':'#5fcf5a'; ctx.fillRect(sx-13,sy-2,Math.round(26*f),4); }
   }
   ctx.imageSmoothingEnabled=true;
+  if(B.ev&&B.ev.target&&C[B.ev.target]){ const [x,y]=keyXY(B.ev.target), [sx,sy]=P(x+.5,y+.5,C[B.ev.target].type==='road'?.5:2.1), bob=Math.sin(time*5)*3;
+    // red marker with a countdown; it flashes in the last 10 seconds
+    const left=Math.max(0,Math.ceil(B.ev.until-S.t)), urgent=left<=10&&Math.floor(time*4)%2===0;
+    const label=({flood:'Flooded',power:'No power',breakdown:'Broken',blight:'No harvest'}[B.ev.type]||'Trouble')+'  '+left+'s';
+    ctx.font='900 13px Nunito, "Segoe UI", sans-serif'; const w=ctx.measureText(label).width+18;
+    ctx.fillStyle='#121a24'; ctx.fillRect(sx-w/2-2,sy-25+bob,w+4,25); ctx.fillStyle=urgent?'#ffc83d':'#ff5c6c'; ctx.fillRect(sx-w/2,sy-23+bob,w,21);
+    const pr=Math.max(0,(B.ev.until-S.t)/BEVENTS[B.ev.type].dur); ctx.fillStyle='rgba(18,26,36,.35)'; ctx.fillRect(sx-w/2,sy-5+bob,w*(1-pr),3);
+    ctx.fillStyle='#121a24'; ctx.textAlign='center'; ctx.fillText(label,sx,sy-8+bob); }
   ctx.font='900 13px Nunito, "Segoe UI", sans-serif'; ctx.textAlign='center';
   for(const f of floaters){ const [sx,sy]=P(f.x,f.y,1.6+f.age*.9); ctx.globalAlpha=Math.max(0,1-f.age/1.8); ctx.lineWidth=3; ctx.strokeStyle='#121a24'; ctx.strokeText(f.text,sx,sy); ctx.fillStyle=f.col; ctx.fillText(f.text,sx,sy); }
   ctx.globalAlpha=1;
@@ -1619,6 +1844,9 @@ function getQuests(key){
     return start.concat([
       Q('Find the bottleneck',`Choose Inspect and tap the ${b.fac}. Is it waiting for ${PLURAL[I.raw]}, or full of ${prod}?`,()=>d('inspFac')>=1,{dom:toolDom('inspect'),map:()=>at(firstOf('fac'),1.9)}),
       Q(`Build a second ${b.fac}`,'Two factories work at the same time. Put it on the glowing tile by the road.',()=>lists().fac.filter(k=>reach(k,'shop').length||reach(k,'wh').length).length>=2,{dom:toolDom('fac'),tiles:()=>[spotByRoad()]}),
+      ...(I.perish?[Q('Save the goods',`Deliver 15 ${prod} and save at least 90% from spoiling. Fresher deliveries earn more points.`,
+        ()=>S.B.delivered>=15&&savedRate()>=.9,{prog:()=>[Math.min(15,S.B.delivered),15]})]:[]),
+      Q('Adapt to trouble','Disruptions will hit your network. Keep delivering while one is happening to earn the adapting bonus.',()=>d('adapted')>=1),
       Q(`Deliver 20 ${prod}`,`Add more ${pl(b.src,2)}, ${pl(b.fac,2)} and roads to go faster. ${insight()}`,()=>S.B.delivered>=20,{prog:()=>[Math.min(20,S.B.delivered),20]}),
       Q('Make it profitable','Earn more coins per day than your buildings cost to run. Remove anything that sits idle.',()=>{const e=econ(); return S.t>30&&e.perDay>=e.cost;})]);
   }
@@ -1720,12 +1948,17 @@ function slotKey(){ return S.mode==='build'?'build_'+S.B.ind:S.mode; }
 function save(){ const p=prof(); if(!p||!S||!live()) return; const k=slotKey(); p.slots[k]=JSON.parse(JSON.stringify(S)); p.current=k; p.lastPlayed=Date.now(); p.guideOn=guideOn; writeStore(); }
 function loadSlot(k){
   const p=prof(), data=p&&p.slots[k]; if(!data) return false;
-  S=JSON.parse(JSON.stringify(data)); S.stats=S.stats||{}; S.said=S.said||{}; if(!S.guide) initGuide('none'); questsKey='';
-  if(S.B){ S.B.hover=null; S.B.trucks=S.B.trucks||[]; }
-  S.paused=false; floaters.length=0; puffs.length=0; confetti.length=0;
+  S=JSON.parse(JSON.stringify(data)); normalizeS();
   CFG=cfgFor(S.mode,S.level); buildUI(); $('tip').textContent=S.tip||'';
   if(S.done) openLevelDone();
+  if(S.over) openGameOver();
   return true;
+}
+function normalizeS(){
+  S.stats=S.stats||{}; S.said=S.said||{}; if(!S.guide) initGuide('none'); questsKey='';
+  if(S.B){ S.B.hover=null; S.B.trucks=S.B.trucks||[];
+    for(const [k,v] of Object.entries({spoiled:0,freshSum:0,freshN:0,score:0,survived:0,evDeliv:0,nextEv:S.t+40,disrupt:true,attempt:1})) if(S.B[k]==null) S.B[k]=v; }
+  S.paused=false; floaters.length=0; puffs.length=0; confetti.length=0;
 }
 function resumeLine(){
   if(S.mode==='campaign') return `You're on Level ${S.level}, with ${S.hearts} of ${CFG.goal} Happiness Points.`;
