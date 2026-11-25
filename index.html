@@ -243,6 +243,18 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 .avatars button{padding:5px; background:var(--stone); border:3px solid var(--edge); border-radius:6px; line-height:0}
 .avatars button[aria-pressed="true"]{border-color:var(--sun); background:var(--stone3)}
 .btn.danger{background:var(--berry); color:var(--edge)}
+.plines{display:grid; gap:6px; margin-top:8px}
+.pline{display:grid; grid-template-columns:24px 1fr; gap:2px 8px; align-items:center; background:var(--stone2); border:2px solid var(--edge); border-radius:4px; padding:6px 8px; font-size:13px}
+.pline small{color:var(--ink2); font-size:11px}
+.pline .prog{grid-column:2; height:7px; background:var(--edge); border-radius:3px; overflow:hidden}
+.pline .prog i{display:block; height:100%; background:var(--leaf); transition:width .25s linear}
+.pline.stuck{border-color:var(--berry)} .pline.stuck small{color:var(--berry); font-weight:800}
+.queue{display:inline-flex; gap:3px; vertical-align:middle; margin-left:6px}
+.queue img{width:16px; height:16px}
+.queue i{width:14px; height:14px; border:2px dashed var(--stone3); border-radius:3px; display:inline-block}
+.lvdots{display:inline-flex; gap:3px; vertical-align:middle; margin-left:4px}
+.lvdots i{width:9px; height:9px; border:2px solid var(--sun); border-radius:2px}
+.lvdots i.on{background:var(--sun)}
 .resetbox{border-color:var(--berry); margin-top:12px}
 .market{background:var(--stone2); border:2px solid var(--edge); border-radius:6px; padding:8px; margin-bottom:8px; display:grid; gap:4px}
 .mrow{display:flex; align-items:center; gap:8px}
@@ -325,7 +337,7 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
     <section class="panel camp"><h2>The chain <small id="chainNow"></small></h2><ol class="chain" id="chain"></ol></section>
     <section class="panel" id="teamPanel" hidden><h2>Team <small>pass and play</small></h2><div id="team"></div></section>
     <section class="panel camp"><h2>Backpack <small id="bpCount"></small></h2><div class="slots" id="backpack"></div></section>
-    <section class="panel camp"><h2>Factory tray <small id="trayCount"></small></h2><div class="slots" id="tray"></div><p class="fine">Crafted goods wait here until you store them.</p></section>
+    <section class="panel camp"><h2>Factory tray <small id="trayCount"></small></h2><div class="slots" id="tray"></div><p class="fine">Finished goods wait here until you store them.</p><div class="plines" id="lines"></div></section>
     <section class="panel bld" hidden><h2>Industry <small id="bIndName"></small></h2><div id="bInd"></div></section>
     <section class="panel bld" hidden><h2>Network check</h2><ul class="checks" id="bChecks"></ul></section>
   </div><button class="drawer-tab" aria-expanded="false" aria-controls="drawerL" title="Hover to open, tap to pin open"><img class="px" data-icon="wheat" alt=""><span id="tabL">Chain · Backpack</span><small>pin</small></button></aside>
@@ -440,9 +452,9 @@ const ITEMS={
   chair:{name:'Chair',price:5,col:'#c58b4e'},
   toolbox:{name:'Toolbox',price:8,col:'#e05548'}};
 const RECIPES={
-  bread:{needs:{wheat:2},grid:[0,0,0,'wheat','wheat',0,0,0,0]},
-  chair:{needs:{wood:3},grid:['wood',0,0,'wood','wood',0,0,0,0]},
-  toolbox:{needs:{ore:2,wood:1},grid:[0,0,0,'ore','wood','ore',0,0,0]}};
+  bread:{needs:{wheat:2},time:3,grid:[0,0,0,'wheat','wheat',0,0,0,0]},
+  chair:{needs:{wood:3},time:5,grid:['wood',0,0,'wood','wood',0,0,0,0]},
+  toolbox:{needs:{ore:2,wood:1},time:6,grid:[0,0,0,'ore','wood','ore',0,0,0]}};
 const BASE_RATE={bread:.11,chair:.06,toolbox:.045};
 const SEASONS=[
   {name:'Spring',m:{bread:1,chair:1.2,toolbox:1}},
@@ -476,7 +488,10 @@ const LEVELS=[null,
     dm:1.55,spoil:1.6,regen:3.2,coins:2,run:1.5,price:1.3,penalty:true,par:8,eventGap:[15,30],seasonAmp:1.5}];
 const LAST_LEVEL=LEVELS.length-1;
 const LV=k=>(CFG&&CFG[k]!=null)?CFG[k]:({dm:1,spoil:1,regen:2,coins:6,run:1,price:1,par:5,seasonAmp:1,breadBoost:1})[k];
-const upPrice=u=>Math.round(u.price*LV('price'));
+// upgrades can have several levels (max); each level costs `step` more than the last
+const upLvl=id=>+(S&&S.up&&S.up[id])||0;
+const maxLvl=u=>u.max||1;
+const upPrice=u=>Math.round((u.price+(u.step||0)*upLvl(u.id))*LV('price'));
 const MODES={
   campaign:{name:'Campaign',desc:'Ten levels. Each one adds a real supply chain idea.'},
   coop:{name:'Co-op',desc:'3 to 4 kids, one role each. If one role lags, the whole chain stalls.'},
@@ -490,10 +505,18 @@ const ROLES=[
   {id:'driver',name:'Driver',player:'Player 3',steps:['transport'],icon:'truck'},
   {id:'keeper',name:'Shopkeeper',player:'Player 4',steps:['deliver'],icon:'house'}];
 const UPGRADES=[
-  {id:'truck',name:'Delivery truck',price:20,run:'1 coin of fuel per trip',does:'Carries 6 goods and drives twice as fast as the hand cart. Also a backup if the cart breaks.',icon:'truck'},
-  {id:'big',name:'Bigger warehouses',price:15,run:'1 coin of rent per day',does:'Every warehouse holds 6 more goods.',icon:'crate'},
-  {id:'cool',name:'Cool room',price:12,run:'1 coin of power per day',does:'Bread stays fresh more than twice as long.',icon:'bread'},
-  {id:'helper',name:'Hire a helper',price:25,run:'2 coins of wages per day',does:'Gathers a raw material for you every 4 seconds.',icon:'wheat'}];
+  {id:'cartSpeed',cat:'Vehicles',name:'Faster cart wheels',price:15,run:'Nothing',does:'Your hand cart drives 60% faster.',icon:'cart'},
+  {id:'cartBig',cat:'Vehicles',name:'Bigger cart',price:20,run:'Nothing',does:'Your hand cart carries 4 boxes instead of 3.',icon:'crate'},
+  {id:'truck',cat:'Vehicles',name:'Delivery truck',price:20,run:'1 coin of fuel per trip',does:'Carries 6 goods and drives twice as fast as the hand cart. Also a backup if the cart breaks.',icon:'truck'},
+  {id:'trays',cat:'Factory',name:'Bigger factory tray',price:12,max:2,step:6,run:'Nothing',does:'4 more tray spaces for finished goods, so the factory doesn’t stop when the tray fills up.',icon:'crate'},
+  {id:'factory2',cat:'Factory',name:'Second factory',price:30,run:'2 coins per day',does:'A second production line. Two goods get made at the same time.',icon:'factory'},
+  {id:'belt',cat:'Factory',name:'Conveyor belt',next:'Faster conveyor belt',price:25,max:2,step:-5,run:'1 coin of power per day',
+    does:'Carries raw materials from the fields to the factory every 3 seconds. The factory makes goods from them by itself.',does2:'The belt sends materials every 1.8 seconds instead of 3.',icon:'road'},
+  {id:'helper',cat:'Workers',name:'Hire a helper',next:'Hire another helper',price:25,max:3,step:10,run:'2 coins of wages per day, each',
+    does:'A helper walks to the fields, forest and mine, collects raw materials and carries them back to you. Hire up to 3.',icon:'wheat'},
+  {id:'big',cat:'Storage',name:'Bigger warehouses',price:15,run:'1 coin of rent per day',does:'Every warehouse holds 6 more goods.',icon:'crate'},
+  {id:'cool',cat:'Storage',name:'Cool room',price:12,run:'1 coin of power per day',does:'Bread stays fresh more than twice as long.',icon:'bread'}];
+const UP_CATS=['Vehicles','Factory','Workers','Storage'];
 const EVENTS={
   bridge:{title:'The bridge washed out!',hint:'Use the long road or the river boat.',dur:45,tip:"The bridge is broken! Real companies plan a backup route. Try the long road."},
   truck:{title:'A vehicle broke down!',hint:'Use another vehicle while it gets fixed.',dur:30,tip:"Your truck broke down! Real companies keep a backup plan called redundancy."},
@@ -529,7 +552,8 @@ function newGame(mode,level){
     wh:[0,1].map(i=>({name:WH_NAMES[i],items:[]})),
     vil:[0,1].map(i=>({name:VIL_NAMES[i],demand:{bread:i?3:5,chair:i?4:2,toolbox:i?2:1},crate:[]})),
     veh:{cart:{owned:true,broken:0},truck:{owned:creative,broken:0},boat:{owned:CFG.boat,broken:0}},
-    up:{truck:creative,big:false,cool:false,helper:false},
+    up:{truck:creative?1:0,big:0,cool:0,helper:0,cartSpeed:0,cartBig:0,trays:0,factory2:0,belt:0},
+    lines:[{q:[],cur:null},{q:[],cur:null}], bin:{wheat:0,wood:0,ore:0}, beltItems:[], beltT:0, beltI:0, helpers:[],
     trips:[],event:null,nextEvent:22,said:{},regen:0,helperT:0,done:false,selWh:0,role:'farmer',paused:false,
     ship:{wh:0,vil:0,route:'bridge',veh:'cart',cargo:{}}, tip:'', stats:{}};
   initGuide(mode==='coop'?'coop':mode==='campaign'?'c'+level:'none');
@@ -561,7 +585,18 @@ const isCreative=()=>S.mode==='creative';
 const season=()=>SEASONS[Math.floor((S.day-1)/2)%4];
 const whCap=()=>8+(S.up.big?6:0);
 const bpCap=()=>isCreative()?99:10;
-const TRAY_CAP=4;
+const trayCap=()=>4+4*upLvl('trays');
+const vehCap=id=>VEH[id].cap+(id==='cart'&&upLvl('cartBig')?1:0);
+const vehSpeed=id=>VEH[id].speed*(id==='cart'&&upLvl('cartSpeed')?1.6:1);
+// production lines: crafting takes time; each factory works on one item while others wait in its queue (3 per factory)
+const nLines=()=>1+upLvl('factory2');
+const lineLoad=L=>L.q.length+(L.cur?1:0);
+function freeLine(){ let best=-1,bl=3; for(let i=0;i<nLines();i++){ const n=lineLoad(S.lines[i]); if(n<bl){ bl=n; best=i; } } return best; }
+const BIN_CAP=12, binTotal=()=>ALL_RAW.reduce((s,r)=>s+(S.bin[r]||0),0);
+const FAC_SPOT=[[5,5],[4.9,7.2]], FAC_SMOKE=[[4.5,4.5,2.6],[4.45,6.85,2.5]];
+// conveyor belts from each resource to the factory, and where helpers stand to work
+const BELT_PATHS={wheat:[[3.9,2.0],[3.9,4.6],[4.1,4.6]],wood:[[3.95,6.3],[3.95,5.4],[4.1,5.4]],ore:[[2.9,9.6],[3.65,9.6],[3.65,5.8],[4.1,5.8]]};
+const HELPER_HOME=[7.05,6.55], HELPER_SPOT={wheat:[3.7,2.0],wood:[3.6,6.2],ore:[2.9,9.8]};
 const storm=()=>S.event&&S.event.type==='storm';
 const bridgeOut=()=>S.event&&S.event.type==='bridge';
 function vehBusy(id){return S.trips.some(t=>t.veh===id)}
@@ -569,7 +604,9 @@ function vehBroken(id){return S.veh[id].broken>S.t}
 function vehReady(id){return S.veh[id].owned&&!vehBusy(id)&&!vehBroken(id)}
 function canDo(step){ if(S.mode!=='coop') return true; const r=ROLES.find(r=>r.id===S.role); return r.steps.includes(step); }
 function roleFor(step){ const r=ROLES.find(r=>r.steps.includes(step)); return r?r.name:''; }
-function canCraft(k){ const n=RECIPES[k].needs; return Object.keys(n).every(r=>S.backpack[r]>=n[r]); }
+// materials can come from your backpack or from the conveyor belt's bin at the factory
+function canCraft(k){ const n=RECIPES[k].needs; return Object.keys(n).every(r=>S.backpack[r]+((S.bin&&S.bin[r])||0)>=n[r]); }
+function useMaterials(k){ const n=RECIPES[k].needs; for(const r in n){ let need=n[r]; const a=Math.min(need,S.backpack[r]); S.backpack[r]-=a; need-=a; S.bin[r]-=need; } }
 function mood(v){ const g=CFG.goods; const a=g.reduce((s,k)=>s+v.demand[k],0)/(g.length*10); return a<.35?'happy':a<.65?'ok':'sad'; }
 const MOOD_WORD={happy:'Happy',ok:'Okay',sad:'Sad'};
 
@@ -619,16 +656,61 @@ function gather(k){
   if(k==='wheat') say("Nice! Two wheat makes one bread. Tap the factory when you're ready.",'g1');
   refresh();
 }
-function craft(k){
-  if(!canDo('craft')){ say(`Crafting is the ${roleFor('craft')}'s job.`); return; }
-  if(S.tray.length>=TRAY_CAP){ say("The factory tray is full! Store those goods in the warehouse first."); return; }
+function craft(k,auto){
+  if(!auto&&!canDo('craft')){ say(`Crafting is the ${roleFor('craft')}'s job.`); return; }
   if(!canCraft(k)) return;
-  const n=RECIPES[k].needs; if(!isCreative()) for(const r in n) S.backpack[r]-=n[r];
-  S.tray.push({k,fresh:1}); bump('crafted'); bump('c_'+k);
-  for(let i=0;i<5;i++) puffs.push({x:4.5,y:4.5,z:2.6,age:-i*.12,dx:(Math.random()-.5)*.4});
-  floatAt(...SPOT.factory,`+1 ${ITEMS[k].name}`,'#fff6c8');
-  say(k==='bread'?"Fresh bread! That's manufacturing: raw stuff becomes something useful. Now store it.":`You made a ${ITEMS[k].name.toLowerCase()}! Factories turn raw materials into goods.`,'c_'+k);
+  const li=freeLine();
+  if(li<0){ if(!auto) say(nLines()>1?'Both factories are busy, with full queues. Wait a moment, or store goods so they can keep going.':'The factory is busy and its queue is full. A second factory would make goods twice as fast!'); return; }
+  useMaterials(k);
+  S.lines[li].q.push({k,dur:RECIPES[k].time});
+  if(!auto){ floatAt(...FAC_SPOT[li],`Making ${ITEMS[k].name.toLowerCase()}…`,'#fff6c8');
+    say(`${ITEMS[k].name} is being made${nLines()>1?` in factory ${li+1}`:''}! It takes ${RECIPES[k].time} seconds. Real factories need time to make things too.`,'queue1'); }
   refresh(); if(modalKind==='craft') openCraft();
+}
+function lineStatus(i){ const L=S.lines[i]; if(!L) return 'not built';
+  if(!L.cur) return L.q.length?'starting…':'idle';
+  if(L.cur.t>=L.cur.dur) return 'waiting: tray is full';
+  return `making ${ITEMS[L.cur.k].name.toLowerCase()} · ${Math.ceil(L.cur.dur-L.cur.t)}s`; }
+// production, conveyor belt and helpers, run every tick
+function tickFactory(dt){
+  for(let i=0;i<nLines();i++){ const L=S.lines[i];
+    if(!L.cur&&L.q.length) L.cur=Object.assign({t:0},L.q.shift());
+    if(!L.cur) continue;
+    if(L.cur.t<L.cur.dur){ L.cur.t+=dt; if(Math.random()<dt*2.5){ const [sx,sy,sz]=FAC_SMOKE[i]; puffs.push({x:sx,y:sy,z:sz,age:0,dx:(Math.random()-.5)*.4}); } }
+    if(L.cur.t>=L.cur.dur){
+      if(S.tray.length<trayCap()){ const k=L.cur.k; S.tray.push({k,fresh:1}); bump('crafted'); bump('c_'+k); L.cur=null;
+        floatAt(...FAC_SPOT[i],`+1 ${ITEMS[k].name}`,'#fff6c8');
+        say(k==='bread'?"Fresh bread! That's manufacturing: raw stuff becomes something useful. Now store it.":`You made a ${ITEMS[k].name.toLowerCase()}! Factories turn raw materials into goods.`,'c_'+k); }
+      else say('The factory tray is full, so the factory has stopped! Store goods in the warehouse, or buy a bigger tray.','trayfull');
+    }
+  }
+  // conveyor belt: takes a raw material from a field every few seconds and carries it to the factory bin
+  if(upLvl('belt')){
+    const rate=upLvl('belt')>=2?1.8:3; S.beltT+=dt;
+    if(S.beltT>=rate&&binTotal()+S.beltItems.length<BIN_CAP){ S.beltT=0;
+      const opts=CFG.raw.filter(k=>S.nodes[k].stock>0);
+      if(opts.length){ const k=opts[S.beltI++%opts.length]; S.nodes[k].stock--; S.beltItems.push({k,s:0}); } }
+    for(const it of S.beltItems){ it.s+=1.3*dt; if(it.s>=pathLen(BELT_PATHS[it.k])){ it.done=true; S.bin[it.k]=(S.bin[it.k]||0)+1; } }
+    S.beltItems=S.beltItems.filter(it=>!it.done);
+    // the factory makes whatever the villages want most from what the belt brought
+    if(freeLine()>=0){ const want=k=>Math.max(...S.vil.slice(0,CFG.vil).map(v=>v.demand[k]));
+      const pick=[...CFG.goods].sort((a,b)=>want(b)-want(a)).find(k=>Object.entries(RECIPES[k].needs).every(([r,n])=>(S.bin[r]||0)>=n));
+      if(pick){ const n=RECIPES[pick].needs; for(const r in n) S.bin[r]-=n[r]; S.lines[freeLine()].q.push({k:pick,dur:RECIPES[pick].time}); } }
+  }
+  // helpers walk out, collect, and carry materials back to your backpack
+  while(S.helpers.length<upLvl('helper')) S.helpers.push({st:'home',t:Math.random()*.5,k:null,carry:null,x:HELPER_HOME[0],y:HELPER_HOME[1]});
+  for(const h of S.helpers){
+    h.t+=dt;
+    if(h.st==='home'){ h.x=HELPER_HOME[0]; h.y=HELPER_HOME[1];
+      if(h.t>=.6){ const tot=ALL_RAW.reduce((s,r)=>s+S.backpack[r],0);
+        const opts=CFG.raw.filter(k=>S.nodes[k].stock>0&&!S.helpers.some(o=>o!==h&&o.k===k&&o.st!=='home')).concat(CFG.raw.filter(k=>S.nodes[k].stock>0));
+        if(tot<bpCap()&&opts.length){ h.k=opts.sort((a,b)=>S.backpack[a]-S.backpack[b])[0]; h.st='go'; h.t=0; } else h.t=0; } }
+    else { const to=HELPER_SPOT[h.k], dur=Math.hypot(to[0]-HELPER_HOME[0],to[1]-HELPER_HOME[1])/1.7;
+      if(h.st==='go'){ const f=Math.min(1,h.t/dur); h.x=HELPER_HOME[0]+(to[0]-HELPER_HOME[0])*f; h.y=HELPER_HOME[1]+(to[1]-HELPER_HOME[1])*f; if(f>=1){ h.st='work'; h.t=0; } }
+      else if(h.st==='work'){ if(h.t>=1.2){ if(S.nodes[h.k].stock>0){ S.nodes[h.k].stock--; h.carry=h.k; floatAt(to[0],to[1],`+1 ${ITEMS[h.k].name}`,'#d8f5ff'); } h.st='back'; h.t=0; } }
+      else if(h.st==='back'){ const f=Math.min(1,h.t/dur); h.x=to[0]+(HELPER_HOME[0]-to[0])*f; h.y=to[1]+(HELPER_HOME[1]-to[1])*f;
+        if(f>=1){ if(h.carry){ const tot=ALL_RAW.reduce((s,r)=>s+S.backpack[r],0); if(tot<bpCap()) S.backpack[h.carry]++; } h.carry=null; h.k=null; h.st='home'; h.t=0; } } }
+  }
 }
 function store(){
   if(!canDo('store')){ say(`Storing is the ${roleFor('store')}'s job.`); return; }
@@ -690,10 +772,17 @@ function doShip(){
   refresh();
 }
 function buy(id){
-  const u=UPGRADES.find(u=>u.id===id); if(S.up[id]) return;
+  const u=UPGRADES.find(u=>u.id===id), lv=upLvl(id); if(lv>=maxLvl(u)) return;
   if(!isCreative()){ if(S.coins<upPrice(u)) return; S.coins-=upPrice(u); }
-  S.up[id]=true; if(id==='truck') S.veh.truck.owned=true;
-  say({truck:"A truck! Faster and bigger, but it needs fuel. Faster costs more.",big:"More room! Now you can keep more goods ready to ship.",cool:"A cool room keeps bread fresh longer. Real stores use fridges for this.",helper:"Your helper gathers for you. More workers means more output!"}[id]);
+  S.up[id]=lv+1; if(id==='truck') S.veh.truck.owned=true;
+  say({truck:"A truck! Faster and bigger, but it needs fuel. Faster costs more.",
+    cartSpeed:"Faster wheels! Your cart gets goods to the village sooner.",
+    cartBig:"A bigger cart carries 4 boxes. More goods per trip means fewer trips.",
+    trays:"A bigger tray! The factory can keep working longer before someone stores the goods.",
+    factory2:"A second factory! Now two goods get made at the same time. Look for it by the forest.",
+    belt:lv?"The belt runs faster now. More materials reach the factory every minute.":"A conveyor belt! It carries materials from the fields straight to the factory, and the factory makes goods by itself. That's automation.",
+    big:"More room! Now you can keep more goods ready to ship.",cool:"A cool room keeps bread fresh longer. Real stores use fridges for this.",
+    helper:lv?`Helper ${lv+1} hired! Watch them head out to work.`:"Your helper walks out to collect materials and brings them back to you. More workers means more output!"}[id]);
   refresh(); openShop();
 }
 function triggerEvent(type){
@@ -705,11 +794,6 @@ function triggerEvent(type){
   say(type==='truck'&&e.target==='cart'?"Your hand cart broke down! With a second vehicle you'd have a backup. That's called redundancy.":EVENTS[type].tip);
   refresh();
 }
-function helperGather(){
-  const tot=ALL_RAW.reduce((s,r)=>s+S.backpack[r],0); if(tot>=bpCap()) return;
-  const opts=CFG.raw.filter(k=>S.nodes[k].stock>0).sort((a,b)=>S.backpack[a]-S.backpack[b]); if(!opts.length) return;
-  const k=opts[0]; S.backpack[k]++; if(!isCreative()) S.nodes[k].stock--; floatAt(...SPOT[k],'+1 helper','#d8f5ff');
-}
 
 /* ---------- simulation ---------- */
 function tick(dt){
@@ -718,7 +802,7 @@ function tick(dt){
   const day=Math.floor(S.t/40)+1;
   if(day!==S.day){ const oldS=season(); S.day=day; newDay(oldS); }
   const rg=LV('regen'); S.regen+=dt; if(S.regen>=rg){ S.regen-=rg; for(const k of CFG.raw){const n=S.nodes[k]; if(n.stock<n.max) n.stock++;} }
-  if(S.up.helper){ S.helperT+=dt; if(S.helperT>=4){ S.helperT=0; helperGather(); } }
+  tickFactory(dt);
   const rate=dt/(S.up.cool?170:70)*LV('spoil')*(S.event&&S.event.type==='heat'?2:1);
   let spoiled=0;
   const spoil=list=>list.filter(it=>{ if(!ITEMS[it.k].perish) return true; it.fresh-=rate; if(it.fresh<=0){spoiled++; return false;} return true; });
@@ -735,7 +819,7 @@ function tick(dt){
       say(`${v.name} is sad, so you're losing Happiness Points. Ship them what they want most!`,'penalty'); } }); } }
   const sp=storm()?.6:1;
   for(const tr of S.trips){
-    const v=VEH[tr.veh].speed*sp;
+    const v=vehSpeed(tr.veh)*sp;
     if(tr.phase==='out'){ tr.s+=v*dt; if(tr.s>=tr.len){ tr.s=tr.len; arrive(tr); tr.phase='back'; } }
     else { tr.s-=v*1.4*dt; if(tr.s<=0) tr.done=true; }
   }
@@ -746,7 +830,7 @@ function tick(dt){
   if(CFG.goal&&S.hearts>=CFG.goal&&!S.done){ S.done=true; openLevelDone(); }
 }
 function newDay(oldSeason){
-  const cost=isCreative()?0:Math.round(((S.up.big?1:0)+(S.up.cool?1:0)+(S.up.helper?2:0))*LV('run'));
+  const cost=isCreative()?0:Math.round((upLvl('big')+upLvl('cool')+2*upLvl('helper')+2*upLvl('factory2')+(upLvl('belt')?1:0))*LV('run'));
   if(cost){ S.coins=Math.max(0,S.coins-cost); floatAt(7.1,1.3,`-${cost} running costs`,'#ffb3a0'); say("A new day. Your upgrades cost a little every day to run. That's a real trade-off!",'run'); }
   const ns=season(); if(ns!==oldSeason) say(`It's ${ns.name} now! ${ns.name==='Winter'?'People want more bread when it is cold.':ns.name==='Summer'?'Summer means more chairs for picnics.':'Demand changes with the seasons.'}`);
 }
@@ -756,9 +840,9 @@ function nextStep(){
   const goods=S.wh.slice(0,CFG.wh).some(w=>w.items.length);
   const free=['cart','truck','boat'].some(id=>vehReady(id)&&(id!=='boat'||CFG.boat));
   if(goods&&free&&S.vil.slice(0,CFG.vil).some(v=>CFG.goods.some(k=>v.demand[k]>=1))) return 'transport';
-  if(CFG.goods.some(canCraft)&&S.tray.length<TRAY_CAP) return 'craft';
+  if(CFG.goods.some(canCraft)&&freeLine()>=0) return 'craft';
   if(S.trips.some(t=>t.phase==='out')) return 'deliver';
-  if(!isCreative()&&UPGRADES.some(u=>!S.up[u.id]&&upPrice(u)<=S.coins)) return 'reinvest';
+  if(!isCreative()&&UPGRADES.some(u=>upLvl(u.id)<maxLvl(u)&&upPrice(u)<=S.coins)) return 'reinvest';
   return 'gather';
 }
 
@@ -809,9 +893,16 @@ function refresh(){
   const tot=ALL_RAW.reduce((s,r)=>s+S.backpack[r],0);
   $('bpCount').textContent=cr?tot:`${tot} / ${bpCap()}`;
   setHTML('backpack',CFG.raw.map(k=>`<div class="slot${S.backpack[k]?'':' empty'}" title="${ITEMS[k].name}">${ic(k,24,ITEMS[k].name)}<span class="ct">${S.backpack[k]}</span></div>`).join(''));
-  $('trayCount').textContent=`${S.tray.length} / ${TRAY_CAP}`;
-  let tr=S.tray.map(slotHTML).join(''); for(let i=S.tray.length;i<TRAY_CAP;i++) tr+='<div class="slot empty"></div>';
+  $('trayCount').textContent=`${S.tray.length} / ${trayCap()}`;
+  let tr=S.tray.map(slotHTML).join(''); for(let i=S.tray.length;i<trayCap();i++) tr+='<div class="slot empty"></div>';
   setHTML('tray',tr);
+  // production lines (and the belt's bin) under the tray
+  let ln=''; for(let i=0;i<nLines();i++){ const L=S.lines[i], p=L.cur?Math.min(1,L.cur.t/L.cur.dur):0, full=L.cur&&L.cur.t>=L.cur.dur;
+    ln+=`<div class="pline${full?' stuck':''}">${ic(L.cur?L.cur.k:'factory',20)}<span><b>${nLines()>1?'Factory '+(i+1):'Factory'}</b> <small>${lineStatus(i)}${L.q.length?` · ${L.q.length} waiting`:''}</small></span><span class="prog"><i style="width:${Math.round(p*100)}%"></i></span></div>`; }
+  if(upLvl('belt')) ln+=`<p class="fine" style="margin:6px 0 0">Belt bin: ${CFG.raw.map(r=>`${S.bin[r]||0} ${ITEMS[r].name.toLowerCase()}`).join(' · ')}${S.beltItems.length?` · ${S.beltItems.length} on the belt`:''}</p>`;
+  if(S.helpers.length) ln+=`<p class="fine" style="margin:4px 0 0">Helpers: ${S.helpers.map(h=>h.st==='home'?'resting':h.st==='work'?'collecting '+ITEMS[h.k].name.toLowerCase():h.st==='go'?'walking to the '+({wheat:'field',wood:'forest',ore:'mine'}[h.k]):h.carry?'bringing '+ITEMS[h.carry].name.toLowerCase():'coming back').join(' · ')}</p>`;
+  setHTML('lines',ln);
+  if(modalKind==='craft') refreshCraft();
   // warehouses
   if(S.selWh>=CFG.wh) S.selWh=0;
   setHTML('whTabs',CFG.wh>1?S.wh.slice(0,CFG.wh).map((w,i)=>`<button class="tab" role="tab" data-wh="${i}" aria-selected="${i===S.selWh}">${w.name.split(' ')[0]} ${w.items.length}/${whCap()}</button>`).join(''):'');
@@ -830,7 +921,7 @@ function refresh(){
     if(!V.owned) st=`Not bought yet · ${upPrice(UPGRADES.find(u=>u.id==='truck'))} coins`;
     else if(trp){ const pct=trp.phase==='out'?trp.s/trp.len:1-trp.s/trp.len; st=trp.phase==='out'?`Driving to ${S.vil[trp.vil].name.split(' ')[0]} · ${trp.cargo.length} goods`:'Coming back empty'; bar=`<span class="prog"><i style="width:${Math.round(pct*100)}%"></i></span>`; }
     else if(vehBroken(id)) st=`Broken · fixed in ${Math.ceil(V.broken-S.t)}s`;
-    else st=`Parked · carries ${VEH[id].cap}`;
+    else st=`Parked · carries ${vehCap(id)}${id==='cart'&&upLvl('cartSpeed')?' · fast wheels':''}`;
     return `<div class="veh">${ic(VEH[id].icon,24)}<span><b>${VEH[id].name}</b><small>${st}</small></span>${bar}</div>`;}).join(''));
   // team
   if(S.mode==='coop'){
@@ -868,15 +959,32 @@ function openModal(kind,html){ modalKind=kind; $('mBody').innerHTML=html; $('scr
 function closeModal(){ $('scrim').hidden=true; modalKind=null; applyGuide(); }
 function openCraft(){
   if(!canDo('craft')){ say(`Crafting is the ${roleFor('craft')}'s job.`); return; }
-  openModal('craft',`<h3 id="mTitle">Factory</h3><p class="sub">Put raw materials in the crafting grid to make goods. Tray: ${S.tray.length} of ${TRAY_CAP}.</p><div class="cards">`+
-    CFG.goods.map(k=>{const R=RECIPES[k], ok=canCraft(k)&&S.tray.length<TRAY_CAP;
+  let lines='';
+  for(let i=0;i<nLines();i++){ const L=S.lines[i];
+    lines+=`<div class="pline" data-line="${i}">${ic(L.cur?L.cur.k:'factory',24)}<span><b>${nLines()>1?'Factory '+(i+1):'Factory'}</b> <small data-ls>${lineStatus(i)}</small>
+      <span class="queue">${L.q.map(o=>ic(o.k,16)).join('')}${'<i></i>'.repeat(Math.max(0,3-lineLoad(L)))}</span></span><span class="prog"><i data-lp style="width:0%"></i></span></div>`; }
+  openModal('craft',`<h3 id="mTitle">Factory</h3><p class="sub">Making goods takes time. Each factory makes one thing at a time and can line up 3. Tray: ${S.tray.length} of ${trayCap()}.</p>
+    <h4>Production</h4><div class="plines">${lines}</div>${upLvl('factory2')?'':'<p class="fine">Tip: a second factory (in Upgrades) makes two goods at once.</p>'}
+    <h4>Recipes</h4><div class="cards">`+
+    CFG.goods.map(k=>{const R=RECIPES[k], ok=canCraft(k)&&freeLine()>=0;
       return `<div class="card"><div class="recipe"><div class="grid3">${R.grid.map(g=>`<span>${g?ic(g,18):''}</span>`).join('')}</div><span class="arrow">&gt;</span>${ic(k,40,ITEMS[k].name)}</div>
-      <div class="row"><b>${ITEMS[k].name}</b><span class="tag">${ITEMS[k].price} coins</span></div>
-      <p>Needs ${Object.entries(R.needs).map(([r,n])=>`${n} ${ITEMS[r].name.toLowerCase()} (you have ${S.backpack[r]})`).join(', ')}${ITEMS[k].perish?'. Spoils over time.':'.'}</p>
-      <button class="btn go" data-craft="${k}" ${ok?'':'disabled'}>Craft ${ITEMS[k].name}</button></div>`}).join('')+`</div>`);
+      <div class="row"><b>${ITEMS[k].name}</b><span class="tag">${R.time}s · ${ITEMS[k].price} coins</span></div>
+      <p>Needs ${Object.entries(R.needs).map(([r,n])=>`${n} ${ITEMS[r].name.toLowerCase()} (you have ${S.backpack[r]+((S.bin&&S.bin[r])||0)})`).join(', ')}${ITEMS[k].perish?'. Spoils over time.':'.'}</p>
+      <button class="btn go" data-craft="${k}" ${ok?'':'disabled'}>${freeLine()<0&&canCraft(k)?'Factory busy':'Make '+ITEMS[k].name}</button></div>`}).join('')+`</div>`);
+  craftSig=craftSignature(); refreshCraft();
+}
+// the factory window updates its progress bars in place; it only redraws when something else changed
+let craftSig='';
+const craftSignature=()=>JSON.stringify([nLines(),S.lines.map(L=>[L.cur&&L.cur.k,L.q.map(o=>o.k)]),S.tray.length,CFG.goods.map(canCraft),S.backpack,S.bin]);
+function refreshCraft(){
+  if(!canDo('craft')) return;
+  if(craftSignature()!==craftSig) return openCraft();
+  document.querySelectorAll('#mBody [data-line]').forEach(el=>{ const i=+el.dataset.line, L=S.lines[i];
+    el.querySelector('[data-lp]').style.width=(L.cur?Math.min(100,Math.round(L.cur.t/L.cur.dur*100)):0)+'%';
+    el.querySelector('[data-ls]').textContent=lineStatus(i); el.classList.toggle('stuck',!!(L.cur&&L.cur.t>=L.cur.dur)); });
 }
 function smartCargo(){
-  const sh=S.ship, w=S.wh[sh.wh], v=S.vil[sh.vil], cap=VEH[sh.veh].cap; let left=cap; const c={};
+  const sh=S.ship, w=S.wh[sh.wh], v=S.vil[sh.vil], cap=vehCap(sh.veh); let left=cap; const c={};
   const kinds=[...CFG.goods].sort((a,b)=>v.demand[b]-v.demand[a]);
   for(const k of kinds){ const have=w.items.filter(i=>i.k===k).length; const n=Math.min(have,Math.floor(v.demand[k]),left); c[k]=n; left-=n; }
   sh.cargo=c;
@@ -906,9 +1014,9 @@ function openShip(vil){
   fixShipChoice(); smartCargo(); renderShip();
 }
 function renderShip(){
-  const sh=S.ship, w=S.wh[sh.wh], v=S.vil[sh.vil], cap=VEH[sh.veh].cap, load=Object.values(sh.cargo).reduce((a,b)=>a+b,0);
+  const sh=S.ship, w=S.wh[sh.wh], v=S.vil[sh.vil], cap=vehCap(sh.veh), load=Object.values(sh.cargo).reduce((a,b)=>a+b,0);
   const routes=[['bridge','Bridge road','Short and simple.'],['detour','Long road','Goes around the lake. Always open.']]; if(CFG.boat) routes.push(['boat','River boat','Sails up the river. Carries the most.']);
-  const len=pathLen(pathFor(sh.wh,sh.vil,sh.route)), secs=Math.round(len/(VEH[sh.veh].speed*(storm()?.6:1)));
+  const len=pathLen(pathFor(sh.wh,sh.vil,sh.route)), secs=Math.round(len/(vehSpeed(sh.veh)*(storm()?.6:1)));
   const prob=shipProblem();
   let h=`<h3 id="mTitle">Plan a delivery</h3><p class="sub">Choose where goods come from, where they go, the route and the vehicle. Every route has a time cost.</p>`;
   if(CFG.wh>1) h+=`<h4>From</h4><div class="cards">${S.wh.slice(0,CFG.wh).map((x,i)=>`<button class="card" data-swh="${i}" aria-pressed="${i===sh.wh}"><b>${x.name}</b><p>${x.items.length} goods inside</p></button>`).join('')}</div>`;
@@ -917,7 +1025,7 @@ function renderShip(){
     return `<button class="card" data-sroute="${id}" aria-pressed="${id===sh.route}" ${out?'disabled':''}><div class="row"><b>${n}</b><span class="tag ${out?'bad':''}">${out?'Washed out':L+' blocks'}</span></div><p>${d}</p></button>`}).join('')}</div>`;
   const vehs=sh.route==='boat'?['boat']:['cart','truck'];
   h+=`<h4>Vehicle</h4><div class="cards">${vehs.map(id=>{const V=S.veh[id]; const st=!V.owned?'Not bought':vehBroken(id)?'Broken':vehBusy(id)?'On a trip':'Ready';
-    return `<button class="card" data-sveh="${id}" aria-pressed="${id===sh.veh}" ${st!=='Ready'?'disabled':''}><div class="row">${ic(VEH[id].icon,26)}<span class="tag ${st==='Ready'?'good':''}">${st}</span></div><b>${VEH[id].name}</b><p>Carries ${VEH[id].cap}. ${id==='truck'?'Fast, uses 1 coin of fuel.':id==='cart'?'Slow, but free.':'Wind is free!'}</p></button>`}).join('')}</div>`;
+    return `<button class="card" data-sveh="${id}" aria-pressed="${id===sh.veh}" ${st!=='Ready'?'disabled':''}><div class="row">${ic(VEH[id].icon,26)}<span class="tag ${st==='Ready'?'good':''}">${st}</span></div><b>${VEH[id].name}</b><p>Carries ${vehCap(id)}. ${id==='truck'?'Fast, uses 1 coin of fuel.':id==='cart'?'Slow, but free.':'Wind is free!'}</p></button>`}).join('')}</div>`;
   h+=`<h4>Cargo · ${load} of ${cap} <button class="btn" data-smart style="margin-left:8px;padding:2px 8px;font-size:11px">Load what they need</button></h4><div class="cargo">${CFG.goods.map(k=>{const have=w.items.filter(i=>i.k===k).length, n=sh.cargo[k]||0;
     return `<div class="line">${ic(k,24)}<span><b>${ITEMS[k].name}</b> <small>· ${have} in ${w.name.split(' ')[0]} · ${v.name.split(' ')[0]} wants ${Math.floor(v.demand[k])}</small></span><span class="step"><button class="btn" data-dec="${k}" ${n<=0?'disabled':''} aria-label="Load one less">-</button><span class="num">${n}</span><button class="btn" data-inc="${k}" ${n>=have||load>=cap?'disabled':''} aria-label="Load one more">+</button></span></div>`}).join('')}</div>`;
   h+=`<div class="summary"><p>${prob?prob:`Arrives at ${v.name} in about ${secs} seconds`}<small>${len} blocks · ${storm()?'storm slows every vehicle · ':''}${sh.veh==='truck'&&!isCreative()?'1 coin fuel':'no fuel cost'}</small></p><button class="btn go" data-ship ${prob?'disabled':''}>Send ${VEH[sh.veh].name.toLowerCase()}</button></div>`;
@@ -925,10 +1033,13 @@ function renderShip(){
 }
 function openShop(){
   bump('shopOpened');
-  openModal('shop',`<h3 id="mTitle">Reinvest your coins</h3><p class="sub">You have ${isCreative()?'unlimited':S.coins} coins. Upgrades make the chain faster or bigger, but most cost a little to keep running.</p><div class="cards">`+
-    UPGRADES.map(u=>{const own=S.up[u.id], can=isCreative()||S.coins>=upPrice(u);
-      return `<div class="card"><div class="row">${ic(u.icon,32)}<span class="tag ${own?'good':''}">${own?'Owned':isCreative()?'Free':upPrice(u)+' coins'}</span></div><b>${u.name}</b><p>${u.does}</p><p>Running cost: ${u.run}</p>
-      <button class="btn go" data-buy="${u.id}" ${own||!can?'disabled':''}>${own?'Owned':can?'Buy':'Need '+(upPrice(u)-S.coins)+' more coins'}</button></div>`}).join('')+`</div>`);
+  openModal('shop',`<h3 id="mTitle">Reinvest your coins</h3><p class="sub">You have ${isCreative()?'unlimited':S.coins} coins. Upgrades make the chain faster or bigger, but some cost a little to keep running.</p>`+
+    UP_CATS.map(cat=>`<h4>${cat}</h4><div class="cards">`+UPGRADES.filter(u=>u.cat===cat).map(u=>{
+      const lv=upLvl(u.id), mx=maxLvl(u), done=lv>=mx, pr=upPrice(u), can=isCreative()||S.coins>=pr;
+      const dots=mx>1?`<span class="lvdots" aria-label="Level ${lv} of ${mx}">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(mx-lv)}</span>`:'';
+      return `<div class="card"><div class="row">${ic(u.icon,32)}<span class="tag ${done?'good':''}">${done?(mx>1?'Max level':'Owned'):isCreative()?'Free':pr+' coins'}</span></div>
+      <b>${lv&&!done&&u.next?u.next:u.name} ${dots}</b><p>${lv&&!done&&u.does2?u.does2:u.does}</p><p>Running cost: ${u.run}</p>
+      <button class="btn go" data-buy="${u.id}" ${done||!can?'disabled':''}>${done?(mx>1?'Max level':'Owned'):can?(lv?'Upgrade':'Buy'):'Need '+(pr-S.coins)+' more coins'}</button></div>`}).join('')+`</div>`).join(''));
 }
 let pick={mode:'campaign',level:1};
 function openModes(forceCreative){
@@ -1057,7 +1168,7 @@ const hash=(x,y)=>{ let h=x*374761393+y*668265263; h=(h^(h>>13))*1274126177; ret
 
 const REGIONS=[
   {id:'wheat',x0:1,y0:1,x1:3,y1:2,z:0},{id:'wood',x0:1,y0:5,x1:3,y1:6,z:0},{id:'ore',x0:1,y0:9,x1:2,y1:10,z:0},
-  {id:'factory',x0:4,y0:4,x1:5,y1:5,z:1},{id:'wh0',x0:6,y0:1,x1:7,y1:2,z:1},{id:'wh1',x0:6,y0:7,x1:7,y1:9,z:1},
+  {id:'factory',x0:4,y0:4,x1:5,y1:5,z:1},{id:'factory2',x0:4,y0:6,x1:5,y1:7,z:1},{id:'wh0',x0:6,y0:1,x1:7,y1:2,z:1},{id:'wh1',x0:6,y0:7,x1:7,y1:9,z:1},
   {id:'v0',x0:14,y0:2,x1:15,y1:6,z:1},{id:'v1',x0:14,y0:8,x1:15,y1:11,z:1},{id:'boat',x0:10,y0:6,x1:11,y1:8,z:0}];
 function locked(id){ if(id==='wood'||id==='ore') return !CFG.raw.includes(id); if(id==='wh1') return CFG.wh<2; if(id==='v1') return CFG.vil<2; if(id==='boat') return !CFG.boat; return false; }
 const UNLOCK={wood:2,ore:2,wh1:3,boat:4,v1:5};
@@ -1081,6 +1192,9 @@ function drawWorld(time){
   ROCKS.forEach(([x,y],i)=>add(x+y,()=>drawRock(x,y,i<S.nodes.ore.stock),locked('ore')));
   DECOR.forEach(([x,y])=>add(x+y+1,()=>drawTree(x+.5,y+.5,true,.8)));
   add(10,()=>drawFactory(time));
+  if(upLvl('factory2')) add(11.4,()=>drawFactory2());
+  if(upLvl('belt')) drawBelts(add,time);
+  if(upLvl('helper')){ add(13.5,()=>drawShed()); S.helpers.forEach(h=>add(h.x+h.y+.1,()=>drawHelper(h,time))); }
   add(9.6,()=>drawWarehouse(0)); add(16,()=>drawWarehouse(1),locked('wh1'));
   S.tray.forEach((it,i)=>add(12+i*.01,()=>cube(6.3+(i%2)*.38,5.3+Math.floor(i/2)*.38,.28,0,.28,ITEMS[it.k].col)));
   add(18.6,()=>drawVillage(0)); add(23.6,()=>drawVillage(1),locked('v1'));
@@ -1094,7 +1208,11 @@ function drawWorld(time){
   objs.sort((a,b)=>a.d-b.d).forEach(o=>{ ctx.globalAlpha=o.dim?.38:1; o.fn(); ctx.globalAlpha=1; });
   // smoke
   for(const p of puffs){ if(p.age<0) continue; const [sx,sy]=P(p.x+p.dx*p.age,p.y,p.z+p.age*1.2); const s=6+p.age*10; ctx.fillStyle=`rgba(230,236,242,${Math.max(0,.85-p.age*.6)})`; ctx.fillRect(sx-s/2,sy-s/2,s,s); }
-  if(S.tray.length||time%3<1.4){ const [sx,sy]=P(4.5,4.5,2.6+(time%2)*.6); const s=6+(time%2)*5; ctx.fillStyle=`rgba(230,236,242,${.5-(time%2)*.22})`; ctx.fillRect(sx-s/2,sy-s/2,s,s); }
+  // progress bars over working factories
+  for(let i=0;i<nLines();i++){ const L=S.lines[i]; if(!L||!L.cur) continue;
+    const [fx,fy]=FAC_SPOT[i], [sx,sy]=P(fx-.1,fy-.1,i?2.2:2.5), f=Math.min(1,L.cur.t/L.cur.dur), full=f>=1;
+    ctx.fillStyle='#121a24'; ctx.fillRect(sx-28,sy-9,56,18); ctx.imageSmoothingEnabled=false; ctx.drawImage(IMG[L.cur.k],sx-26,sy-7,14,14); ctx.imageSmoothingEnabled=true;
+    ctx.fillStyle='#30405a'; ctx.fillRect(sx-9,sy-3,34,6); ctx.fillStyle=full&&Math.floor(time*4)%2?'#ff5c6c':'#5fcf5a'; ctx.fillRect(sx-9,sy-3,Math.round(34*f),6); }
   // overlays: village bubbles & locks
   for(let i=0;i<CFG.vil;i++) drawVillageBubble(i);
   for(const id in UNLOCK) if(locked(id)) drawLock(id);
@@ -1142,6 +1260,32 @@ function drawFactory(time){
   faceX(5.9,4.6,5.2,0,.75,'#3a2418');
   box(4.15,4.15,5.85,5.85,1.3,.12,'#7d3426','#94402f');
   box(4.3,4.3,4.75,4.75,1.42,1.0,'#8f8f96','#b0b0b8');
+}
+function drawFactory2(){
+  box(4.15,6.55,5.6,7.85,0,1.05,'#b84a3a','#cf6553');
+  for(const xa of [4.3,4.85]) faceY(7.85,xa,xa+.3,.5,.8,'#ffd27a');
+  faceX(5.6,6.95,7.45,0,.65,'#3a2418');
+  box(4.2,6.6,5.55,7.8,1.05,.1,'#7d3426','#94402f');
+  box(4.3,6.7,4.6,7.0,1.15,.85,'#8f8f96','#b0b0b8');
+}
+// conveyor belts: dark strips with moving stripes; materials ride along them to the factory
+function drawBelts(add,time){
+  for(const k of CFG.raw){ const p=BELT_PATHS[k];
+    for(let i=1;i<p.length;i++){ const a=p[i-1], b=p[i], x0=Math.min(a[0],b[0])-.09, x1=Math.max(a[0],b[0])+.09, y0=Math.min(a[1],b[1])-.09, y1=Math.max(a[1],b[1])+.09;
+      add((x0+y0)+.02,()=>{ box(x0,y0,x1,y1,0,.08,'#4a525c','#2b3038');
+        ctx.strokeStyle='rgba(255,200,61,.55)'; ctx.lineWidth=1.2; ctx.beginPath(); const L=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);
+        for(let d=(time*1.3)%.3;d<L;d+=.3){ const f=d/L, x=a[0]+(b[0]-a[0])*f, y=a[1]+(b[1]-a[1])*f, dx=b[1]!==a[1]?.07:0, dy=b[0]!==a[0]?.07:0;
+          const q1=P(x-dx,y-dy,.08), q2=P(x+dx,y+dy,.08); ctx.moveTo(q1[0],q1[1]); ctx.lineTo(q2[0],q2[1]); } ctx.stroke(); }); } }
+  for(const it of S.beltItems){ const [x,y]=posAt(BELT_PATHS[it.k],it.s); add(x+y+.05,()=>cube(x,y,.13,.08,.13,ITEMS[it.k].col)); }
+}
+function drawShed(){ const [hx,hy]=HELPER_HOME; box(hx+.1,hy-.45,hx+.75,hy+.2,0,.45,'#a8743f','#c58b4e'); roof(hx+.05,hy-.5,hx+.8,hy+.25,.45,.3,'#6e8b3d'); faceY(hy+.2,hx+.3,hx+.5,0,.3,'#3a2418'); }
+// a helper: hard hat, orange vest, walks with a bob, swings a tool while working, carries what they collected
+function drawHelper(h,time){
+  const walk=h.st==='go'||h.st==='back', bob=walk?Math.abs(Math.sin(time*9))*.06:h.st==='work'?Math.abs(Math.sin(time*7))*.04:0, x=h.x, y=h.y;
+  cube(x,y,.2,bob,.3,'#f08a4b','#ff9f62'); cube(x,y,.19,bob+.3,.2,'#f2c39b','#f7d2b0'); cube(x,y,.23,bob+.5,.07,'#ffc83d','#ffe07a');
+  if(h.st==='work'){ const sw=Math.sin(time*7)*.14; cube(x+.16,y+.08+sw,.07,bob+.3+Math.abs(sw),.18,'#8f8f96','#c3ccd8');
+    if(Math.random()<.15) puffs.push({x:x+.2,y:y+.15,z:.15,age:.6,dx:(Math.random()-.5)*.3}); }
+  if(h.carry) cube(x,y,.16,bob+.58,.16,ITEMS[h.carry].col);
 }
 function drawWarehouse(i){
   const y0=i?7.6:1.2, y1=i?9.3:2.9;
@@ -1249,13 +1393,14 @@ function toTile(wx,wy,z){ const a=(wx-OX)/(TW/2), b=(wy+z*ZH-OY)/(TH/2); return 
 function hit(e){
   const [wx,wy]=toWorld(e);
   for(const z of [1,0]){ const [gx,gy]=toTile(wx,wy,z);
-    for(const r of REGIONS){ if(r.z<z) continue; if(gx>=r.x0&&gx<r.x1+1&&gy>=r.y0&&gy<r.y1+1){ if(r.id==='v1'&&CFG.vil<2&&!locked('v1')) continue; return r; } } }
+    for(const r of REGIONS){ if(r.z<z) continue; if(gx>=r.x0&&gx<r.x1+1&&gy>=r.y0&&gy<r.y1+1){ if(r.id==='v1'&&CFG.vil<2&&!locked('v1')) continue; if(r.id==='factory2'&&!upLvl('factory2')) continue; return r; } } }
   return null;
 }
 function regionLabel(r){
   if(UNLOCK[r.id]&&locked(r.id)) return `Unlocks at Level ${UNLOCK[r.id]}`;
   if(ALL_RAW.includes(r.id)) return `${{wheat:'Wheat field',wood:'Forest',ore:'Ore mine'}[r.id]} · ${isCreative()?'unlimited':S.nodes[r.id].stock+' of 6 ready'} · tap to gather`;
-  if(r.id==='factory') return 'Factory · tap to craft';
+  if(r.id==='factory') return `Factory${nLines()>1?' 1':''} · ${lineStatus(0)} · tap to craft`;
+  if(r.id==='factory2') return `Factory 2 · ${lineStatus(1)} · tap to craft`;
   if(r.id==='wh0'||r.id==='wh1'){ const w=S.wh[+r.id[2]]; return `${w.name} · ${w.items.length} of ${whCap()} full${S.tray.length?' · tap to store':''}`; }
   if(r.id==='v0'||r.id==='v1') return `${S.vil[+r.id[1]].name} shop · tap to send goods`;
   if(r.id==='boat') return 'River dock · boat route';
@@ -1271,7 +1416,7 @@ window.addEventListener('pointerup',()=>{painting=false;});
 document.addEventListener('click',e=>{ if(!live()||!onMap(e)||S.mode==='build') return; const r=hit(e); if(!r||S.paused) return;
   if(UNLOCK[r.id]&&locked(r.id)){ say(`That part of the map opens at Level ${UNLOCK[r.id]}.`); return; }
   if(ALL_RAW.includes(r.id)) gather(r.id);
-  else if(r.id==='factory') openCraft();
+  else if(r.id==='factory'||r.id==='factory2') openCraft();
   else if(r.id==='wh0'||r.id==='wh1'){ S.selWh=+r.id[2]; if(S.tray.length) store(); else refresh(); }
   else if(r.id==='v0'||r.id==='v1') openShip(+r.id[1]);
   else if(r.id==='boat'){ S.ship.route='boat'; openShip(); }
@@ -1976,7 +2121,7 @@ function roadTiles(){ const L=lists(); let t=[]; const s=L.src[0], f=L.fac[0], s
 function getQuests(key){
   if(key==='c1') return [
     Q('Gather wheat','Tap the wheat field, or press the Wheat button. Pick 2 wheat.',()=>d('gathered')>=2,{prog:()=>[Math.min(2,d('gathered')),2],dom:'[data-a="gather"][data-k="wheat"]',map:[...SPOT.wheat,.4]}),
-    Q('Bake bread','Tap the factory, then press Craft Bread.',()=>d('crafted')>=1,{dom:'[data-a="craft"]',map:[...SPOT.factory,1.6],modal:{craft:'[data-craft="bread"]'}}),
+    Q('Bake bread','Tap the factory, press Make Bread, then wait 3 seconds while it bakes.',()=>d('crafted')>=1,{dom:'[data-a="craft"]',map:[...SPOT.factory,1.6],modal:{craft:'[data-craft="bread"]'}}),
     Q('Store the bread','Press Store, or tap the warehouse, to move bread out of the factory tray.',()=>d('stored')>=1,{dom:()=>S.tray.length?'[data-a="store"]':'[data-a="craft"]',map:[...SPOT.wh0,1.7]}),
     Q('Ship it to the village',()=>freeVeh()?'Tap Maple Village or press Ship. Then press the green Send button.':'Your cart is still out on a trip. Wait for it to drive back, then press Ship.',()=>d('shipped')>=1,
       {dom:()=>freeVeh()?'[data-a="ship"]':null,map:()=>freeVeh()?[...SPOT.v0,1.8]:anyTrip(),modal:{ship:shipModal}}),
@@ -2169,6 +2314,9 @@ function normalizeS(){
   if(S.B){ S.B.hover=null; S.B.trucks=S.B.trucks||[];
     for(const [k,v] of Object.entries({spoiled:0,freshSum:0,freshN:0,score:0,survived:0,evDeliv:0,nextEv:S.t+40,disrupt:true,attempt:1,lvl:0,terrain:{},hold:false,spent:0})) if(S.B[k]==null) S.B[k]=v;
     if(!S.B.mkt) S.B.mkt={f:1,df:1,hist:[],t:0,news:null,newsUntil:0,nextNews:S.t+40}; }
+  if(!S.B){ // campaign/co-op saves from before production lines, belts and helpers
+    if(!S.lines) S.lines=[{q:[],cur:null},{q:[],cur:null}];
+    S.bin=S.bin||{wheat:0,wood:0,ore:0}; S.beltItems=S.beltItems||[]; S.beltT=S.beltT||0; S.beltI=S.beltI||0; S.helpers=S.helpers||[]; }
   S.paused=false; floaters.length=0; puffs.length=0; confetti.length=0;
 }
 function resumeLine(){
