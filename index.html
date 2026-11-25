@@ -21,7 +21,7 @@ body{background:var(--sky); background-image:linear-gradient(180deg,var(--sky) 0
 [hidden]{display:none!important}
 button{font:inherit; color:inherit; cursor:pointer}
 button:focus-visible{outline:3px solid var(--sun); outline-offset:2px}
-img.px{image-rendering:pixelated; image-rendering:crisp-edges; display:block}
+img.px{display:block}
 
 #app{height:100%; display:grid; gap:10px; padding-block:10px; padding-inline:16px;
   grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto;
@@ -136,11 +136,31 @@ img.px{image-rendering:pixelated; image-rendering:crisp-edges; display:block}
   background:var(--berry); color:var(--edge); border:3px solid var(--edge); border-radius:6px; padding:6px 12px; font-weight:900;
   display:flex; gap:10px; align-items:center; box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
 .banner small{font-weight:700}
+.banner img{width:30px; height:30px; flex:none; background:var(--ink); border-radius:6px; padding:2px; border:2px solid var(--edge)}
+/* disruption alarm: pulsing red frame around the map */
+.world.alarm{animation:alarmPulse 1.2s ease-in-out infinite}
+@keyframes alarmPulse{0%,100%{box-shadow:0 4px 0 rgba(18,26,36,.35), inset 0 0 0 3px rgba(255,92,108,.55), inset 0 0 24px rgba(255,92,108,.35)}
+  50%{box-shadow:0 4px 0 rgba(18,26,36,.35), inset 0 0 0 6px rgba(255,92,108,.95), inset 0 0 48px rgba(255,92,108,.55)}}
+.world.alarm[data-ev="heat"]{background:linear-gradient(180deg,#ffd9a8 0%,#ffb06b 100%)}
+.world.alarm[data-ev="storm"],.world.alarm[data-ev="blight"]{background:linear-gradient(180deg,#9fb0c2 0%,#6f8399 100%)}
+/* big alert card when a disruption starts */
+.alert{position:absolute; left:50%; top:50%; z-index:4; transform:translate(-50%,-50%); width:min(440px,calc(100% - 32px)); display:flex; gap:14px; align-items:center;
+  background:var(--stone); color:var(--ink); border:4px solid var(--berry); border-radius:10px; padding:14px 18px; cursor:pointer;
+  box-shadow:0 0 0 4px rgba(18,26,36,.6), 0 12px 30px rgba(0,0,0,.45)}
+.alert.good{border-color:var(--leaf)}
+.alert.show{animation:alertIn .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes alertIn{0%{transform:translate(-50%,-50%) scale(.6); opacity:0}60%{transform:translate(-50%,-50%) scale(1.06) rotate(-1deg)}100%{transform:translate(-50%,-50%) scale(1); opacity:1}}
+.alert-icon{flex:none; width:76px; height:76px; display:grid; place-items:center; background:var(--ink); border-radius:12px; border:3px solid var(--edge)}
+.alert b{display:block; font-family:var(--font-display); font-weight:400; font-size:26px; line-height:1.1; color:var(--berry); text-wrap:balance}
+.alert.good b{color:var(--leaf)}
+.alert p{margin:4px 0 6px; font-weight:800; font-size:14px; line-height:1.35}
+.alert-todo{display:inline-block; background:var(--sun); color:var(--edge); font-weight:900; font-size:12px; padding:3px 8px; border-radius:4px}
+@media (prefers-reduced-motion:reduce){ .world.alarm,.alert.show{animation:none} }
 .banner .evprog{background:var(--edge); color:var(--ink); border-radius:4px; padding:2px 8px; font-weight:900; white-space:nowrap; font-variant-numeric:tabular-nums}
 .banner.urgent{animation:bflash .5s ease-in-out infinite}
 @keyframes bflash{50%{background:var(--sun)}}
 .banner .num{font-size:15px}
-.hover{position:absolute; pointer-events:none; background:var(--edge); color:var(--ink); font-weight:800; font-size:12px; padding:4px 8px; border-radius:4px; white-space:nowrap; transform:translate(-50%,-130%)}
+.hover{position:absolute; pointer-events:none; background:var(--edge); color:var(--ink); font-weight:800; font-size:12px; padding:4px 8px; border-radius:4px; white-space:nowrap; z-index:3}
 .paused{position:absolute; inset:0; display:grid; place-items:center; background:rgba(18,26,36,.35); font-family:var(--font-display); font-size:34px; text-shadow:0 3px 0 var(--edge)}
 
 /* bottom bar */
@@ -243,6 +263,15 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 .avatars button{padding:5px; background:var(--stone); border:3px solid var(--edge); border-radius:6px; line-height:0}
 .avatars button[aria-pressed="true"]{border-color:var(--sun); background:var(--stone3)}
 .btn.danger{background:var(--berry); color:var(--edge)}
+.card.mode{gap:6px}
+.mhead{display:flex; align-items:center; gap:8px}
+.mhead b{font-family:var(--font-display); font-weight:400; font-size:19px; white-space:nowrap}
+.card.mode .row{flex-wrap:wrap}
+.tag.players{display:inline-flex; align-items:center; gap:4px; background:var(--sun); color:var(--edge); white-space:nowrap}
+.mdesc{color:var(--ink)!important; font-weight:800; font-size:13px!important}
+.mhow{margin:0; padding-left:16px; display:grid; gap:3px; color:var(--ink2); font-size:12px; line-height:1.4}
+.lvl-chip.ind{display:inline-flex; align-items:center; gap:4px}
+.lvl-chip img{width:18px; height:18px}
 .plines{display:grid; gap:6px; margin-top:8px}
 .pline{display:grid; grid-template-columns:24px 1fr; gap:2px 8px; align-items:center; background:var(--stone2); border:2px solid var(--edge); border-radius:4px; padding:6px 8px; font-size:13px}
 .pline small{color:var(--ink2); font-size:11px}
@@ -346,6 +375,7 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
     <canvas id="cv"></canvas>
     <div class="quest" id="quest" aria-live="polite"></div>
     <div class="banner" id="banner" hidden></div>
+    <div class="alert" id="alert" role="alert" hidden></div>
     <div class="hover" id="hover" hidden></div>
     <div class="paused" id="pausedLayer" hidden>Paused</div>
   </main>
@@ -427,12 +457,62 @@ const PIX={
  face_ok:{p:{f:'#b9821c',B:'#ffd75e',k:'#4a3608'},m:["ffffffff","fBBBBBBf","fBkBBkBf","fBkBBkBf","fBBBBBBf","fBkkkkBf","fBBBBBBf","ffffffff"]},
  face_sad:{p:{f:'#b8303d',B:'#ff8a95',k:'#4a0d14'},m:["ffffffff","fBBBBBBf","fBkBBkBf","fBkBBkBf","fBBBBBBf","fBkkkkBf","fkBBBBkf","ffffffff"]},
 };
+/* ---------- smooth icons (32×32 drawings); the pixel versions above are only a fallback ---------- */
+const O='stroke-linejoin="round" stroke-linecap="round"';
+const ICONV={
+ wheat:`<path d="M16 30V9" stroke="#5f9e44" stroke-width="2.4" ${O}/>${[[12.3,12,-32],[19.7,12,32],[12.3,18.5,-32],[19.7,18.5,32],[12.3,25,-32],[19.7,25,32]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="2.7" ry="4.6" transform="rotate(${r} ${x} ${y})" fill="#f2c14e" stroke="#9a6b16" stroke-width="1.2"/>`).join('')}<ellipse cx="16" cy="6" rx="2.7" ry="4.6" fill="#f6d36b" stroke="#9a6b16" stroke-width="1.2"/>`,
+ wood:`<rect x="3" y="18" width="22" height="9" rx="4.5" fill="#a8703b" stroke="#5a3a1b" stroke-width="1.5"/><circle cx="25" cy="22.5" r="4.5" fill="#f0cf94" stroke="#5a3a1b" stroke-width="1.5"/><circle cx="25" cy="22.5" r="2" fill="none" stroke="#c99a5b" stroke-width="1.2"/><rect x="6" y="8" width="21" height="9" rx="4.5" fill="#b9814a" stroke="#5a3a1b" stroke-width="1.5"/><circle cx="27" cy="12.5" r="4.5" fill="#f0cf94" stroke="#5a3a1b" stroke-width="1.5"/><circle cx="27" cy="12.5" r="2" fill="none" stroke="#c99a5b" stroke-width="1.2"/>`,
+ ore:`<path d="M4 24l5-11 8-6 9 5 3 12-9 4z" fill="#8e99a6" stroke="#4a525c" stroke-width="1.5" ${O}/><path d="M9 13l8-6 9 5" fill="none" stroke="#c3ccd8" stroke-width="1.5" ${O}/><path d="M12 19l3-6 3 6-3 3z" fill="#5ee0d6" stroke="#1f8a8a" stroke-width="1.2" ${O}/><path d="M19 23l2-4 2.5 4-2.5 2z" fill="#5ee0d6" stroke="#1f8a8a" stroke-width="1.2" ${O}/>`,
+ bread:`<path d="M4 23c0-8 5.5-12.5 12-12.5S28 15 28 23v3H4z" fill="#e2a64b" stroke="#8a5420" stroke-width="1.5" ${O}/><path d="M10 16l2 3M15 14l2 3M20 15l2 3" stroke="#fbe0a6" stroke-width="2" ${O}/>`,
+ chair:`<rect x="9" y="3" width="14" height="13" rx="2.5" fill="#c58b4e" stroke="#5a3a1b" stroke-width="1.5"/><rect x="6.5" y="16" width="19" height="4.5" rx="2" fill="#a8703b" stroke="#5a3a1b" stroke-width="1.5"/><path d="M9 21v7M23 21v7" stroke="#5a3a1b" stroke-width="2.6" ${O}/>`,
+ toolbox:`<path d="M12 11V7.5h8V11" fill="none" stroke="#3a3f47" stroke-width="2.2" ${O}/><rect x="3.5" y="11" width="25" height="15" rx="3" fill="#e05548" stroke="#7a2019" stroke-width="1.5"/><path d="M3.5 17h25" stroke="#b8382f" stroke-width="3"/><rect x="14" y="15" width="4" height="5" rx="1" fill="#ffc83d" stroke="#7a5a10" stroke-width="1"/>`,
+ coin:`<circle cx="16" cy="16" r="12.5" fill="#ffc83d" stroke="#9a6b16" stroke-width="1.8"/><circle cx="16" cy="16" r="8.5" fill="#ffd75e" stroke="#e0a92a" stroke-width="1.4"/><path d="M16 10.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8L16 19l-3.4 1.9.7-3.8-2.8-2.6 3.8-.5z" fill="#e0a92a"/>`,
+ heart:`<path d="M16 27S4 19.5 4 11.5A6 6 0 0116 9a6 6 0 0112 2.5C28 19.5 16 27 16 27z" fill="#ff5c6c" stroke="#a3202f" stroke-width="1.5" ${O}/><ellipse cx="10.5" cy="11.5" rx="2.3" ry="1.5" fill="#ffc2c8"/>`,
+ hammer:`<path d="M14 15l12 12" stroke="#a8703b" stroke-width="3.6" ${O}/><g transform="rotate(45 12 10)"><rect x="5" y="6.5" width="14" height="7" rx="1.8" fill="#9aa5b3" stroke="#4a525c" stroke-width="1.5"/></g>`,
+ crate:`<rect x="5" y="6" width="22" height="21" rx="2.5" fill="#c58b4e" stroke="#5a3a1b" stroke-width="1.5"/><path d="M5 12.5h22M5 20.5h22M10 6v21M22 6v21M10 12.5l12 8" stroke="#8b5a2b" stroke-width="1.4"/>`,
+ truck:`<rect x="2.5" y="8.5" width="16.5" height="13.5" rx="2" fill="#e05548" stroke="#7a2019" stroke-width="1.5"/><path d="M19 12.5h5.5L29 18v4h-10z" fill="#2f6dc4" stroke="#163c73" stroke-width="1.5" ${O}/><path d="M21 14.5h3l2.6 3.2H21z" fill="#bfe3ff"/><circle cx="8.5" cy="24" r="3.2" fill="#2b3038" stroke="#121a24"/><circle cx="23.5" cy="24" r="3.2" fill="#2b3038" stroke="#121a24"/><circle cx="8.5" cy="24" r="1.1" fill="#c3ccd8"/><circle cx="23.5" cy="24" r="1.1" fill="#c3ccd8"/>`,
+ cart:`<path d="M2.5 8.5l6.5 6" stroke="#5a3a1b" stroke-width="2.6" ${O}/><rect x="11.5" y="6" width="9" height="6.5" rx="1.5" fill="#e2a64b" stroke="#8a5420" stroke-width="1.2"/><path d="M8 13h21l-2.5 8H10.5z" fill="#c58b4e" stroke="#5a3a1b" stroke-width="1.5" ${O}/><circle cx="18" cy="24" r="4.6" fill="#2b3038" stroke="#121a24"/><circle cx="18" cy="24" r="1.7" fill="#c3ccd8"/>`,
+ boat:`<path d="M16 3.5v17" stroke="#5a3a1b" stroke-width="2" ${O}/><path d="M17.5 5l9 13.5h-9z" fill="#ffffff" stroke="#8a97a8" stroke-width="1.2" ${O}/><path d="M14.5 7.5L6.5 18.5h8z" fill="#eef3f8" stroke="#8a97a8" stroke-width="1.2" ${O}/><path d="M2.5 21h27l-4.5 6.5H7z" fill="#a8703b" stroke="#5a3a1b" stroke-width="1.5" ${O}/>`,
+ house:`<path d="M2.5 15L16 3.5 29.5 15z" fill="#e8483e" stroke="#8a1f19" stroke-width="1.5" ${O}/><rect x="6" y="15" width="20" height="13" fill="#f3e7cf" stroke="#8a7a5a" stroke-width="1.5"/><path d="M6 15h4v3H6zM14 15h4v3h-4zM22 15h4v3h-4z" fill="#e8483e"/><rect x="9" y="20" width="5" height="8" fill="#8b5a2b"/><rect x="17" y="20" width="6" height="5" rx="1" fill="#79c3ec" stroke="#3a6f8f"/>`,
+ lock:`<path d="M10 14v-4a6 6 0 0112 0v4" fill="none" stroke="#5a6472" stroke-width="3"/><rect x="6" y="14" width="20" height="14" rx="3" fill="#ffc83d" stroke="#9a6b16" stroke-width="1.5"/><circle cx="16" cy="20" r="2" fill="#7a5a10"/><path d="M16 21v3" stroke="#7a5a10" stroke-width="2" ${O}/>`,
+ face_happy:`<circle cx="16" cy="16" r="13" fill="#7be276" stroke="#2f8a2b" stroke-width="1.8"/><circle cx="11.5" cy="13" r="1.9" fill="#16361a"/><circle cx="20.5" cy="13" r="1.9" fill="#16361a"/><path d="M10 18.5c2.2 4.2 9.8 4.2 12 0" fill="none" stroke="#16361a" stroke-width="2.1" ${O}/>`,
+ face_ok:`<circle cx="16" cy="16" r="13" fill="#ffd75e" stroke="#b9821c" stroke-width="1.8"/><circle cx="11.5" cy="13" r="1.9" fill="#4a3608"/><circle cx="20.5" cy="13" r="1.9" fill="#4a3608"/><path d="M11 20.5h10" stroke="#4a3608" stroke-width="2.1" ${O}/>`,
+ face_sad:`<circle cx="16" cy="16" r="13" fill="#ff8a95" stroke="#b8303d" stroke-width="1.8"/><circle cx="11.5" cy="13" r="1.9" fill="#4a0d14"/><circle cx="20.5" cy="13" r="1.9" fill="#4a0d14"/><path d="M10.5 22.5c2.2-4 8.8-4 11 0" fill="none" stroke="#4a0d14" stroke-width="2.1" ${O}/><path d="M22 15.5c0 1.6-1 2.6-1.8 2.6" stroke="#3aa6e6" stroke-width="1.6" ${O}/>`,
+ cotton:`<path d="M16 30v-9" stroke="#5f9e44" stroke-width="2.4" ${O}/><path d="M9.5 20l6.5 3 6.5-3" fill="#8a6a3c" stroke="#5a4020" stroke-width="1.2" ${O}/><circle cx="10.5" cy="14.5" r="5.2" fill="#fff" stroke="#aab4be" stroke-width="1.3"/><circle cx="21.5" cy="14.5" r="5.2" fill="#fff" stroke="#aab4be" stroke-width="1.3"/><circle cx="16" cy="9.5" r="5.8" fill="#fff" stroke="#aab4be" stroke-width="1.3"/>`,
+ shirt:`<path d="M11 4.5l-7.5 4 2.8 6.2 3.2-1.5V27h13V13.2l3.2 1.5 2.8-6.2-7.5-4c-1 2-3 3-5 3s-4-1-5-3z" fill="#3b7dd8" stroke="#163c73" stroke-width="1.5" ${O}/><path d="M11 4.5c1 2 3 3 5 3s4-1 5-3" fill="none" stroke="#bfe3ff" stroke-width="1.3"/>`,
+ toy:`<path d="M16 3.5v4" stroke="#5a6472" stroke-width="2" ${O}/><circle cx="16" cy="3.5" r="2.2" fill="#ffc83d" stroke="#9a6b16"/><rect x="8" y="7.5" width="16" height="10" rx="3.2" fill="#9aa5b3" stroke="#4a525c" stroke-width="1.5"/><circle cx="12.5" cy="12.5" r="2.1" fill="#7cf2ff" stroke="#1f6d7a"/><circle cx="19.5" cy="12.5" r="2.1" fill="#7cf2ff" stroke="#1f6d7a"/><rect x="9" y="18.5" width="14" height="9" rx="2.2" fill="#f08a4b" stroke="#8a4416" stroke-width="1.5"/><rect x="13" y="20.5" width="6" height="3" rx="1" fill="#ffd27a"/>`,
+ road:`<path d="M9.5 28.5L13 3.5h6l3.5 25z" fill="#6b7480" stroke="#3a414b" stroke-width="1.5" ${O}/><path d="M16 7v4M16 15v4M16 23v3" stroke="#ffe07a" stroke-width="2" ${O}/>`,
+ dozer:`<rect x="3.5" y="20" width="20" height="7.5" rx="3.75" fill="#3a414b" stroke="#121a24" stroke-width="1.2"/><circle cx="8" cy="23.75" r="1.6" fill="#8a97a8"/><circle cx="19" cy="23.75" r="1.6" fill="#8a97a8"/><rect x="6.5" y="12" width="14" height="8" rx="1.5" fill="#ffc83d" stroke="#9a6b16" stroke-width="1.5"/><rect x="8.5" y="5.5" width="8" height="6.5" rx="1.5" fill="#ffd75e" stroke="#9a6b16" stroke-width="1.5"/><rect x="10.3" y="7.2" width="4.4" height="3.2" rx=".6" fill="#bfe3ff"/><path d="M24.5 12.5h3.5v13h-3.5" fill="#9aa5b3" stroke="#4a525c" stroke-width="1.5" ${O}/>`,
+ factory:`<path d="M3 28.5V14l7 4.5V14l7 4.5V14l7 4.5V5.5h5.5v23z" fill="#c8553d" stroke="#7a2019" stroke-width="1.5" ${O}/><rect x="7" y="22" width="3.2" height="3.2" rx=".6" fill="#ffd27a"/><rect x="13" y="22" width="3.2" height="3.2" rx=".6" fill="#ffd27a"/><rect x="19" y="22" width="3.2" height="3.2" rx=".6" fill="#ffd27a"/><circle cx="26.8" cy="3" r="2.2" fill="#dfe6ee"/>`,
+ magnify:`<circle cx="13" cy="13" r="8.5" fill="#bfe3ff" stroke="#2b3038" stroke-width="2.6"/><path d="M19.5 19.5l8 8" stroke="#8b5a2b" stroke-width="4.2" ${O}/><path d="M8.6 11.5a4.6 4.6 0 014.4-4" stroke="#fff" stroke-width="1.8" fill="none" ${O}/>`,
+ milk:`<path d="M12 5h8v3.5l3 4V27a2 2 0 01-2 2H11a2 2 0 01-2-2V12.5l3-4z" fill="#fff" stroke="#8a97a8" stroke-width="1.5" ${O}/><rect x="11" y="2.5" width="10" height="3.2" rx="1" fill="#3b7dd8"/><rect x="9" y="16" width="14" height="6.5" fill="#3b7dd8"/>`,
+ cheese:`<path d="M3.5 22.5l20.5-12.5 4.5 4v10.5H3.5z" fill="#ffd75e" stroke="#b9821c" stroke-width="1.5" ${O}/><path d="M3.5 22.5h25" stroke="#e0a92a" stroke-width="1.5"/><circle cx="12" cy="20" r="1.8" fill="#e0a92a"/><circle cx="20" cy="16.5" r="1.5" fill="#e0a92a"/><circle cx="22" cy="23" r="1.4" fill="#e0a92a"/>`,
+ fish:`<path d="M3.5 16c5-7.5 14.5-7.5 19.5 0-5 7.5-14.5 7.5-19.5 0z" fill="#79c3ec" stroke="#2f6da3" stroke-width="1.5"/><path d="M23 16l6-5.5v11z" fill="#3a8fd0" stroke="#2f6da3" stroke-width="1.5" ${O}/><circle cx="9.5" cy="15" r="1.5" fill="#121a24"/><path d="M13 12.5c1.5 2 1.5 5 0 7" fill="none" stroke="#2f6da3" stroke-width="1.2"/>`,
+ fillet:`<path d="M4.5 18c2-6.5 10.5-9.5 18.5-7.5 4 1 5.5 5.2 2.3 8.3-5.2 5-15.3 5-20.8-.8z" fill="#ffb49a" stroke="#c0563a" stroke-width="1.5"/><path d="M10 16c3 2 7 2 10 0M12 20c3 1 6 1 8-1" stroke="#fff" stroke-width="1.6" fill="none" ${O}/>`,
+ flower:`<path d="M16 30V17" stroke="#5f9e44" stroke-width="2.4" ${O}/><path d="M16 25c-4 0-6.5-2-6.5-4.5 3.2 0 5.4 1.2 6.5 4.5z" fill="#5f9e44"/>${[0,72,144,216,288].map(a=>`<circle cx="${(16+5*Math.cos((a-90)*Math.PI/180)).toFixed(1)}" cy="${(11+5*Math.sin((a-90)*Math.PI/180)).toFixed(1)}" r="4" fill="#ff6b78" stroke="#a3202f" stroke-width="1.1"/>`).join('')}<circle cx="16" cy="11" r="3" fill="#ffc83d" stroke="#9a6b16" stroke-width="1"/>`,
+ bouquet:`<path d="M10 15.5l6 14.5 6-14.5z" fill="#f3e7cf" stroke="#c58b4e" stroke-width="1.5" ${O}/><path d="M13.5 21l5 0" stroke="#e8483e" stroke-width="2"/><circle cx="10.5" cy="10" r="4" fill="#ff6b78" stroke="#a3202f" stroke-width="1.1"/><circle cx="21.5" cy="10" r="4" fill="#b98af0" stroke="#5b2f9a" stroke-width="1.1"/><circle cx="16" cy="6" r="4" fill="#ffd75e" stroke="#9a6b16" stroke-width="1.1"/><circle cx="10.5" cy="10" r="1.4" fill="#ffc83d"/><circle cx="21.5" cy="10" r="1.4" fill="#ffc83d"/><circle cx="16" cy="6" r="1.4" fill="#f08a4b"/><path d="M13 14.5l-2.5 2M19 14.5l2.5 2" stroke="#5f9e44" stroke-width="2" ${O}/>`,
+ apple:`<path d="M16 10c-4-3-11.5-2-11.5 6 0 7 5 12.5 8.3 12.5 1.5 0 2-1 3.2-1s1.7 1 3.2 1c3.3 0 8.3-5.5 8.3-12.5 0-8-7.5-9-11.5-6z" fill="#d33a32" stroke="#7a1d18" stroke-width="1.5"/><path d="M16 10c0-3 1-5 3-6.5" stroke="#5a3a1b" stroke-width="2" fill="none" ${O}/><path d="M18.5 6c3-1.2 5.2-.2 6.2 2-3 1.2-5.2.2-6.2-2z" fill="#6aa84f" stroke="#3f6e2c" stroke-width=".8"/><ellipse cx="10.5" cy="15" rx="2" ry="3.2" fill="#ff8a7a"/>`,
+ juice:`<path d="M7.5 6h17l-2.2 22.5H9.7z" fill="#ffa52e" stroke="#9a5a10" stroke-width="1.5" ${O}/><path d="M7.5 6h17l-.6 6H8.1z" fill="#fff3d6"/><path d="M19.5 1.5l-3 13" stroke="#5f9e44" stroke-width="2.1" ${O}/><circle cx="23.5" cy="7" r="3.2" fill="#ffd27a" stroke="#c97a10" stroke-width="1.2"/>`,
+ sand:`<path d="M2.5 27.5c3-9.5 8-15.5 13.5-15.5S26.5 18 29.5 27.5z" fill="#e8c77a" stroke="#a07a30" stroke-width="1.5" ${O}/><path d="M9 20c3-3 6-4 9-3" fill="none" stroke="#f6dea3" stroke-width="1.6" ${O}/><circle cx="12" cy="23" r="1" fill="#a07a30"/><circle cx="18.5" cy="21" r="1" fill="#a07a30"/><circle cx="22" cy="24.5" r="1" fill="#a07a30"/>`,
+ gadget:`<rect x="7" y="2.5" width="18" height="27" rx="3.2" fill="#2b3038" stroke="#121a24" stroke-width="1.5"/><rect x="9.5" y="5.5" width="13" height="19" rx="1.2" fill="#3aa6e6"/><path d="M12 9h7M12 12.5h5M12 16h8" stroke="#bfe3ff" stroke-width="1.6" ${O}/><circle cx="16" cy="27" r="1.2" fill="#8a97a8"/>`,
+ // disruption icons
+ ev_flood:`<path d="M3 11c3-3 5-3 8 0s5 3 8 0 5-3 8 0M3 18c3-3 5-3 8 0s5 3 8 0 5-3 8 0M3 25c3-3 5-3 8 0s5 3 8 0 5-3 8 0" fill="none" stroke="#2f8fd8" stroke-width="2.8" ${O}/>`,
+ ev_power:`<path d="M19 2L7 18h7.5l-2.5 12 12.5-17H17z" fill="#ffc83d" stroke="#9a6b16" stroke-width="1.6" ${O}/>`,
+ ev_breakdown:`<circle cx="16" cy="16" r="9" fill="#9aa5b3" stroke="#4a525c" stroke-width="1.6"/>${[0,45,90,135,180,225,270,315].map(a=>`<rect x="14" y="3" width="4" height="5" rx="1" fill="#9aa5b3" stroke="#4a525c" stroke-width="1.2" transform="rotate(${a} 16 16)"/>`).join('')}<circle cx="16" cy="16" r="3.4" fill="#2b3038"/><path d="M13 6l4 7-3 3 5 9" fill="none" stroke="#ff5c6c" stroke-width="2.4" ${O}/>`,
+ ev_heat:`<circle cx="14" cy="15" r="6.5" fill="#ffb347" stroke="#c96a10" stroke-width="1.6"/><path d="M14 3v3M14 24v3M2 15h3M23 15h3M5.5 6.5l2 2M20.5 21.5l2 2M5.5 23.5l2-2M20.5 8.5l2-2" stroke="#ff8c2e" stroke-width="2.2" ${O}/><rect x="24" y="12" width="5" height="15" rx="2.5" fill="#fff" stroke="#8a97a8" stroke-width="1.2"/><rect x="25.5" y="17" width="2" height="9" rx="1" fill="#ff5c6c"/>`,
+ ev_blight:`<path d="M8 17a5 5 0 01.5-10 7 7 0 0113.5 1.5A4.5 4.5 0 0123 17z" fill="#8e99a6" stroke="#4a525c" stroke-width="1.5" ${O}/><path d="M10 21l-1.5 4M16 21l-1.5 4M22 21l-1.5 4M13 26l-1 3M19 26l-1 3" stroke="#3aa6e6" stroke-width="2" ${O}/>`,
+ ev_jam:`<rect x="2" y="12" width="13" height="8" rx="2.5" fill="#e05548" stroke="#7a2019" stroke-width="1.4"/><circle cx="5.5" cy="21" r="2" fill="#2b3038"/><circle cx="11.5" cy="21" r="2" fill="#2b3038"/><rect x="17" y="12" width="13" height="8" rx="2.5" fill="#3b7dd8" stroke="#163c73" stroke-width="1.4"/><circle cx="20.5" cy="21" r="2" fill="#2b3038"/><circle cx="26.5" cy="21" r="2" fill="#2b3038"/><path d="M8 4l2 4M16 3v4M24 4l-2 4" stroke="#ffc83d" stroke-width="2" ${O}/>`,
+ ev_surge:`<path d="M6 11h20l-2 17H8z" fill="#a66be0" stroke="#4a2380" stroke-width="1.5" ${O}/><path d="M11.5 11V8a4.5 4.5 0 019 0v3" fill="none" stroke="#4a2380" stroke-width="2" ${O}/><path d="M16 15l1.4 2.8 3.1.4-2.2 2.2.5 3L16 22l-2.8 1.4.5-3-2.2-2.2 3.1-.4z" fill="#ffc83d"/>`,
+ ev_storm:`<path d="M8 17a5 5 0 01.5-10 7 7 0 0113.5 1.5A4.5 4.5 0 0123 17z" fill="#5a6472" stroke="#2b3038" stroke-width="1.5" ${O}/><path d="M17 15l-4 7h4l-2 7 6-9h-4l2-5z" fill="#ffc83d" stroke="#9a6b16" stroke-width="1.2" ${O}/>`,
+ ev_festival:`<path d="M2 6q14 8 28 0" fill="none" stroke="#5a3a1b" stroke-width="1.5"/>${[[5,'#ff5c6c'],[11,'#ffc83d'],[17,'#5fcf5a'],[23,'#3aa6e6']].map(([x,c],i)=>`<path d="M${x} ${7.5+(i===1||i===2?2.5:0)}l3 0-1.5 5z" fill="${c}"/>`).join('')}<path d="M16 16l2 4 4 .5-3 3 .8 4.2L16 25.5l-3.8 2.2.8-4.2-3-3 4-.5z" fill="#ffc83d" stroke="#9a6b16" stroke-width="1.2" ${O}/>`,
+ ev_bridge:`<path d="M2 24c3-3 5-3 8 0s5 3 8 0 5-3 8 0" fill="none" stroke="#2f8fd8" stroke-width="2.6" ${O}/><path d="M2 15h11l-2 4H2zM30 15H19l2 4h9z" fill="#a8703b" stroke="#5a3a1b" stroke-width="1.4" ${O}/><path d="M14 9l2 4 2-4" fill="none" stroke="#ff5c6c" stroke-width="2.2" ${O}/>`,
+ ev_truck:`<rect x="2.5" y="11" width="15" height="11" rx="2" fill="#e05548" stroke="#7a2019" stroke-width="1.4"/><path d="M17.5 14h5l4 4.5V22h-9z" fill="#2f6dc4" stroke="#163c73" stroke-width="1.4" ${O}/><circle cx="7.5" cy="24" r="2.8" fill="#2b3038"/><circle cx="21.5" cy="24" r="2.8" fill="#2b3038"/><circle cx="24" cy="7" r="3" fill="#8e99a6"/><circle cx="28" cy="4" r="2.2" fill="#b3bdc8"/><path d="M10 4v4" stroke="#ff5c6c" stroke-width="2.6" ${O}/><circle cx="10" cy="10.5" r="1.3" fill="#ff5c6c"/>`};
 const ICON={}, IMG={};
-for(const k in PIX){
-  let r=''; PIX[k].m.forEach((row,y)=>[...row].forEach((c,x)=>{const col=PIX[k].p[c]; if(col) r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col}"/>`}));
-  // most icons are 8×8; larger ones are centred in a square view so they line up with the rest
-  const W=PIX[k].m[0].length, H=PIX[k].m.length, N=Math.max(W,H);
-  ICON[k]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-(N-W)/2} ${-(N-H)/2} ${N} ${N}" width="64" height="64" shape-rendering="crispEdges">${r}</svg>`);
+for(const k of new Set([...Object.keys(PIX),...Object.keys(ICONV)])){
+  if(ICONV[k]) ICON[k]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="64" height="64">${ICONV[k]}</svg>`);
+  else { let r=''; PIX[k].m.forEach((row,y)=>[...row].forEach((c,x)=>{const col=PIX[k].p[c]; if(col) r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col}"/>`}));
+    const W=PIX[k].m[0].length, H=PIX[k].m.length, N=Math.max(W,H);
+    ICON[k]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-(N-W)/2} ${-(N-H)/2} ${N} ${N}" width="64" height="64" shape-rendering="crispEdges">${r}</svg>`); }
   IMG[k]=new Image(); IMG[k].src=ICON[k];
 }
 const ic=(k,s=24,alt='')=>`<img class="px" src="${ICON[k]}" width="${s}" height="${s}" alt="${alt}">`;
@@ -493,9 +573,18 @@ const upLvl=id=>+(S&&S.up&&S.up[id])||0;
 const maxLvl=u=>u.max||1;
 const upPrice=u=>Math.round((u.price+(u.step||0)*upLvl(u.id))*LV('price'));
 const MODES={
-  campaign:{name:'Campaign',desc:'Ten levels. Each one adds a real supply chain idea.'},
-  coop:{name:'Co-op',desc:'3 to 4 kids, one role each. If one role lags, the whole chain stalls.'},
-  creative:{name:'Creative',desc:'Pick an industry and build your own supply network: farms, factories, warehouses, shops and roads.'}};
+  campaign:{name:'Campaign',players:'1 player',icon:'bread',desc:'Run a village supply chain, one level at a time.',
+    how:['Gather wheat, wood and ore, make goods in the factory, store them, and drive them to the villages.',
+      'Each of the 10 levels adds a new idea, from warehouses to river boats to storms.',
+      'Reach the Happiness goal to win. Finish quickly with little waste to earn 3 stars.']},
+  coop:{name:'Co-op',players:'2 to 4 players',icon:'house',desc:'Share one screen and run the supply chain as a team.',
+    how:['Each player takes one job: Farmer, Factory Worker, Driver or Shopkeeper.',
+      'Take turns on the same device. Tap your role card before you play.',
+      'If one job falls behind, the whole chain slows down, so help each other out.']},
+  creative:{name:'Creative',players:'1 player',icon:'factory',desc:'Design your own supply network for any of nine industries.',
+    how:['Challenges: reach a goal on a budget, with special rules like rivers or rock walls.',
+      'Sandbox: build anything you like, with no budget and no time limit.',
+      'Watch prices change, keep goods fresh, and get through disruptions.']}};
 const STEPS=[['gather','Gather','Collect raw materials'],['craft','Craft','Turn them into goods'],['store','Store','Keep goods in a warehouse'],
   ['transport','Transport','Drive goods to a village'],['deliver','Deliver','Fill the shop, earn coins'],['reinvest','Reinvest','Buy better trucks and storage']];
 const STEP_ICON={gather:'wheat',craft:'hammer',store:'crate',transport:'truck',deliver:'house',reinvest:'coin'};
@@ -518,11 +607,16 @@ const UPGRADES=[
   {id:'cool',cat:'Storage',name:'Cool room',price:12,run:'1 coin of power per day',does:'Bread stays fresh more than twice as long.',icon:'bread'}];
 const UP_CATS=['Vehicles','Factory','Workers','Storage'];
 const EVENTS={
-  bridge:{title:'The bridge washed out!',hint:'Use the long road or the river boat.',dur:45,tip:"The bridge is broken! Real companies plan a backup route. Try the long road."},
-  truck:{title:'A vehicle broke down!',hint:'Use another vehicle while it gets fixed.',dur:30,tip:"Your truck broke down! Real companies keep a backup plan called redundancy."},
-  storm:{title:'Big storm!',hint:'Everyone wants bread, and roads are slow.',dur:35,tip:"Storms make people stock up. That is why shelves can go empty before a storm!"},
-  heat:{title:'Heat wave!',hint:'Bread spoils twice as fast. Ship it out quickly.',dur:30,tip:"It's a heat wave! Food spoils faster when it's hot. Ship bread out fast, or buy a cool room."},
-  festival:{title:'Village festival!',hint:'One village suddenly wants lots more.',dur:30,tip:"A festival! Demand just jumped in one village. Companies watch for events like this and plan ahead."}};
+  bridge:{title:'The bridge is washed out!',icon:'ev_bridge',hint:'Use the long road or the river boat until it’s repaired.',dur:45,
+    tip:"A flood has closed the bridge! Smart companies always have a second route ready. Try the long road."},
+  truck:{title:'Breakdown!',icon:'ev_truck',hint:'Use another vehicle while this one is repaired.',dur:30,
+    tip:"Your truck has broken down! Keeping a spare vehicle ready is called redundancy."},
+  storm:{title:'Big storm!',icon:'ev_storm',hint:'Everyone wants bread, and every vehicle drives slowly.',dur:35,
+    tip:"A storm is coming, so people are stocking up on bread. This is why shop shelves can empty before bad weather."},
+  heat:{title:'Heat wave!',icon:'ev_heat',hint:'Bread spoils twice as fast. Ship it out quickly.',dur:30,
+    tip:"It’s a heat wave! Food goes bad faster in the heat. Ship your bread quickly, or keep it in a cool room."},
+  festival:{title:'Festival day!',icon:'ev_festival',hint:'One village suddenly wants a lot more.',dur:30,
+    tip:"It’s festival day! Demand in one village just jumped. Businesses plan ahead for big days like this."}};
 // pick the disruption that tests the player's habits hardest
 function pickCampaignEvent(){
   const w={bridge:1,truck:1,storm:1,heat:1,festival:CFG.vil>1?2:1};
@@ -569,7 +663,7 @@ function firstTip(){
   if(S.mode==='coop') return "Team up! Each player owns one job. Tap your role on the left, then do your part of the chain.";
   if(S.mode==='creative') return "Creative mode! Everything is unlocked and coins never run out. Build the busiest chain you can.";
   return ["",
-    "Hi, I'm Chainy! Tap the wheat field to gather wheat. Then bake bread at the factory.",
+    "Hi, I’m Chainy! Tap the wheat field to gather some wheat, then bake bread at the factory.",
     "New resources! Wood and ore come from the forest and the mine. Some goods need more than one.",
     "Two warehouses now! The South one is closer to the long road and Hilltop.",
     "A river route! The boat carries lots of goods. Moving goods by road and by water is called multi-modal transport.",
@@ -644,16 +738,16 @@ const SPOT={wheat:[2.5,2],wood:[2.5,6],ore:[2,10],factory:[5,5],wh0:[7.1,2.1],wh
 
 /* ---------- actions ---------- */
 function gather(k){
-  if(!CFG.raw.includes(k)){ say("That area unlocks in Level 2. Keep going!"); return; }
-  if(!canDo('gather')){ say(`Gathering is the ${roleFor('gather')}'s job. Ask them, or switch roles.`); return; }
+  if(!CFG.raw.includes(k)){ say("That area opens at Level 2. Keep going!"); return; }
+  if(!canDo('gather')){ say(`Gathering is the ${roleFor('gather')}’s job. Ask them, or switch to their role.`); return; }
   const n=S.nodes[k];
-  if(n.stock<=0&&!isCreative()){ say(`The ${k==='wheat'?'field is':k==='wood'?'forest is':'mine is'} empty right now. It grows back in a moment. Real farms can run out too!`); return; }
+  if(n.stock<=0&&!isCreative()){ say(`The ${k==='wheat'?'field is':k==='wood'?'forest is':'mine is'} empty right now, but it will grow back soon. Real farms can run out too!`); return; }
   const tot=ALL_RAW.reduce((s,r)=>s+S.backpack[r],0);
-  if(tot>=bpCap()){ say("Your backpack is full! Craft something at the factory to make room."); return; }
+  if(tot>=bpCap()){ say("Your backpack is full! Make something at the factory to free up space."); return; }
   const amt=isCreative()?3:1;
   S.backpack[k]+=amt; if(!isCreative()) n.stock--; bump('gathered'); bump('g_'+k);
   floatAt(...SPOT[k],`+${amt} ${ITEMS[k].name}`,'#fff6c8');
-  if(k==='wheat') say("Nice! Two wheat makes one bread. Tap the factory when you're ready.",'g1');
+  if(k==='wheat') say("Nice! Two wheat make one loaf of bread. Tap the factory when you’re ready.",'g1');
   refresh();
 }
 function craft(k,auto){
@@ -719,7 +813,7 @@ function store(){
   while(S.tray.length&&w.items.length<whCap()){ w.items.push(S.tray.shift()); moved++; }
   if(moved){ floatAt(...SPOT['wh'+S.selWh],`+${moved} stored`,'#fff6c8'); bump('stored',moved); if(S.selWh===1) bump('storedB',moved); }
   if(S.tray.length) say(`${w.name} is full! Ship some goods out, or buy a bigger warehouse.`);
-  else if(S.tray.length===0&&w.items.some(i=>i.k==='bread')) say("Stored! Watch the little bars. Bread gets old, so don't keep it too long.",'s1');
+  else if(S.tray.length===0&&w.items.some(i=>i.k==='bread')) say("Stored! Keep an eye on the little bars: bread goes stale, so don’t keep it too long.",'s1');
   refresh();
 }
 function stockShelves(){
@@ -737,7 +831,7 @@ function sellAll(v,items){
     else r.waste++;
   }
   if(!isCreative()) S.coins+=r.coins; S.hearts+=r.hearts; S.waste+=r.waste;
-  if(r.waste) say("Too much! The village didn't need all of that, so some got wasted. Ship what they want most.",'over');
+  if(r.waste) say("That was too much! The village didn’t need all of it, so some went to waste. Ship what they want most.",'over');
   return r;
 }
 function showSale(vi,r){
@@ -750,7 +844,7 @@ function arrive(tr){
   const v=S.vil[tr.vil];
   bump('delivered'); if(tr.vil===1) bump('hilltop'); if(S.event) bump('eventDeliv');
   if(S.mode==='coop'){ v.crate.push(...tr.cargo); floatAt(...SPOT['v'+tr.vil],`${tr.cargo.length} in back room`,'#ffffff'); say(`Delivery at ${v.name}! Shopkeeper, stock the shelves.`); }
-  else { const r=sellAll(v,tr.cargo); showSale(tr.vil,r); if(r.coins) say("Delivered! Coins and Happiness Points. Spend coins to make your chain faster.",'d1'); }
+  else { const r=sellAll(v,tr.cargo); showSale(tr.vil,r); if(r.coins) say("Delivered! You earned coins and Happiness Points. Spend coins to make your chain faster.",'d1'); }
   tr.cargo=[];
 }
 function doShip(){
@@ -767,7 +861,7 @@ function doShip(){
   bump('shipped'); if(sh.wh===1) bump('shipFromB'); if(sh.route==='boat') bump('boatShips');
   S.recentRoutes=(S.recentRoutes||[]).concat(sh.route).slice(-6);
   closeModal();
-  if(cargo.some(c=>c.k==='bread')) say("The oldest bread went first. Warehouses call this first in, first out.",'fifo');
+  if(cargo.some(c=>c.k==='bread')) say("The oldest bread went out first. Warehouses call this “first in, first out”.",'fifo');
   else say("On the road! Longer routes take more time.",'ship1');
   refresh();
 }
@@ -791,7 +885,9 @@ function triggerEvent(type){
   if(type==='storm'){ for(const v of S.vil) v.demand.bread=Math.min(10,v.demand.bread+4); }
   if(type==='festival'){ e.target=Math.floor(Math.random()*Math.max(1,CFG.vil)); const v=S.vil[e.target]; for(const k of CFG.goods) v.demand[k]=Math.min(10,v.demand[k]+4); }
   S.event=e; S.lastEvent=type;
-  say(type==='truck'&&e.target==='cart'?"Your hand cart broke down! With a second vehicle you'd have a backup. That's called redundancy.":EVENTS[type].tip);
+  const E=EVENTS[type];
+  say(type==='truck'&&e.target==='cart'?"Your hand cart has broken down! A second vehicle would give you a backup. That’s called redundancy.":E.tip);
+  showAlert(E.icon,type==='festival'?`Festival in ${S.vil[e.target].name}!`:type==='truck'?`Your ${VEH[e.target].name.toLowerCase()} has broken down!`:E.title,E.hint,`Lasts ${E.dur} seconds`);
   refresh();
 }
 
@@ -809,14 +905,14 @@ function tick(dt){
   S.tray=spoil(S.tray);
   S.wh.forEach((w,i)=>{ const before=spoiled; w.items=spoil(w.items); if(spoiled>before) floatAt(...SPOT['wh'+i],'bread spoiled','#ff8a95'); });
   S.trips.forEach(t=>t.cargo=spoil(t.cargo));
-  if(spoiled){ S.waste+=spoiled; say("Oh no, some bread got too old and was thrown away. Food spoils! Ship it before it goes bad.",'spoil'); }
+  if(spoiled){ S.waste+=spoiled; say("Oh no, some bread went stale and had to be thrown away. Food spoils, so ship it before it goes bad!",'spoil'); }
   const sm=season().m, amp=LV('seasonAmp'), dm=LV('dm');
   S.vil.slice(0,CFG.vil).forEach(v=>{ for(const k of CFG.goods){ const sk=Math.max(.2,1+(sm[k]-1)*amp);
     v.demand[k]=Math.min(10,v.demand[k]+BASE_RATE[k]*sk*dm*dt*(storm()&&k==='bread'?1.6:1)*(k==='bread'?LV('breadBoost'):1)); } });
   // harder levels: sad villages slowly lose Happiness Points
   if(CFG.penalty&&!isCreative()){ S.penT=(S.penT||0)+dt; if(S.penT>=6){ S.penT=0;
     S.vil.slice(0,CFG.vil).forEach((v,i)=>{ if(mood(v)==='sad'&&S.hearts>0){ S.hearts--; floatAt(...SPOT['v'+i],'-1 happy','#ff8a95');
-      say(`${v.name} is sad, so you're losing Happiness Points. Ship them what they want most!`,'penalty'); } }); } }
+      say(`${v.name} is unhappy, so you’re losing Happiness Points. Ship them what they want most!`,'penalty'); } }); } }
   const sp=storm()?.6:1;
   for(const tr of S.trips){
     const v=vehSpeed(tr.veh)*sp;
@@ -824,15 +920,15 @@ function tick(dt){
     else { tr.s-=v*1.4*dt; if(tr.s<=0) tr.done=true; }
   }
   S.trips=S.trips.filter(t=>!t.done);
-  if(S.event&&S.t>=S.event.until){ S.event=null; say("Things are back to normal. Good job keeping the chain going!"); }
+  if(S.event&&S.t>=S.event.until){ S.event=null; say("Everything is back to normal. Great job keeping the chain going!"); }
   if(CFG.events&&!S.event&&S.t>=S.nextEvent){ triggerEvent(pickCampaignEvent()); const g=CFG.eventGap||[25,50]; S.nextEvent=S.t+EVENTS[S.event.type].dur+g[0]+Math.random()*(g[1]-g[0]); }
-  S.vil.slice(0,CFG.vil).forEach(v=>{ if(mood(v)==='sad') say(`${v.name} is sad. Their shelves are empty! Ship what they want most.`,'sad'+v.name); });
+  S.vil.slice(0,CFG.vil).forEach(v=>{ if(mood(v)==='sad') say(`${v.name} is unhappy because their shelves are empty! Ship what they want most.`,'sad'+v.name); });
   if(CFG.goal&&S.hearts>=CFG.goal&&!S.done){ S.done=true; openLevelDone(); }
 }
 function newDay(oldSeason){
   const cost=isCreative()?0:Math.round((upLvl('big')+upLvl('cool')+2*upLvl('helper')+2*upLvl('factory2')+(upLvl('belt')?1:0))*LV('run'));
-  if(cost){ S.coins=Math.max(0,S.coins-cost); floatAt(7.1,1.3,`-${cost} running costs`,'#ffb3a0'); say("A new day. Your upgrades cost a little every day to run. That's a real trade-off!",'run'); }
-  const ns=season(); if(ns!==oldSeason) say(`It's ${ns.name} now! ${ns.name==='Winter'?'People want more bread when it is cold.':ns.name==='Summer'?'Summer means more chairs for picnics.':'Demand changes with the seasons.'}`);
+  if(cost){ S.coins=Math.max(0,S.coins-cost); floatAt(7.1,1.3,`-${cost} running costs`,'#ffb3a0'); say("A new day has begun. Your upgrades cost a little each day to run. That’s a real business trade-off!",'run'); }
+  const ns=season(); if(ns!==oldSeason) say(`It's ${ns.name} now! ${ns.name==='Winter'?'People want more bread when it’s cold.':ns.name==='Summer'?'Summer means more chairs for picnics and parties.':'Demand changes with the seasons.'}`);
 }
 function nextStep(){
   if(S.mode==='coop'&&S.vil.some(v=>v.crate.length)) return 'deliver';
@@ -855,6 +951,7 @@ function buildUI(){
   const isB=S.mode==='build';
   $('tabL').textContent=isB?'Industry · Checks':S.mode==='coop'?'Team · Chain · Backpack':'Chain · Backpack';
   $('tabR').textContent=isB?'Stats · Inspect':'Villages · Warehouse';
+  document.querySelector('#drawerL .drawer-tab img').src=ICON[isB?IND().product:'wheat']; if(!isB) $('lvlChip').classList.remove('ind');
   $('teamPanel').hidden=S.mode!=='coop';
   document.querySelectorAll('.camp').forEach(e=>e.hidden=isB);
   document.querySelectorAll('.bld').forEach(e=>e.hidden=!isB);
@@ -945,9 +1042,11 @@ function refresh(){
   });
   // banner
   const bn=$('banner');
-  if(S.event){ const E=EVENTS[S.event.type]; const title=S.event.type==='truck'?`The ${VEH[S.event.target].name.toLowerCase()} broke down!`:S.event.type==='festival'?`${S.vil[S.event.target].name} is having a festival!`:E.title;
-    bn.hidden=false; bn.innerHTML=`<span>${title} <small>${E.hint}</small></span><span class="num">${Math.ceil(S.event.until-S.t)}s</span>`; }
-  else bn.hidden=true;
+  if(S.event){ const E=EVENTS[S.event.type], left=Math.ceil(S.event.until-S.t);
+    const title=S.event.type==='truck'?`Your ${VEH[S.event.target].name.toLowerCase()} has broken down!`:S.event.type==='festival'?`Festival in ${S.vil[S.event.target].name}!`:E.title;
+    bn.hidden=false; bn.classList.toggle('urgent',left<=10); bn.innerHTML=`${ic(E.icon,30)}<span>${title} <small>${E.hint}</small></span><span class="num">${left}s</span>`; }
+  else { bn.hidden=true; bn.classList.remove('urgent'); }
+  worldEl.classList.toggle('alarm',!!S.event); worldEl.dataset.ev=S.event?S.event.type:'';
   $('tabR').parentElement.classList.toggle('alert',S.vil.slice(0,CFG.vil).some(v=>mood(v)==='sad'));
   $('tabL').parentElement.classList.remove('alert');
   renderGuide(); applyGuide();
@@ -1050,10 +1149,11 @@ function openModes(forceCreative){
 function indChain(I,s=26){ return `<div class="indchain">${['src','fac','wh','shop'].map((t,i)=>`${i?'<em>&gt;</em>':''}<span>${ic(t==='src'?I.raw:t==='fac'?'factory':t==='wh'?'crate':'house',s)}${I.b[t]}</span>`).join('')}</div>`; }
 function renderModes(){
   let h=`<h3 id="mTitle">Levels and modes</h3><p class="sub">Prototype build: every level is open so you can preview each one.</p><h4>Mode</h4><div class="cards">`+
-    Object.entries(MODES).map(([id,m])=>`<button class="card" data-pmode="${id}" aria-pressed="${pick.mode===id}"><b>${m.name}</b><p>${m.desc}</p></button>`).join('')+`</div>`;
+    Object.entries(MODES).map(([id,m])=>`<button class="card mode" data-pmode="${id}" aria-pressed="${pick.mode===id}"><div class="row"><span class="mhead">${ic(m.icon,30)}<b>${m.name}</b></span><span class="tag players">${ic('face_happy',14)}${m.players}</span></div>
+      <p class="mdesc">${m.desc}</p><ul class="mhow">${m.how.map(t=>`<li>${t}</li>`).join('')}</ul></button>`).join('')+`</div>`;
   if(pick.mode==='campaign') h+=`<h4>Campaign level</h4><div class="levels">`+LEVELS.slice(1).map(L=>`<button class="lvbtn" data-plevel="${L.n}" aria-pressed="${pick.level===L.n}"><span class="lvl-chip">L${L.n}</span><b>${L.title} <span class="stars">${starText(bestStars(L.n))}</span></b><small>${L.concept} · goal ${L.goal}</small></button>`).join('')+`</div>`;
   if(pick.mode==='creative') h+=`<div class="ctabs" role="tablist"><button class="tab" role="tab" data-csub="challenge" aria-selected="${pick.sub==='challenge'}">Challenges</button><button class="tab" role="tab" data-csub="sandbox" aria-selected="${pick.sub!=='challenge'}">Sandbox (free build)</button></div>`;
-  if(pick.mode==='creative'&&pick.sub==='challenge') h+=`<div class="levels">`+CHALLENGES.slice(1).map(L=>`<button class="lvbtn" data-pchal="${L.n}" aria-pressed="${pick.chal===L.n}"><span class="lvl-chip">C${L.n}</span><b>${L.title} <span class="stars">${starText(chalBest(L.n))}</span></b><small>${INDUSTRIES[L.ind].name} · ${L.budget} coins · ${L.days} days${L.disrupt?' · disruptions':''}</small></button>`).join('')+`</div>`;
+  if(pick.mode==='creative'&&pick.sub==='challenge') h+=`<div class="levels">`+CHALLENGES.slice(1).map(L=>`<button class="lvbtn" data-pchal="${L.n}" aria-pressed="${pick.chal===L.n}"><span class="lvl-chip ind">${ic(INDUSTRIES[L.ind].product,18)}C${L.n}</span><b>${L.title} <span class="stars">${starText(chalBest(L.n))}</span></b><small>${INDUSTRIES[L.ind].name} · ${L.budget} coins · ${L.days} days${L.disrupt?' · disruptions':''}</small></button>`).join('')+`</div>`;
   if(pick.mode==='creative'&&pick.sub!=='challenge') h+=`<h4>Pick an industry</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p>
     <div class="row"><span class="tag ${I.perish?(I.life<=35?'bad':''):'good'}">${I.perish?(I.life<=35?'Spoils very fast':'Spoils'):'Never spoils'}</span>${prof()&&prof().best&&prof().best[id]?`<small class="fine" style="margin:0">Best ${prof().best[id]} pts</small>`:''}</div></button>`).join('')+`</div>`;
   const isChal=pick.mode==='creative'&&pick.sub==='challenge';
@@ -1095,6 +1195,15 @@ on('click','#btnModes',()=>openModes());
 on('click','#btnVoice',()=>{S.voice=!S.voice; $('btnVoice').setAttribute('aria-pressed',S.voice); if(S.voice) speak(S.tip); else try{speechSynthesis.cancel()}catch(e){}});
 on('click','#btnSay',()=>speak(S.tip));
 on('click','#mClose',()=>closeModal());
+// big alert card when a disruption starts (or is fixed); it shrinks into the banner after a few seconds
+let alertTimer=null;
+function showAlert(icon,title,hint,todo,good){
+  const el=$('alert'); el.classList.toggle('good',!!good);
+  el.innerHTML=`<div class="alert-icon">${ic(icon,64)}</div><div><b>${title}</b><p>${hint}</p>${todo?`<span class="alert-todo">${todo}</span>`:''}</div>`;
+  el.hidden=false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(alertTimer); alertTimer=setTimeout(()=>{ el.hidden=true; },good?2600:4200);
+}
+on('click','#alert',()=>{ $('alert').hidden=true; });
 const lockedModal=()=>modalKind==='done'||modalKind==='over';
 on('click','#scrim',e=>{ if(e.target===$('scrim')&&!lockedModal()) closeModal(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&modalKind&&!lockedModal()) closeModal(); });
@@ -1121,7 +1230,7 @@ on('click','#mBody',e=>{
   else if(d.retry!=null){ closeModal(); retryBEvent(); }
   else if(d.restart!=null){ closeModal(); const v=S.voice, ind=S.B.ind; newBuild(ind,true); S.voice=v; save(); }
   else if(d.bev){closeModal(); S.B.ev=null; const e=pickBEvent(d.bev);
-    if(e) startBEvent(e); else say(`Your network doesn't have what that disruption hits yet. ${d.bev==='power'||d.bev==='heat'?'It needs goods that spoil and a storage building.':'Build more of your network first.'}`); refresh();}
+    if(e) startBEvent(e); else say(`Your network doesn’t have anything this disruption can hit yet. ${d.bev==='power'||d.bev==='heat'?'It needs goods that spoil and a storage building.':'Build more of your network first.'}`); refresh();}
   else if(d.next!=null){save(); closeModal(); const v=S.voice; if(S.mode!=='campaign'||S.level>=LAST_LEVEL) newBuild('food',true); else newGame('campaign',S.level+1); S.voice=v; save();}
 });
 
@@ -1207,11 +1316,11 @@ function drawWorld(time){
   S.trips.forEach(t=>{ const [x,y]=posAt(t.path,t.s), ang=headingAt(t.path,t.s,t.phase==='back'); add(x+y+.2,()=>drawVehicle(t.veh,x,y,false,t.cargo,ang)); });
   objs.sort((a,b)=>a.d-b.d).forEach(o=>{ ctx.globalAlpha=o.dim?.38:1; o.fn(); ctx.globalAlpha=1; });
   // smoke
-  for(const p of puffs){ if(p.age<0) continue; const [sx,sy]=P(p.x+p.dx*p.age,p.y,p.z+p.age*1.2); const s=6+p.age*10; ctx.fillStyle=`rgba(230,236,242,${Math.max(0,.85-p.age*.6)})`; ctx.fillRect(sx-s/2,sy-s/2,s,s); }
+  for(const p of puffs){ if(p.age<0) continue; const [sx,sy]=P(p.x+p.dx*p.age,p.y,p.z+p.age*1.2); const s=6+p.age*10; ctx.fillStyle=p.dark?`rgba(55,60,68,${Math.max(0,.85-p.age*.6)})`:`rgba(230,236,242,${Math.max(0,.85-p.age*.6)})`; ctx.fillRect(sx-s/2,sy-s/2,s,s); }
   // progress bars over working factories
   for(let i=0;i<nLines();i++){ const L=S.lines[i]; if(!L||!L.cur) continue;
     const [fx,fy]=FAC_SPOT[i], [sx,sy]=P(fx-.1,fy-.1,i?2.2:2.5), f=Math.min(1,L.cur.t/L.cur.dur), full=f>=1;
-    ctx.fillStyle='#121a24'; ctx.fillRect(sx-28,sy-9,56,18); ctx.imageSmoothingEnabled=false; ctx.drawImage(IMG[L.cur.k],sx-26,sy-7,14,14); ctx.imageSmoothingEnabled=true;
+    ctx.fillStyle='#121a24'; ctx.fillRect(sx-28,sy-9,56,18); ctx.imageSmoothingEnabled=true; ctx.drawImage(IMG[L.cur.k],sx-26,sy-7,14,14); ctx.imageSmoothingEnabled=true;
     ctx.fillStyle='#30405a'; ctx.fillRect(sx-9,sy-3,34,6); ctx.fillStyle=full&&Math.floor(time*4)%2?'#ff5c6c':'#5fcf5a'; ctx.fillRect(sx-9,sy-3,Math.round(34*f),6); }
   // overlays: village bubbles & locks
   for(let i=0;i<CFG.vil;i++) drawVillageBubble(i);
@@ -1225,6 +1334,8 @@ function drawWorld(time){
   if(storm()){ ctx.fillStyle='rgba(30,44,70,.28)'; ctx.fillRect(-offX/scale,-offY/scale,cv.width/(dpr*scale),cv.height/(dpr*scale));
     ctx.strokeStyle='rgba(220,235,255,.55)'; ctx.lineWidth=1.5; ctx.beginPath();
     for(let i=0;i<90;i++){ const x=(hash(i,3)*WORLD_W+time*40)%WORLD_W, y=(hash(i,7)*WORLD_H+time*420)%WORLD_H; ctx.moveTo(x,y); ctx.lineTo(x-5,y+14); } ctx.stroke(); }
+  if(S.event&&S.event.type==='heat') drawHeat(time);
+  if(S.event&&S.event.type==='festival') drawBunting(14.7,4.2+S.event.target*5,time);
 }
 function drawTile(x,y,time){
   const t=T[y][x], pts=[P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)], hv=hash(x,y);
@@ -1260,6 +1371,31 @@ function drawFactory(time){
   faceX(5.9,4.6,5.2,0,.75,'#3a2418');
   box(4.15,4.15,5.85,5.85,1.3,.12,'#7d3426','#94402f');
   box(4.3,4.3,4.75,4.75,1.42,1.0,'#8f8f96','#b0b0b8');
+}
+/* ---------- disruption effects drawn on the map ---------- */
+function drawHeat(time){   // orange haze with rising shimmer lines
+  const L=-offX/scale, T=-offY/scale, W=cv.width/(dpr*scale), H=cv.height/(dpr*scale);
+  ctx.fillStyle='rgba(255,140,40,.16)'; ctx.fillRect(L,T,W,H);
+  ctx.strokeStyle='rgba(255,236,200,.5)'; ctx.lineWidth=1.6;
+  for(let i=0;i<26;i++){ const x=L+hash(i,11)*W, y=T+H-((time*30+hash(i,5)*H)%H); ctx.beginPath(); ctx.moveTo(x,y);
+    for(let k=1;k<=4;k++) ctx.quadraticCurveTo(x+(k%2?6:-6),y-k*6+3,x,y-k*6); ctx.stroke(); }
+}
+function drawBunting(x,y,time){   // festival flags strung over a village
+  const a=P(x-1.1,y-.6,1.9), b=P(x+1.1,y+.6,1.9), cols=['#ff5c6c','#ffc83d','#5fcf5a','#3aa6e6','#a66be0'];
+  ctx.strokeStyle='#5a3a1b'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+14,b[0],b[1]); ctx.stroke();
+  for(let i=1;i<10;i++){ const f=i/10, mx=a[0]+(b[0]-a[0])*f, my=a[1]+(b[1]-a[1])*f+Math.sin(f*Math.PI)*12, sw=Math.sin(time*4+i)*1.5;
+    ctx.fillStyle=cols[i%5]; ctx.beginPath(); ctx.moveTo(mx-4,my); ctx.lineTo(mx+4,my); ctx.lineTo(mx+sw,my+9); ctx.closePath(); ctx.fill(); }
+}
+function drawEvEffect(type,x,y,time){
+  const cx=x+.5, cy=y+.5;
+  if(type==='blight'){ const [sx,sy]=P(cx,cy,2.3); ctx.drawImage(IMG.ev_blight,sx-24,sy-24+Math.sin(time*2)*2,48,48);
+    ctx.strokeStyle='rgba(58,166,230,.8)'; ctx.lineWidth=1.6; ctx.beginPath();
+    for(let i=0;i<10;i++){ const rx=sx-16+hash(i,9)*32, ry=sy+6+((time*90+hash(i,4)*40)%40); ctx.moveTo(rx,ry); ctx.lineTo(rx-2,ry+7); } ctx.stroke(); }
+  if(type==='power'){ const [sx,sy]=P(cx,cy,1.3); ctx.fillStyle='rgba(18,26,36,.35)'; ctx.beginPath(); ctx.ellipse(sx,sy+6,30,15,0,0,Math.PI*2); ctx.fill();
+    if(Math.floor(time*3)%3!==0){ const [lx,ly]=P(cx,cy,2.5); ctx.drawImage(IMG.ev_power,lx-20,ly-22,40,40); } }
+  if(type==='breakdown'&&Math.random()<.35) puffs.push({x:cx-.2,y:cy-.2,z:1.6,age:0,dx:(Math.random()-.5)*.5,dark:true});
+  if(type==='flood'){ const [sx,sy]=P(cx,cy,.05); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=1.5;
+    for(let i=0;i<3;i++){ const r=((time*14+i*9)%26); ctx.globalAlpha=1-r/26; ctx.beginPath(); ctx.ellipse(sx,sy,r*1.4,r*.7,0,0,Math.PI*2); ctx.stroke(); } ctx.globalAlpha=1; }
 }
 function drawFactory2(){
   box(4.15,6.55,5.6,7.85,0,1.05,'#b84a3a','#cf6553');
@@ -1322,7 +1458,7 @@ function drawVillageBubble(i){
   ctx.fillStyle='#ffffff'; ctx.strokeStyle='#121a24'; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.rect(sx-30,sy-17,60,30); ctx.moveTo(sx-5,sy+13); ctx.lineTo(sx,sy+21); ctx.lineTo(sx+5,sy+13); ctx.fill(); ctx.stroke();
   ctx.fillRect(sx-4,sy+10,8,4);
-  ctx.imageSmoothingEnabled=false;
+  ctx.imageSmoothingEnabled=true;
   ctx.drawImage(IMG['face_'+m],sx-26,sy-13,22,22);
   if(v.demand[want]>=1) ctx.drawImage(IMG[want],sx+3,sy-13,22,22);
   else { ctx.fillStyle='#2f8a2b'; ctx.font='900 12px Nunito, "Segoe UI", sans-serif'; ctx.textAlign='center'; ctx.fillText('all set',sx+13,sy+3); }
@@ -1332,7 +1468,7 @@ function drawLock(id){
   const pos={wood:[2.5,6],ore:[2,10],wh1:[7.1,8.5],boat:[10.6,7.4],v1:[14.7,9.2]}[id];
   const [sx,sy]=P(pos[0],pos[1],1.2);
   ctx.fillStyle='#121a24'; ctx.fillRect(sx-34,sy-14,68,26);
-  ctx.imageSmoothingEnabled=false; ctx.drawImage(IMG.lock,sx-30,sy-11,20,20); ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingEnabled=true; ctx.drawImage(IMG.lock,sx-30,sy-11,20,20); ctx.imageSmoothingEnabled=true;
   ctx.fillStyle='#ffc83d'; ctx.font='900 13px Nunito, "Segoe UI", sans-serif'; ctx.textAlign='left'; ctx.fillText('Level '+UNLOCK[id],sx-6,sy+4);
 }
 // a box turned to angle `ang` (radians, in map space) around (cx,cy); (ou,ov) shifts it along/across the heading.
@@ -1406,11 +1542,24 @@ function regionLabel(r){
   if(r.id==='boat') return 'River dock · boat route';
   return '';
 }
+// put the hover label above the pointer, but never on top of the goal card, the banner or an alert
+function placeHover(cx,cy){
+  const wr=worldEl.getBoundingClientRect(), hw=hoverEl.offsetWidth, hh=hoverEl.offsetHeight;
+  let x=cx-wr.left-hw/2, y=cy-wr.top-hh-16;
+  x=Math.max(6,Math.min(wr.width-hw-6,x)); if(y<6) y=cy-wr.top+20;
+  for(const id of ['quest','banner','alert']){ const el=$(id); if(!el||el.hidden||!el.offsetWidth) continue;
+    const r=el.getBoundingClientRect(), rx=r.left-wr.left, ry=r.top-wr.top;
+    if(x<rx+r.width+4&&x+hw>rx-4&&y<ry+r.height+4&&y+hh>ry-4){
+      if(id==='banner') y=ry-hh-8;                                  // banner sits at the bottom: go above it
+      else if(cy-wr.top>ry+r.height) y=ry+r.height+8;               // pointer is below the card: go under it
+      else x=rx+r.width+10; } }                                     // otherwise: go beside it
+  hoverEl.style.left=Math.max(6,Math.min(wr.width-hw-6,x))+'px'; hoverEl.style.top=Math.max(6,y)+'px';
+}
 const clearHover=()=>{ hoverR=null; hoverEl.hidden=true; if(S.B) S.B.hover=null; };
 const onMap=e=>e.target.closest&&e.target.closest('#world')&&!e.target.closest('#quest');
 document.addEventListener('pointermove',e=>{ if(!live()) return; if(!onMap(e)){ if(hoverR||(S.B&&S.B.hover)||!hoverEl.hidden) clearHover(); return; }
   if(S.mode==='build') return bMove(e); const r=hit(e); hoverR=r; worldEl.style.cursor=r?'pointer':'default';
-  if(r){ const b=worldEl.getBoundingClientRect(); hoverEl.hidden=false; hoverEl.textContent=regionLabel(r); hoverEl.style.left=Math.min(Math.max(e.clientX-b.left,90),b.width-90)+'px'; hoverEl.style.top=(e.clientY-b.top)+'px'; } else hoverEl.hidden=true; });
+  if(r){ hoverEl.hidden=false; hoverEl.textContent=regionLabel(r); placeHover(e.clientX,e.clientY); } else hoverEl.hidden=true; });
 document.addEventListener('pointerdown',e=>{ if(!live()||!onMap(e)||S.mode!=='build') return; const t=bPick(e); if(!t) return; painting=true; lastPaint=t.join(','); bApply(t[0],t[1],false); });
 window.addEventListener('pointerup',()=>{painting=false;});
 document.addEventListener('click',e=>{ if(!live()||!onMap(e)||S.mode==='build') return; const r=hit(e); if(!r||S.paused) return;
@@ -1669,20 +1818,20 @@ function netStars(){ const B=S.B, I=IND();
 
 /* ---------- creative disruptions: aimed at the weak spots of the player's own network ---------- */
 const BEVENTS={
-  flood:{title:'A road flooded!',hint:'Trucks can’t use that road. Build a way around it.',dur:40,
-    tip:'A flood closed a road! Build a second road around it so trucks can still get through.'},
-  power:{title:'Power cut!',hint:'Goods in this storage spoil at full speed.',dur:35,
-    tip:b=>`Power cut at the ${b.wh}! Goods spoil fast in there now. A second ${b.wh} spreads the risk.`},
-  breakdown:{title:'Machine breakdown!',hint:'This factory has stopped.',dur:35,
-    tip:b=>`The ${b.fac} broke down! A second ${b.fac} keeps things running. That's called redundancy.`},
-  heat:{title:'Heat wave!',hint:'Everything spoils twice as fast.',dur:30,
-    tip:b=>`Heat wave! Goods spoil twice as fast. Keep stock in the ${b.wh} and ship it quickly.`},
-  blight:{title:'Bad weather!',hint:'One source has stopped producing.',dur:40,
-    tip:b=>`Bad weather hit a ${b.src}. Having more than one ${b.src} spreads the risk.`},
-  jam:{title:'Traffic jam!',hint:'All trucks drive at half speed.',dur:30,
-    tip:'Traffic jam! Every truck is slow. Shorter roads matter more than ever.'},
-  surge:{title:'Shopping rush!',hint:'Every shop wants 3× more.',dur:20,
-    tip:b=>`Shopping rush! Every ${b.shop} wants more right now. Backup stock in storage pays off.`}};
+  flood:{title:'Flood!',icon:'ev_flood',label:'Flooded',hint:'Trucks can’t drive on the flooded road.',dur:40,
+    tip:'A road has flooded! Build another road around it so your trucks can still get through.'},
+  power:{title:'Power cut!',icon:'ev_power',label:'No power',hint:'Goods in this storage are spoiling at full speed.',dur:35,
+    tip:b=>`The power is out at the ${b.wh}! Goods in there will spoil quickly. A second ${b.wh} spreads the risk.`},
+  breakdown:{title:'Machine breakdown!',icon:'ev_breakdown',label:'Broken',hint:'This factory has stopped working.',dur:35,
+    tip:b=>`The ${b.fac} has broken down! A second ${b.fac} would keep things running. That’s called redundancy.`},
+  heat:{title:'Heat wave!',icon:'ev_heat',hint:'Everything spoils twice as fast.',dur:30,
+    tip:b=>`It’s a heat wave! Goods spoil twice as fast. Keep stock in the ${b.wh} and ship it quickly.`},
+  blight:{title:'Bad weather!',icon:'ev_blight',label:'No harvest',hint:'One of your sources has stopped producing.',dur:40,
+    tip:b=>`Bad weather has hit a ${b.src}. Having more than one ${b.src} spreads the risk.`},
+  jam:{title:'Traffic jam!',icon:'ev_jam',hint:'Every truck is driving at half speed.',dur:30,
+    tip:'There’s a traffic jam! Every truck is slow, so short routes matter more than ever.'},
+  surge:{title:'Shopping rush!',icon:'ev_surge',hint:'Every shop wants three times as much.',dur:20,
+    tip:b=>`It’s a shopping rush! Every ${b.shop} wants more right now. Stock in your storage will pay off.`}};
 function roadUse(){ // how many delivery routes pass over each road tile
   const C=S.B.cells, n={}, L=lists();
   for(const k of [...L.src,...L.fac,...L.wh]) for(const t of ['fac','wh','shop']) for(const o of reach(k,t)) for(const p of o.path.slice(1,-1)){ const kk=(p[0]-.5)+','+(p[1]-.5); n[kk]=(n[kk]||0)+1; }
@@ -1709,18 +1858,18 @@ function pickBEvent(force){
 const networkOK=()=>{ const L=lists(); return L.src.length&&L.src.every(k=>reach(k,'fac').length)&&facOut(); };
 const EVOBJ={
   flood:{kind:'goal',n:2,text:'Build a road around the flood, or make 2 deliveries',
-    prog:ev=>networkOK()?2:Math.min(2,S.B.delivered-ev.d0),fix:b=>`Build a second road next to your busiest road, so trucks have another way to the ${b.shop}.`},
-  breakdown:{kind:'goal',n:2,text:'Make 2 goods anyway',prog:ev=>S.B.made-ev.m0,
-    fix:b=>`Build a second ${b.fac} before trouble hits. If one breaks, the other keeps working.`},
-  blight:{kind:'goal',n:2,text:'Deliver 2 goods anyway',prog:ev=>S.B.delivered-ev.d0,
-    fix:b=>`Build more ${pl(b.src,2)} and keep stock in a ${b.wh}, so one bad harvest can't stop you.`},
-  jam:{kind:'goal',n:2,text:'Deliver 2 goods anyway',prog:ev=>S.B.delivered-ev.d0,
+    prog:ev=>networkOK()?2:Math.min(2,S.B.delivered-ev.d0),fix:b=>`Build a second road beside your busiest one, so trucks always have another way to the ${b.shop}.`},
+  breakdown:{kind:'goal',n:2,text:'Make 2 goods in another factory',prog:ev=>S.B.made-ev.m0,
+    fix:b=>`Build a second ${b.fac} before trouble hits. If one breaks down, the other keeps working.`},
+  blight:{kind:'goal',n:2,text:'Make 2 deliveries anyway',prog:ev=>S.B.delivered-ev.d0,
+    fix:b=>`Build more ${pl(b.src,2)} and keep stock in a ${b.wh}, so one bad harvest can’t stop you.`},
+  jam:{kind:'goal',n:2,text:'Make 2 deliveries anyway',prog:ev=>S.B.delivered-ev.d0,
     fix:b=>`Put your ${pl(b.wh,2)} close to the shops. Short trips still work when traffic is slow.`},
-  surge:{kind:'goal',n:3,text:'Deliver 3 goods during the rush',prog:ev=>S.B.delivered-ev.d0,
-    fix:b=>`Keep backup stock in a ${b.wh} near the shops, ready for rush days.`},
-  power:{kind:'limit',n:3,text:'Don’t let more than 3 goods spoil',prog:ev=>S.B.spoiled-ev.s0,
-    fix:b=>`Build a second ${b.wh}, and don't let goods pile up in one place.`},
-  heat:{kind:'limit',n:4,text:'Don’t let more than 4 goods spoil',prog:ev=>S.B.spoiled-ev.s0,
+  surge:{kind:'goal',n:3,text:'Make 3 deliveries during the rush',prog:ev=>S.B.delivered-ev.d0,
+    fix:b=>`Keep spare stock in a ${b.wh} near the shops, ready for busy days.`},
+  power:{kind:'limit',n:3,text:'Let no more than 3 goods spoil',prog:ev=>S.B.spoiled-ev.s0,
+    fix:b=>`Build a second ${b.wh}, and don’t let goods pile up in one place.`},
+  heat:{kind:'limit',n:4,text:'Let no more than 4 goods spoil',prog:ev=>S.B.spoiled-ev.s0,
     fix:b=>`Ship goods quickly and keep them in a ${b.wh}. Shorter roads mean less time in the heat.`}};
 function startBEvent(e){
   const B=S.B, E=BEVENTS[e.type]; if(!E) return;
@@ -1728,9 +1877,10 @@ function startBEvent(e){
   const ck=B.checkpoint; B.checkpoint=null; B.checkpoint=JSON.stringify(S); if(!B.checkpoint) B.checkpoint=ck;
   B.ev={type:e.type,target:e.target,until:S.t+E.dur,d0:B.delivered,m0:B.made,s0:B.spoiled}; B.lastEv=e.type; B.evDeliv=0;
   if(e.type==='surge') B.rushUntil=S.t+E.dur;
-  if(e.target){ const [x,y]=keyXY(e.target); floatAt(x+.5,y+.5,'Trouble!','#ff8a95'); }
-  const O=EVOBJ[e.type];
-  say(`${typeof E.tip==='function'?E.tip(IND().b):E.tip} To save it: ${O.text.toLowerCase()} in ${E.dur} seconds!`);
+  if(e.target){ const [x,y]=keyXY(e.target); floatAt(x+.5,y+.5,'Problem here!','#ff8a95'); }
+  const O=EVOBJ[e.type], tip=typeof E.tip==='function'?E.tip(IND().b):E.tip;
+  say(`${tip} To fix it, ${O.text.charAt(0).toLowerCase()+O.text.slice(1)} within ${E.dur} seconds.`);
+  showAlert(E.icon,E.title,E.hint,`To fix it: ${O.text} · ${E.dur}s`);
 }
 function evProgress(){ const ev=S.B.ev, O=ev&&EVOBJ[ev.type]; if(!O) return null; return {O,v:Math.max(0,O.prog(ev))}; }
 function winBEvent(early){
@@ -1738,7 +1888,8 @@ function winBEvent(early){
   const bonus=20+(early?Math.round(Math.max(0,B.ev.until-S.t)):0);
   B.score+=bonus; bump('adapted'); floatAt(8,6,`Saved! +${bonus}`,'#9ff59a');
   for(let i=0;i<30;i++) confetti.push({x:WORLD_W*.5+(Math.random()-.5)*160,y:WORLD_H*.35,vx:(Math.random()-.5)*260,vy:-120-Math.random()*220,col:['#ffc83d','#5fcf5a','#3aa6e6','#ffffff'][i%4],age:0});
-  say(`You saved your network! +${bonus} points${early?', with a bonus for being quick':''}.`);
+  say(`You saved your network! +${bonus} points${early?', including a bonus for being quick':''}.`);
+  showAlert('face_happy','Network saved!',`+${bonus} points${early?' (quick-fix bonus included)':''}`,'',true);
   B.ev=null;
   B.nextEv=S.t+Math.max(18,45-B.delivered/3)+Math.random()*15;   // bigger networks get tested more often
 }
@@ -1749,11 +1900,11 @@ function loseBEvent(){
 function openGameOver(){
   if(S.over&&S.over.reason) return openChallengeOver();
   const o=S.over, B=S.B, b=IND().b, E=BEVENTS[o.type], O=EVOBJ[o.type];
-  openModal('over',`<h3 id="mTitle">Network down!</h3><p class="sub">${E.title} You needed to <b>${O.text.toLowerCase()}</b>, but time ran out.</p>
+  openModal('over',`<h3 id="mTitle">Your network broke down!</h3><p class="sub">${E.title} To fix it, you needed to <b>${O.text.charAt(0).toLowerCase()+O.text.slice(1)}</b>, but you ran out of time.</p>
     <div class="cards"><div class="card"><div class="row">${ic('coin',28)}<span class="num">${o.score}</span></div><p>Points</p></div>
     <div class="card"><div class="row">${ic(IND().product,28)}<span class="num">${o.delivered}</span></div><p>Delivered</p></div>
     ${IND().perish?`<div class="card"><div class="row">${ic('face_happy',28)}<span class="num">${o.saved}%</span></div><p>Saved from spoiling</p></div>`:''}</div>
-    <div class="summary"><p>Try this: ${O.fix(b)}<small>${B.checkpoint?'Retry goes back to just before the trouble, and the same trouble comes again.':'Start again with a fresh network.'}</small></p>
+    <div class="summary"><p>Try this: ${O.fix(b)}<small>${B.checkpoint?'Try again takes you back to just before the problem, and the same problem will happen again.':'Start again with a fresh network.'}</small></p>
     <span class="hud-btns"><button class="btn" data-restart>Start over</button>${B.checkpoint?'<button class="btn go" data-retry>Try again</button>':''}</span></div>`);
 }
 function retryBEvent(){
@@ -1771,7 +1922,7 @@ function tickBuild(dt){
   const B=S.B, C=B.cells, I=IND(), CL=CHAL(); S.t+=dt;
   const day=Math.floor(S.t/40)+1;
   if(day!==S.day){ const o=season(); S.day=day; const n=season();
-    if(CL){ const cost=econ().cost; if(cost){ S.coins-=cost; floatAt(8,2,`-${cost} running costs`,'#ffb3a0'); say('A new day: your buildings cost coins to run. Make sure your network earns more than it costs!','chalrun'); }
+    if(CL){ const cost=econ().cost; if(cost){ S.coins-=cost; floatAt(8,2,`-${cost} running costs`,'#ffb3a0'); say('A new day has begun, and your buildings cost coins to run. Make sure your network earns more than it costs!','chalrun'); }
       if(S.coins<0){ S.over={reason:'bankrupt'}; refresh(); return openGameOver(); }
       if(S.day>CL.days){ S.over={reason:'time'}; refresh(); return openGameOver(); }
       if(S.day===CL.days) say(`Last day! ${chalGoalText(true)}.`); }
@@ -1845,7 +1996,7 @@ function checks(){
 }
 function buildBuildUI(){
   const I=IND(), CL=CHAL();
-  $('lvlChip').textContent=CL?'Challenge '+CL.n:'Sandbox'; $('lvlTitle').textContent=CL?CL.title:I.title;
+  $('lvlChip').innerHTML=ic(I.product,18)+(CL?'Challenge '+CL.n:'Sandbox'); $('lvlChip').classList.add('ind'); $('lvlTitle').textContent=CL?CL.title:I.title;
   $('lvlConcept').textContent=CL?'Goal: '+chalGoalText(true):'Teaches: designing a supply network';
   $('bIndName').textContent=I.name;
   $('bInd').innerHTML=(CL?`<ul class="checks" style="margin-bottom:10px">${chalRules().map(r=>`<li class="warn"><i>!</i><span>${r}</span></li>`).join('')}</ul>`:'')+
@@ -1907,9 +2058,11 @@ function refreshBuild(){
   const bn=$('banner');
   if(B.ev){ const E=BEVENTS[B.ev.type], p=evProgress(), left=Math.max(0,Math.ceil(B.ev.until-S.t));
     bn.hidden=false; bn.classList.toggle('urgent',left<=10);
-    bn.innerHTML=`<span>${E.title}${B.ev.target&&C[B.ev.target]&&C[B.ev.target].type!=='road'?' '+bName(C[B.ev.target].type)+'.':''} <small>Save it: ${p.O.text.toLowerCase()}</small></span>
+    bn.innerHTML=`${ic(E.icon,30)}<span>${E.title}${B.ev.target&&C[B.ev.target]&&C[B.ev.target].type!=='road'?' '+bName(C[B.ev.target].type)+'.':''} <small>To fix it: ${p.O.text.charAt(0).toLowerCase()+p.O.text.slice(1)}</small></span>
       <span class="evprog">${p.O.kind==='goal'?`${Math.min(p.v,p.O.n)} / ${p.O.n}`:`${p.v} / ${p.O.n} spoiled`}</span><span class="num">${left}s</span>`; }
-  else if(S.t<B.rushUntil){ bn.hidden=false; bn.innerHTML=`<span>Rush time! <small>Every ${I.b.shop} wants 4× more.</small></span><span class="num">${Math.ceil(B.rushUntil-S.t)}s</span>`; } else bn.hidden=true;
+  else if(S.t<B.rushUntil){ bn.hidden=false; bn.classList.remove('urgent'); bn.innerHTML=`${ic('ev_surge',30)}<span>Rush time! <small>Every ${I.b.shop} wants four times as much.</small></span><span class="num">${Math.ceil(B.rushUntil-S.t)}s</span>`; }
+  else { bn.hidden=true; bn.classList.remove('urgent'); }
+  worldEl.classList.toggle('alarm',!!B.ev); worldEl.dataset.ev=B.ev?B.ev.type:'';
   $('tabL').parentElement.classList.toggle('alert',/class="bad"/.test(lastSig.bChecks||''));
   $('tabR').parentElement.classList.remove('alert');
   renderGuide(); applyGuide();
@@ -1929,13 +2082,13 @@ function bApply(x,y,drag){
       if(CL){ const back=Math.floor(BPRICE[c.type]*(ter==='water'?4:1)/2); S.coins+=back; if(back) floatAt(x+.5,y+.5,`+${back} back`,'#ffc83d'); }
       delete B.cells[k]; if(B.sel===k) B.sel=null; refresh(); } return; }
   if(c){ if(!drag) say("That spot is taken. Use Bulldoze to clear it first."); return; }
-  if(ter==='rock'){ if(!drag) say('Rocks here. Build somewhere else.'); return; }
-  if(ter==='water'&&tool!=='road'){ if(!drag) say('Only roads can go on water. They become bridges.'); return; }
+  if(ter==='rock'){ if(!drag) say('There are rocks here. Try another spot.'); return; }
+  if(ter==='water'&&tool!=='road'){ if(!drag) say('Only roads can go on water, and they become bridges.'); return; }
   if(CL){
-    if(tool==='shop'&&CL.noShop){ if(!drag) say('The towns are already built here. Connect to them instead.'); return; }
+    if(tool==='shop'&&CL.noShop){ if(!drag) say('The towns are already built. Connect your roads to them instead.'); return; }
     if(CL.max&&CL.max[tool]!=null&&lists()[tool].length>=CL.max[tool]){ if(!drag) say(`This challenge allows only ${CL.max[tool]} ${pl(bName(tool),CL.max[tool])}.`); return; }
     const price=BPRICE[tool]*(ter==='water'?4:1);
-    if(S.coins<price){ if(!drag) say(`Not enough coins! A ${ter==='water'?'bridge':bName(tool)} costs ${price}. Deliver goods to earn more.`); return; }
+    if(S.coins<price){ if(!drag) say(`You don’t have enough coins. A ${ter==='water'?'bridge':bName(tool)} costs ${price}. Deliver goods to earn more.`); return; }
     S.coins-=price; B.spent=(B.spent||0)+price; floatAt(x+.5,y+.5,`-${price}`,'#ffb3a0');
   }
   B.cells[k]=mkCell(tool);
@@ -1957,14 +2110,14 @@ function bMove(e){
   if(B.tool==='inspect') txt=c&&c.type!=='road'?`${bName(c.type)} · tap to inspect`:'Tap a building to inspect it';
   else if(B.tool==='bulldoze') txt=c?`Remove ${bName(c.type)}`:'Nothing to remove here';
   else { const ter=B.terrain&&B.terrain[k], CL=CHAL();
-    txt=B.cells[k]?'This spot is taken':ter==='rock'?'Rocks: can’t build here':ter==='water'&&B.tool!=='road'?'Water: only roads (bridges)'
+    txt=B.cells[k]?'This spot is taken':ter==='rock'?'Rocks: you can’t build here':ter==='water'&&B.tool!=='road'?'Water: only roads (bridges) can go here'
       :`Place ${ter==='water'?'bridge':bName(B.tool)}${CL?` · ${BPRICE[B.tool]*(ter==='water'?4:1)} coins`:''}${B.tool==='road'?' · drag to draw':''}`; }
   const r=worldEl.getBoundingClientRect(); hoverEl.hidden=false; hoverEl.textContent=txt;
-  hoverEl.style.left=Math.min(Math.max(e.clientX-r.left,90),r.width-90)+'px'; hoverEl.style.top=(e.clientY-r.top)+'px';
+  placeHover(e.clientX,e.clientY);
 }
 on('click','#bInd',e=>{ const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.bex!=null){ loadExample(); say(`Example ${IND().name.toLowerCase()} network loaded. Can you make it faster?`); refresh(); }
-  else if(b.dataset.bclear!=null){ S.B.cells={}; S.B.trucks=[]; S.B.sel=null; S.B.tool='src'; say(`Clear land! Start with a ${IND().b.src}.`); refresh(); }
+  if(b.dataset.bex!=null){ loadExample(); say(`Example ${IND().name.toLowerCase()} network is ready. Can you make it faster?`); refresh(); }
+  else if(b.dataset.bclear!=null){ S.B.cells={}; S.B.trucks=[]; S.B.sel=null; S.B.tool='src'; say(`The land is clear! Start by building a ${IND().b.src}.`); refresh(); }
   else if(b.dataset.bchange!=null) openModes(true);
   else if(b.dataset.bhold!=null){ S.B.hold=!S.B.hold; b.setAttribute('aria-pressed',S.B.hold); b.textContent='Hold stock when cheap: '+(S.B.hold?'On':'Off');
     say(S.B.hold?`Your ${pl(IND().b.wh,2)} will wait for better prices before selling. Careful: goods that spoil can't wait forever!`:'Your warehouses sell straight away again.'); refresh(); }
@@ -2038,9 +2191,9 @@ function drawBuild(time){
   if(ghost){ const g=mkCell(B.tool); g.buf=SRC_CAP; objs.push({d:ghost[0]+ghost[1]+1.01,dim:true,fn:()=>drawBCell(ghost[0],ghost[1],g,time)}); }
   for(const t of B.trucks){ const [x,y]=posAt(t.path,t.s), ang=headingAt(t.path,t.s,false); objs.push({d:x+y+.2,fn:()=>drawVehicle('truck',x,y,false,t.cargo,ang)}); }
   objs.sort((a,b)=>a.d-b.d).forEach(o=>{ ctx.globalAlpha=o.dim?.5:1; o.fn(); ctx.globalAlpha=1; });
-  for(const p of puffs){ if(p.age<0) continue; const [sx,sy]=P(p.x+p.dx*p.age,p.y,p.z+p.age*1.2); const s=6+p.age*10; ctx.fillStyle=`rgba(230,236,242,${Math.max(0,.85-p.age*.6)})`; ctx.fillRect(sx-s/2,sy-s/2,s,s); }
+  for(const p of puffs){ if(p.age<0) continue; const [sx,sy]=P(p.x+p.dx*p.age,p.y,p.z+p.age*1.2); const s=6+p.age*10; ctx.fillStyle=p.dark?`rgba(55,60,68,${Math.max(0,.85-p.age*.6)})`:`rgba(230,236,242,${Math.max(0,.85-p.age*.6)})`; ctx.fillRect(sx-s/2,sy-s/2,s,s); }
   // status badges
-  ctx.imageSmoothingEnabled=false;
+  ctx.imageSmoothingEnabled=true;
   for(const k in C){ const c=C[k]; if(c.type==='road') continue; const [x,y]=keyXY(k);
     if(!hasRoad(k)){ const [sx,sy]=P(x+.5,y+.5,1.7); ctx.fillStyle='#121a24'; ctx.fillRect(sx-9,sy-11,18,20); ctx.fillStyle='#ff5c6c'; ctx.fillRect(sx-7,sy-9,14,16); ctx.fillStyle='#121a24'; ctx.font='900 13px Nunito, sans-serif'; ctx.textAlign='center'; ctx.fillText('!',sx,sy+4); continue; }
     if(c.type==='shop'){ const [sx,sy]=P(x+.5,y+.5,1.6); ctx.fillStyle='#121a24'; ctx.fillRect(sx-11,sy-11,22,22); ctx.fillStyle='#ffffff'; ctx.fillRect(sx-9,sy-9,18,18); ctx.drawImage(IMG['face_'+shopMood(c)],sx-8,sy-8,16,16); }
@@ -2048,10 +2201,12 @@ function drawBuild(time){
       ctx.fillStyle='#121a24'; ctx.fillRect(sx-15,sy-4,30,8); ctx.fillStyle=f>.8?'#ff5c6c':'#5fcf5a'; ctx.fillRect(sx-13,sy-2,Math.round(26*f),4); }
   }
   ctx.imageSmoothingEnabled=true;
+  if(evIs('heat')) drawHeat(time);
+  if(B.ev&&B.ev.target&&C[B.ev.target]) drawEvEffect(B.ev.type,...keyXY(B.ev.target),time);
   if(B.ev&&B.ev.target&&C[B.ev.target]){ const [x,y]=keyXY(B.ev.target), [sx,sy]=P(x+.5,y+.5,C[B.ev.target].type==='road'?.5:2.1), bob=Math.sin(time*5)*3;
     // red marker with a countdown; it flashes in the last 10 seconds
     const left=Math.max(0,Math.ceil(B.ev.until-S.t)), urgent=left<=10&&Math.floor(time*4)%2===0;
-    const label=({flood:'Flooded',power:'No power',breakdown:'Broken',blight:'No harvest'}[B.ev.type]||'Trouble')+'  '+left+'s';
+    const label=(BEVENTS[B.ev.type].label||'Problem')+'  '+left+'s';
     ctx.font='900 13px Nunito, "Segoe UI", sans-serif'; const w=ctx.measureText(label).width+18;
     ctx.fillStyle='#121a24'; ctx.fillRect(sx-w/2-2,sy-25+bob,w+4,25); ctx.fillStyle=urgent?'#ffc83d':'#ff5c6c'; ctx.fillRect(sx-w/2,sy-23+bob,w,21);
     const pr=Math.max(0,(B.ev.until-S.t)/BEVENTS[B.ev.type].dur); ctx.fillStyle='rgba(18,26,36,.35)'; ctx.fillRect(sx-w/2,sy-5+bob,w*(1-pr),3);
@@ -2335,7 +2490,7 @@ function updatePlayerChip(){ const p=prof(); $('playerName').textContent=p?p.nam
 function selectProfile(id){
   save(); PID=id; saveData.last=id; const p=prof(); guideOn=p.guideOn!==false; lastSig={};
   if(p.current&&loadSlot(p.current)) say(`Welcome back, ${p.name}! ${resumeLine()}`,null,true);
-  else { newGame('campaign',1); say(`Hi ${p.name}! I'm Chainy. Tap the wheat field to gather wheat, then bake bread at the factory.`,null,true); }
+  else { newGame('campaign',1); say(`Hi ${p.name}! I’m Chainy. Tap the wheat field to gather wheat, then bake bread at the factory.`,null,true); }
   playing=true; save(); updatePlayerChip(); closeWho();
 }
 function playGuest(){ save(); PID=null; guideOn=true; newGame('campaign',1); playing=true; updatePlayerChip(); closeWho(); }
@@ -2352,7 +2507,7 @@ function resetEverything(){
   if(modalKind) closeModal();
   newGame('campaign',1); updatePlayerChip();
   whoState={adding:true,confirm:null,reset:false,avatar:AVATARS[0]}; renderWho();
-  say('Everything has been reset. Make a new player to start again!',null,true);
+  say('Everything has been reset. Create a new player to start again!',null,true);
 }
 function openWho(){ if(modalKind) closeModal(); save(); whoOpen=true; const n=Object.keys(saveData.profiles).length;
   whoState={adding:!n,confirm:null,avatar:AVATARS[n%AVATARS.length]}; renderWho(); $('who').hidden=false; }
