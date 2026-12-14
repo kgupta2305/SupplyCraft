@@ -180,7 +180,7 @@ img.px{display:block}
   background:var(--stone3); border:3px solid var(--edge); border-radius:6px; box-shadow:inset 0 -5px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.14)}
 .act img{width:28px; height:28px}
 .act .lbl{font-weight:900; font-size:13px}
-.act small{font-size:11px; color:var(--ink2); white-space:nowrap}
+.act small{font-size:11px; color:var(--ink2); text-align:center; line-height:1.15}
 .act .stepn{position:absolute; top:3px; left:5px; font-family:var(--font-num); font-weight:900; font-size:12px; color:var(--ink2)}
 .act:hover:not(:disabled){filter:brightness(1.12)}
 .act:active:not(:disabled){transform:translateY(2px); box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
@@ -226,6 +226,8 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 .lvbtn .lvl-chip{grid-row:span 2}
 .lvbtn small{color:var(--ink2); font-size:12px}
 .lvbtn[aria-pressed="true"]{border-color:var(--sun)}
+.lvbtn:disabled{opacity:.55; cursor:not-allowed}
+.lvbtn .lockico{width:14px; height:14px; display:inline-block; vertical-align:-2px; margin-right:3px}
 
 /* creative build mode */
 .checks{list-style:none; margin:0; padding:0; display:grid; gap:6px}
@@ -234,9 +236,11 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 .checks .ok i{background:var(--leaf)} .checks .bad i{background:var(--berry)} .checks .warn i{background:var(--sun)}
 .srow{display:grid; grid-template-columns:24px 1fr auto; gap:8px; align-items:center; padding:5px 0; border-top:1px solid var(--stone3); font-size:13px}
 .srow:first-child{border-top:0}
-.indchain{display:flex; align-items:flex-start; gap:2px; flex-wrap:wrap; margin-bottom:8px}
-.indchain span{display:grid; justify-items:center; gap:2px; font-size:10px; font-weight:800; width:50px; text-align:center; line-height:1.15}
-.indchain em{font-style:normal; color:var(--sun); font-family:var(--font-display); padding-top:6px}
+/* each step keeps its arrow in front of it, so a wrapped row never ends with a dangling arrow; words never split */
+.indchain{display:flex; flex-wrap:wrap; align-items:flex-start; row-gap:6px; margin-bottom:8px}
+.indchain .st{display:flex; align-items:flex-start; flex:1 1 0; min-width:min-content}
+.indchain .nm{display:grid; justify-items:center; gap:2px; flex:1 1 auto; font-size:10px; font-weight:800; text-align:center; line-height:1.15; padding:0 1px}
+.indchain em{flex:none; font-style:normal; color:var(--sun); font-family:var(--font-display); padding:6px 2px 0}
 .btnrow{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
 .btnrow .btn{padding:4px 9px; font-size:12px}
 .act.tool[aria-pressed="true"]{background:var(--sun); color:var(--edge)}
@@ -270,6 +274,7 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 .mhead{display:flex; align-items:center; gap:8px}
 .mhead b{font-family:var(--font-display); font-weight:400; font-size:19px; white-space:nowrap}
 .card.mode .row{flex-wrap:wrap}
+.card.mode .tag.players{justify-self:start}
 .tag.players{display:inline-flex; align-items:center; gap:4px; background:var(--sun); color:var(--edge); white-space:nowrap}
 .mdesc{color:var(--ink)!important; font-weight:800; font-size:13px!important}
 .mhow{margin:0; padding-left:16px; display:grid; gap:3px; color:var(--ink2); font-size:12px; line-height:1.4}
@@ -333,6 +338,11 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
 .banner{top:auto; bottom:10px}
 @media (prefers-reduced-motion:reduce){ .guide-on,.guide-on.flash,.quest.pop{animation:none} }
 @media (max-width:1150px){ .drawer{width:285px} }
+@media (min-width:901px){
+  .quest{transition:left .2s ease}
+  body:has(#drawerL:is(.pinned,.open,:hover,:focus-within)) .quest{left:345px}
+}
+@media (min-width:901px) and (max-width:1150px){ body:has(#drawerL:is(.pinned,.open,:hover,:focus-within)) .quest{left:320px} }
 @media (max-width:900px){
   html,body{height:auto}
   #app{height:auto; overflow:visible; grid-template-columns:minmax(0,1fr); grid-template-areas:"hud" "world" "bar" "left" "right"}
@@ -366,8 +376,8 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
   </header>
 
   <aside class="left drawer" id="drawerL"><div class="drawer-body">
-    <section class="panel camp"><h2>The chain <small id="chainNow"></small></h2><ol class="chain" id="chain"></ol></section>
     <section class="panel" id="teamPanel" hidden><h2>Team <small>pass and play</small></h2><div id="team"></div></section>
+    <section class="panel camp"><h2>The chain <small id="chainNow"></small></h2><ol class="chain" id="chain"></ol></section>
     <section class="panel camp"><h2>Backpack <small id="bpCount"></small></h2><div class="slots" id="backpack"></div></section>
     <section class="panel camp"><h2>Factory tray <small id="trayCount"></small></h2><div class="slots" id="tray"></div><p class="fine">Finished goods wait here until you store them.</p><div class="plines" id="lines"></div></section>
     <section class="panel bld" hidden><h2>Industry <small id="bIndName"></small></h2><div id="bInd"></div></section>
@@ -575,6 +585,7 @@ const LV=k=>(CFG&&CFG[k]!=null)?CFG[k]:({dm:1,spoil:1,regen:2,coins:6,run:1,pric
 const upLvl=id=>+(S&&S.up&&S.up[id])||0;
 const maxLvl=u=>u.max||1;
 const upPrice=u=>Math.round((u.price+(u.step||0)*upLvl(u.id))*LV('price'));
+const SANDBOX_COINS=100;   // every new sandbox starts with this many coins
 const MODES={
   campaign:{name:'Campaign',players:'1 player',icon:'bread',desc:'Run a village supply chain, one level at a time.',
     how:['Gather wheat, wood and ore, make goods in the factory, store them, and drive them to the villages.',
@@ -584,9 +595,9 @@ const MODES={
     how:['Each player takes one job: Farmer, Factory Worker, Driver or Shopkeeper.',
       'Take turns on the same device. Tap your role card before you play.',
       'If one job falls behind, the whole chain slows down, so help each other out.']},
-  creative:{name:'Creative',players:'1 player',icon:'factory',desc:'Design your own supply network for any of nine industries.',
-    how:['Challenges: reach a goal on a budget, with special rules like rivers or rock walls.',
-      'Sandbox: build anything you like, with no budget and no time limit.',
+  creative:{name:'Creative',players:'1 player',icon:'factory',desc:'Design your own supply network. Play 9 challenges, one for each industry, or build freely in a sandbox.',
+    how:['Challenges: 9 levels, each with its own industry, a goal, a budget and special rules like rivers or rock walls.',
+      `Sandbox: pick any of the 9 industries. You start with ${SANDBOX_COINS} coins to build with, and there's no time limit.`,
       'Watch prices change, keep goods fresh, and get through disruptions.']}};
 const STEPS=[['gather','Gather','Collect raw materials'],['craft','Craft','Turn them into goods'],['store','Store','Keep goods in a warehouse'],
   ['transport','Transport','Drive goods to a village'],['deliver','Deliver','Fill the shop, earn coins'],['reinvest','Reinvest','Buy better trucks and storage']];
@@ -743,6 +754,24 @@ function say(text,key,force){
 }
 function speak(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=.95; u.pitch=1.25; speechSynthesis.speak(u);}catch(e){} }
 
+/* ---------- pop: a quick bounce when something is built ---------- */
+const POPS={}, POP_T=.45;
+const calm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+function popAt(key){ POPS[key]=performance.now()/1000; }
+// draws fn() scaled around (cx,cy) while its pop is running, then a few sparks
+function withPop(key,cx,cy,time,fn){
+  const t0=POPS[key], p=t0==null?1:(time-t0)/POP_T;
+  if(p>=1||p<0||calm.matches){ if(t0!=null&&p>=1) delete POPS[key]; fn(); return; }
+  const s=p<.35?.55+.7*(p/.35):1.25-.25*((p-.35)/.65), [bx,by]=P(cx,cy,0);
+  ctx.save(); ctx.translate(bx,by); ctx.scale(s,s); ctx.translate(-bx,-by); fn(); ctx.restore();
+  sparks(cx,cy,p);
+}
+function sparks(cx,cy,p){
+  const [sx,sy]=P(cx,cy,.8); ctx.globalAlpha=Math.max(0,1-p);
+  for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=10+p*34; ctx.fillStyle=i%2?'#ffffff':'#ffc83d'; ctx.fillRect(sx+Math.cos(a)*r-2.5,sy+Math.sin(a)*r*.7-2.5,5,5); }
+  ctx.globalAlpha=1;
+}
+
 /* ---------- floaters & particles (world coords) ---------- */
 const floaters=[], puffs=[];
 function floatAt(x,y,text,col){ floaters.push({x,y,text,col:col||'#ffffff',age:0}); }
@@ -784,7 +813,7 @@ function tickFactory(dt){
     if(!L.cur) continue;
     if(L.cur.t<L.cur.dur){ L.cur.t+=dt; if(Math.random()<dt*2.5){ const [sx,sy,sz]=FAC_SMOKE[i]; puffs.push({x:sx,y:sy,z:sz,age:0,dx:(Math.random()-.5)*.4}); } }
     if(L.cur.t>=L.cur.dur){
-      if(S.tray.length<trayCap()){ const k=L.cur.k; S.tray.push({k,fresh:1}); bump('crafted'); bump('c_'+k); L.cur=null;
+      if(S.tray.length<trayCap()){ const k=L.cur.k; S.tray.push({k,fresh:1}); bump('crafted'); bump('c_'+k); L.cur=null; popAt('fac'+i);
         floatAt(...FAC_SPOT[i],`+1 ${ITEMS[k].name}`,'#fff6c8');
         say(k==='bread'?"Fresh bread! That's manufacturing: raw stuff becomes something useful. Now store it.":`You made a ${ITEMS[k].name.toLowerCase()}! Factories turn raw materials into goods.`,'c_'+k); }
       else say('The factory tray is full, so the factory has stopped! Store goods in the warehouse, or buy a bigger tray.','trayfull');
@@ -881,6 +910,7 @@ function buy(id){
   const u=UPGRADES.find(u=>u.id===id), lv=upLvl(id); if(lv>=maxLvl(u)) return;
   if(!isCreative()){ if(S.coins<upPrice(u)) return; S.coins-=upPrice(u); }
   S.up[id]=lv+1; if(id==='truck') S.veh.truck.owned=true;
+  ({truck:['truck'],factory2:['fac1'],trays:['fac0'],belt:['fac0'],helper:['shed'],big:['wh0','wh1'],cool:['wh0','wh1']}[id]||[]).forEach(popAt);
   say({truck:"A truck! Faster and bigger, but it needs fuel. Faster costs more.",
     cartSpeed:"Faster wheels! Your cart gets goods to the village sooner.",
     cartBig:"A bigger cart carries 4 boxes. More goods per trip means fewer trips.",
@@ -1158,15 +1188,17 @@ function openModes(forceCreative){
     sub:forceCreative==='sandbox'||(S.B&&!S.B.lvl&&S.mode==='build')?'sandbox':'challenge',chal:S.B&&S.B.lvl?S.B.lvl:nextChal()};
   renderModes();
 }
-function indChain(I,s=26){ return `<div class="indchain">${['src','fac','wh','shop'].map((t,i)=>`${i?'<em>&gt;</em>':''}<span>${ic(t==='src'?I.raw:t==='fac'?'factory':t==='wh'?'crate':'house',s)}${I.b[t]}</span>`).join('')}</div>`; }
+function indChain(I,s=26){ return `<div class="indchain">${['src','fac','wh','shop'].map((t,i)=>`<span class="st">${i?'<em>&gt;</em>':''}<span class="nm">${ic(t==='src'?I.raw:t==='fac'?'factory':t==='wh'?'crate':'house',s)}${I.b[t]}</span></span>`).join('')}</div>`; }
 function renderModes(){
-  let h=`<h3 id="mTitle">Levels and modes</h3><p class="sub">Prototype build: every level is open so you can preview each one.</p><h4>Mode</h4><div class="cards">`+
-    Object.entries(MODES).map(([id,m])=>`<button class="card mode" data-pmode="${id}" aria-pressed="${pick.mode===id}"><div class="row"><span class="mhead">${ic(m.icon,30)}<b>${m.name}</b></span><span class="tag players">${ic('face_happy',14)}${m.players}</span></div>
+  let h=`<h3 id="mTitle">Levels and modes</h3><p class="sub">Pass a level to unlock the next one.</p><h4>Mode</h4><div class="cards">`+
+    Object.entries(MODES).map(([id,m])=>`<button class="card mode" data-pmode="${id}" aria-pressed="${pick.mode===id}"><span class="mhead">${ic(m.icon,30)}<b>${m.name}</b></span><span class="tag players">${ic('face_happy',14)}${m.players}</span>
       <p class="mdesc">${m.desc}</p><ul class="mhow">${m.how.map(t=>`<li>${t}</li>`).join('')}</ul></button>`).join('')+`</div>`;
-  if(pick.mode==='campaign') h+=`<h4>Campaign level</h4><div class="levels">`+LEVELS.slice(1).map(L=>`<button class="lvbtn" data-plevel="${L.n}" aria-pressed="${pick.level===L.n}"><span class="lvl-chip">L${L.n}</span><b>${L.title} <span class="stars">${starText(bestStars(L.n))}</span></b><small>${L.concept} · goal ${L.goal}</small></button>`).join('')+`</div>`;
-  if(pick.mode==='creative') h+=`<div class="ctabs" role="tablist"><button class="tab" role="tab" data-csub="challenge" aria-selected="${pick.sub==='challenge'}">Challenges</button><button class="tab" role="tab" data-csub="sandbox" aria-selected="${pick.sub!=='challenge'}">Sandbox (free build)</button></div>`;
-  if(pick.mode==='creative'&&pick.sub==='challenge') h+=`<div class="levels">`+CHALLENGES.slice(1).map(L=>`<button class="lvbtn" data-pchal="${L.n}" aria-pressed="${pick.chal===L.n}"><span class="lvl-chip ind">${ic(INDUSTRIES[L.ind].product,18)}C${L.n}</span><b>${L.title} <span class="stars">${starText(chalBest(L.n))}</span></b><small>${INDUSTRIES[L.ind].name} · ${L.budget} coins · ${L.days} days${L.disrupt?' · disruptions':''}</small></button>`).join('')+`</div>`;
-  if(pick.mode==='creative'&&pick.sub!=='challenge') h+=`<h4>Pick an industry</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p>
+  if(!levelOpen(pick.level)) pick.level=lastOpenLevel();
+  if(!chalOpen(pick.chal)) pick.chal=nextChal();
+  if(pick.mode==='campaign') h+=`<h4>Campaign level</h4><div class="levels">`+LEVELS.slice(1).map(L=>levelOpen(L.n)?`<button class="lvbtn" data-plevel="${L.n}" aria-pressed="${pick.level===L.n}"><span class="lvl-chip">L${L.n}</span><b>${L.title} <span class="stars">${starText(bestStars(L.n))}</span></b><small>${L.concept} · goal ${L.goal}</small></button>`:lockedBtn(L.n,'L'+L.n,L.title,`Pass Level ${L.n-1} to unlock`)).join('')+`</div>`;
+  if(pick.mode==='creative') h+=`<div class="ctabs" role="tablist"><button class="tab" role="tab" data-csub="challenge" aria-selected="${pick.sub==='challenge'}">${LAST_CHAL} challenges</button><button class="tab" role="tab" data-csub="sandbox" aria-selected="${pick.sub!=='challenge'}">Sandbox: ${Object.keys(INDUSTRIES).length} industries</button></div>`;
+  if(pick.mode==='creative'&&pick.sub==='challenge') h+=`<div class="levels">`+CHALLENGES.slice(1).map(L=>chalOpen(L.n)?`<button class="lvbtn" data-pchal="${L.n}" aria-pressed="${pick.chal===L.n}"><span class="lvl-chip ind">${ic(INDUSTRIES[L.ind].product,18)}C${L.n}</span><b>${L.title} <span class="stars">${starText(chalBest(L.n))}</span></b><small>${INDUSTRIES[L.ind].name} · ${L.budget} coins · ${L.days} days${L.disrupt?' · disruptions':''}</small></button>`:lockedBtn(L.n,'C'+L.n,L.title,`Pass Challenge ${L.n-1} to unlock`)).join('')+`</div>`;
+  if(pick.mode==='creative'&&pick.sub!=='challenge') h+=`<h4>Pick one of ${Object.keys(INDUSTRIES).length} industries</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p>
     <div class="row"><span class="tag ${I.perish?(I.life<=35?'bad':''):'good'}">${I.perish?(I.life<=35?'Spoils very fast':'Spoils'):'Never spoils'}</span>${prof()&&prof().best&&prof().best[id]?`<small class="fine" style="margin:0">Best ${prof().best[id]} pts</small>`:''}</div></button>`).join('')+`</div>`;
   const isChal=pick.mode==='creative'&&pick.sub==='challenge';
   const pk=isChal?'chal_'+pick.chal:pick.mode==='creative'?'build_'+pick.ind:pick.mode, saved=prof()&&prof().slots[pk]&&slotKey()!==pk?prof().slots[pk]:null;
@@ -1182,11 +1214,16 @@ function renderModes(){
 // stars: 3 = within par days and little waste, 2 = within 1.5× par days, 1 = finished
 function wasteAllow(){ return Math.ceil((CFG.goal||40)/10); }
 function earnStars(){ const par=LV('par'); if(S.day<=par&&S.waste<=wasteAllow()) return 3; if(S.day<=Math.ceil(par*1.5)) return 2; return 1; }
-function bestStars(n){ const p=prof(); return p&&p.stars?(p.stars[n]||0):(isDone(n)?1:0); }
+function bestStars(n){ const p=prog(); return (p.stars&&p.stars[n])||(isDone(n)?1:0); }
 const starText=n=>n?'★'.repeat(n)+'☆'.repeat(3-n):'';
+// a level opens once the one before it has been passed (guests keep progress until the page closes)
+const levelOpen=n=>n<=1||isDone(n-1);
+const chalOpen=n=>n<=1||chalBest(n-1)>0;
+function lastOpenLevel(){ let n=1; while(n<LAST_LEVEL&&levelOpen(n+1)) n++; return n; }
+const lockedBtn=(n,chip,title,why)=>`<button class="lvbtn" disabled aria-label="${title}, locked. ${why}"><span class="lvl-chip">${chip}</span><b>${title}</b><small>${ic('lock',14).replace('class="px"','class="px lockico"')}${why}</small></button>`;
 function openLevelDone(){
-  const p=prof(), stars=S.mode==='campaign'?(S.stars||(S.stars=earnStars())):0;
-  if(p&&S.mode==='campaign'){ if(!p.completed.includes(S.level)) p.completed.push(S.level); p.stars=p.stars||{}; p.stars[S.level]=Math.max(p.stars[S.level]||0,stars); }
+  const p=prog(), stars=S.mode==='campaign'?(S.stars||(S.stars=earnStars())):0;
+  if(S.mode==='campaign'){ if(!p.completed.includes(S.level)) p.completed.push(S.level); p.stars=p.stars||{}; p.stars[S.level]=Math.max(p.stars[S.level]||0,stars); }
   save();
   const last=S.mode!=='campaign'||S.level>=LAST_LEVEL, par=LV('par');
   const how=stars===3?'Perfect run!':`For 3 stars: finish by Day ${par} with ${wasteAllow()} or fewer goods wasted.`;
@@ -1236,7 +1273,7 @@ on('click','#mBody',e=>{
   else if(d.pind){pick.ind=d.pind; renderModes();}
   else if(d.csub){pick.sub=d.csub; renderModes();}
   else if(d.pchal){pick.chal=+d.pchal; renderModes();}
-  else if(d.start!=null||d.startempty!=null){save(); closeModal(); const v=S.voice; if(pick.mode==='creative') newBuild(pick.ind,d.start!=null); else newGame(pick.mode,pick.level); S.voice=v; save();}
+  else if(d.start!=null||d.startempty!=null){save(); closeModal(); const v=S.voice; if(pick.mode==='creative') newBuild(pick.ind,d.start!=null); else newGame(pick.mode,pick.mode==='campaign'&&!levelOpen(pick.level)?lastOpenLevel():pick.level); S.voice=v; save();}
   else if(d.pcontinue){save(); closeModal(); const v=S.voice; if(loadSlot(d.pcontinue)){ S.voice=v; say(`Welcome back! ${resumeLine()}`,null,true); save(); }}
   else if(d.ev){closeModal(); triggerEvent(d.ev);}
   else if(d.retry!=null){ closeModal(); retryBEvent(); }
@@ -1312,18 +1349,18 @@ function drawWorld(time){
   TREES.forEach(([x,y],i)=>add(x+y,()=>drawTree(x,y,i<S.nodes.wood.stock),locked('wood')));
   ROCKS.forEach(([x,y],i)=>add(x+y,()=>drawRock(x,y,i<S.nodes.ore.stock),locked('ore')));
   DECOR.forEach(([x,y])=>add(x+y+1,()=>drawTree(x+.5,y+.5,true,.8)));
-  add(10,()=>drawFactory(time));
-  if(upLvl('factory2')) add(11.4,()=>drawFactory2());
+  add(10,()=>withPop('fac0',5,5,time,()=>drawFactory(time)));
+  if(upLvl('factory2')) add(11.4,()=>withPop('fac1',4.9,7.2,time,()=>drawFactory2()));
   if(upLvl('belt')) drawBelts(add,time);
-  if(upLvl('helper')){ add(13.5,()=>drawShed()); S.helpers.forEach(h=>add(h.x+h.y+.1,()=>drawHelper(h,time))); }
-  add(9.6,()=>drawWarehouse(0)); add(16,()=>drawWarehouse(1),locked('wh1'));
+  if(upLvl('helper')){ add(13.5,()=>withPop('shed',HELPER_HOME[0]+.45,HELPER_HOME[1]-.1,time,()=>drawShed())); S.helpers.forEach(h=>add(h.x+h.y+.1,()=>drawHelper(h,time))); }
+  add(9.6,()=>withPop('wh0',7,2,time,()=>drawWarehouse(0))); add(16,()=>withPop('wh1',7,8.5,time,()=>drawWarehouse(1)),locked('wh1'));
   S.tray.forEach((it,i)=>add(12+i*.01,()=>cube(6.3+(i%2)*.38,5.3+Math.floor(i/2)*.38,.28,0,.28,ITEMS[it.k].col)));
   add(18.6,()=>drawVillage(0)); add(23.6,()=>drawVillage(1),locked('v1'));
   villagers(0).forEach(([x,y,c])=>add(x+y,()=>drawVillager(x,y,c,mood(S.vil[0]))));
   villagers(1).forEach(([x,y,c])=>add(x+y,()=>drawVillager(x,y,c,mood(S.vil[1])),locked('v1')));
   // parked vehicles
   if(!vehBusy('cart')) add(9,()=>drawVehicle('cart',8.5,4.5,vehBroken('cart'),[]));
-  if(S.veh.truck.owned&&!vehBusy('truck')) add(11,()=>drawVehicle('truck',8.5,5.55,vehBroken('truck'),[]));
+  if(S.veh.truck.owned&&!vehBusy('truck')) add(11,()=>withPop('truck',8.5,5.55,time,()=>drawVehicle('truck',8.5,5.55,vehBroken('truck'),[])));
   if(!vehBusy('boat')) add(19,()=>drawVehicle('boat',11.5,7.5,vehBroken('boat'),[],-Math.PI/2),locked('boat'));
   S.trips.forEach(t=>{ const [x,y]=posAt(t.path,t.s), ang=headingAt(t.path,t.s,t.phase==='back'); add(x+y+.2,()=>drawVehicle(t.veh,x,y,false,t.cargo,ang)); });
   objs.sort((a,b)=>a.d-b.d).forEach(o=>{ ctx.globalAlpha=o.dim?.38:1; o.fn(); ctx.globalAlpha=1; });
@@ -1635,7 +1672,9 @@ const CHALLENGES=[null,
   {n:7,title:'Fashion swings',ind:'clothing',budget:55,days:6,goal:{coins:160},max:{fac:2},disrupt:true,evGap:45,vol:1.7,news:true,
     intro:'Clothing prices swing wildly, and only 2 textile mills are allowed. Sell smart, not just fast.'},
   {n:8,title:'Gadget empire',ind:'electronics',budget:70,days:7,goal:{coins:230},disrupt:true,evGap:32,vol:1.3,news:true,
-    intro:'The big one: pricey factories, frequent disruptions and a jumpy market. Build a network that can take a hit.'}];
+    intro:'Pricey factories, frequent disruptions and a jumpy market. Build a network that can take a hit.'},
+  {n:9,title:'Holiday toy rush',ind:'toys',budget:75,days:6,goal:{deliver:40},max:{fac:1},disrupt:true,evGap:45,vol:1,news:true,
+    intro:'The final challenge: only one toy factory, and holiday rushes keep emptying the shelves. Build up stock in a warehouse before each rush.'}];
 const LAST_CHAL=CHALLENGES.length-1;
 function makeTerrain(kind){
   const t={};
@@ -1661,7 +1700,7 @@ const shopMood=c=>c.demand<3.5?'happy':c.demand<6.5?'ok':'sad';
 function newBuild(ind,example,chal){
   const voice=S&&S.voice, L=chal?CHALLENGES[chal]:null;
   if(L) ind=L.ind;
-  S={mode:'build',level:0,t:0,day:1,coins:L?L.budget:0,hearts:0,waste:0,said:{},paused:false,tip:'',voice,
+  S={mode:'build',level:0,t:0,day:1,coins:L?L.budget:SANDBOX_COINS,hearts:0,waste:0,said:{},paused:false,tip:'',voice,
      B:{ind,cells:{},trucks:[],tool:example?'inspect':'road',sel:null,made:0,delivered:0,rushUntil:0,nextRush:40,lastInsight:'',insightT:10,dispT:0,hover:null,
         spoiled:0,freshSum:0,freshN:0,score:0,ev:null,nextEv:example?35:60,lastEv:null,survived:0,evDeliv:0,disrupt:true,
         lvl:chal||0,terrain:{},hold:false,spent:0,mkt:{f:1,df:1,hist:[],t:0,news:null,newsUntil:0,nextNews:40}},stats:{}};
@@ -1675,14 +1714,14 @@ function newBuild(ind,example,chal){
   const I=IND();
   say(L?`Challenge ${L.n}: ${L.title}! ${L.intro} You have ${L.budget} coins.`
     :example?`Here's a starter ${I.name.toLowerCase()} network. Watch the trucks, then make it better! ${I.fact}`
-    :`Empty land! Build a ${I.b.src}, a ${I.b.fac} and a ${I.b.shop}, then join them with roads.`,null,true);
+    :`Empty land! You have ${SANDBOX_COINS} coins. Build a ${I.b.src}, a ${I.b.fac} and a ${I.b.shop}, then join them with roads.`,null,true);
 }
 const CHAL=()=>S.B&&S.B.lvl?CHALLENGES[S.B.lvl]:null;
-const chalBest=n=>{ const p=prof(); return p&&p.cstars?p.cstars[n]||0:0; };
+const chalBest=n=>{ const p=prog(); return p.cstars?p.cstars[n]||0:0; };
 const nextChal=()=>{ for(let n=1;n<=LAST_CHAL;n++) if(!chalBest(n)) return n; return 1; };
 function goalShort(L){ const g=L.goal, p=[]; if(g.deliver) p.push(`deliver ${g.deliver} ${PLURAL[INDUSTRIES[L.ind].product]}`); if(g.saved) p.push(`save ${Math.round(g.saved*100)}% from spoiling`); if(g.coins) p.push(`have ${g.coins} coins`);
   return p.join(', ')+` by Day ${L.days}`; }
-on('click','[data-cstart]',(e,t)=>{ save(); closeModal(); const v=S.voice; newBuild(null,false,+t.dataset.cstart); S.voice=v; save(); });
+on('click','[data-cstart]',(e,t)=>{ if(!chalOpen(+t.dataset.cstart)) return; save(); closeModal(); const v=S.voice; newBuild(null,false,+t.dataset.cstart); S.voice=v; save(); });
 on('click','[data-chals]',()=>{ closeModal(); openModes(true); });
 // market: price and demand drift all the time, pushed by shop demand and by news
 const curPrice=()=>Math.max(1,Math.round(ITEMS[IND().product].price*(S.B.mkt?S.B.mkt.f:1)));
@@ -1722,11 +1761,12 @@ function chalRules(){ const L=CHAL(), b=IND().b, r=[`Budget ${L.budget} coins`, 
   if(L.noShop) r.push('The towns are already built');
   if(L.terrain==='river') r.push('Bridges over water cost 4× a road');
   if(L.terrain==='rocks') r.push('Rocks block building');
+  if(IND().rush) r.push('Shopping rushes: every shop suddenly wants 4× as much');
   r.push(L.disrupt?'Disruptions are on':'No disruptions'); if(L.vol>1.2) r.push('Very jumpy prices');
   return r; }
 function openChallengeDone(){
-  const L=CHAL(), stars=S.cstars||(S.cstars=chalStars()), p=prof();
-  if(p){ p.cstars=p.cstars||{}; p.cstars[L.n]=Math.max(p.cstars[L.n]||0,stars); } save();
+  const L=CHAL(), stars=S.cstars||(S.cstars=chalStars()), p=prog();
+  p.cstars=p.cstars||{}; p.cstars[L.n]=Math.max(p.cstars[L.n]||0,stars); save();
   const nx=L.n<LAST_CHAL?CHALLENGES[L.n+1]:null;
   openModal('done',`<h3 id="mTitle">Challenge ${L.n} complete!</h3><p class="bigstars" aria-label="${stars} of 3 stars">${starText(stars)}</p>
     <p class="sub">${L.title}: done on Day ${S.day} of ${L.days}. ${stars<3?`For 3 stars, finish by Day ${Math.ceil(L.days*.6)}.`:'Perfect run!'}</p>
@@ -2013,14 +2053,14 @@ function buildBuildUI(){
   $('bIndName').textContent=I.name;
   $('bInd').innerHTML=(CL?`<ul class="checks" style="margin-bottom:10px">${chalRules().map(r=>`<li class="warn"><i>!</i><span>${r}</span></li>`).join('')}</ul>`:'')+
     indChain(I)+`<p class="fine" style="margin:0">${I.need} ${PLURAL[I.raw]} make 1 ${ITEMS[I.product].name.toLowerCase()} in ${I.time}s · normal price ${ITEMS[I.product].price} coins, but the market moves</p>
-    <p class="fine" style="margin-top:4px">${I.perish?`<span class="tag bad">Spoils in about ${I.life}s</span> 3× slower inside a ${I.b.wh}. Fresher deliveries earn more.`:'<span class="tag good">Never spoils</span>'}</p><p class="fine">${I.fact}</p>
+    <p class="fine" style="margin:8px 0 4px">${I.perish?`<span class="tag bad">Spoils in about ${I.life}s</span>`:'<span class="tag good">Never spoils</span>'}</p>${I.perish?`<p class="fine" style="margin:0">Goods last 3× longer inside a ${I.b.wh}. Fresher deliveries earn more.</p>`:''}<p class="fine">${I.fact}</p>
     <div class="btnrow">${CL?`<button class="btn warn" data-chals>All challenges</button><button class="btn" data-cstart="${CL.n}">Restart challenge</button>`
       :`<button class="btn" data-bex>Example network</button><button class="btn" data-bclear>Clear land</button><button class="btn warn" data-bchange>Change industry</button>
       <button class="btn" data-bdisrupt aria-pressed="${S.B.disrupt!==false}">Disruptions: ${S.B.disrupt!==false?'On':'Off'}</button>`}
       <button class="btn" data-bhold aria-pressed="${!!S.B.hold}" title="Warehouses wait to sell while prices are below normal">Hold stock when cheap: ${S.B.hold?'On':'Off'}</button></div>`;
   const tools=[['inspect','Inspect','magnify'],['road','Road','road'],['src',I.b.src,I.raw],['fac',I.b.fac,'factory'],['wh',I.b.wh,'crate'],['shop',I.b.shop,'house'],['bulldoze','Bulldoze','dozer']]
     .filter(([id])=>!(CL&&CL.noShop&&id==='shop'));
-  const sub=id=>BDESC[id]&&!(CL&&id==='road')?BDESC[id]:CL?`${BPRICE[id]} coin${BPRICE[id]>1?'s':''}${id==='road'?' · bridge 4':` · ${BCOST[id]}/day`}${CL.max&&CL.max[id]!=null?` · max ${CL.max[id]}`:''}`:BCOST[id]+' coin'+(BCOST[id]>1?'s':'')+'/day';
+  const sub=id=>BDESC[id]&&id!=='road'?BDESC[id]:`${BPRICE[id]} coin${BPRICE[id]>1?'s':''}${id==='road'?(CL&&CL.terrain==='river'?' · bridge 4':' · drag'):` · ${BCOST[id]}/day`}${CL&&CL.max&&CL.max[id]!=null?` · max ${CL.max[id]}`:''}`;
   $('actions').innerHTML=tools.map(([id,n,icn])=>`<button class="act tool" data-tool="${id}" aria-pressed="false">${ic(icn,28)}<span class="lbl">${n}</span><small>${sub(id)}</small></button>`).join('');
   refresh();
 }
@@ -2091,7 +2131,7 @@ function bApply(x,y,drag){
   if(S.over||S.done) return;
   if(tool==='inspect'){ if(!drag){ B.sel=c&&c.type!=='road'?k:null; if(c&&c.type==='fac') bump('inspFac'); refresh(); } return; }
   if(tool==='bulldoze'){ if(c){ if(c.fixed){ if(!drag) say('That town was here first. You can’t remove it.'); return; }
-      if(CL){ const back=Math.floor(BPRICE[c.type]*(ter==='water'?4:1)/2); S.coins+=back; if(back) floatAt(x+.5,y+.5,`+${back} back`,'#ffc83d'); }
+      const back=Math.floor(BPRICE[c.type]*(ter==='water'?4:1)/2); S.coins+=back; if(back) floatAt(x+.5,y+.5,`+${back} back`,'#ffc83d');
       delete B.cells[k]; if(B.sel===k) B.sel=null; refresh(); } return; }
   if(c){ if(!drag) say("That spot is taken. Use Bulldoze to clear it first."); return; }
   if(ter==='rock'){ if(!drag) say('There are rocks here. Try another spot.'); return; }
@@ -2099,11 +2139,12 @@ function bApply(x,y,drag){
   if(CL){
     if(tool==='shop'&&CL.noShop){ if(!drag) say('The towns are already built. Connect your roads to them instead.'); return; }
     if(CL.max&&CL.max[tool]!=null&&lists()[tool].length>=CL.max[tool]){ if(!drag) say(`This challenge allows only ${CL.max[tool]} ${pl(bName(tool),CL.max[tool])}.`); return; }
-    const price=BPRICE[tool]*(ter==='water'?4:1);
-    if(S.coins<price){ if(!drag) say(`You don’t have enough coins. A ${ter==='water'?'bridge':bName(tool)} costs ${price}. Deliver goods to earn more.`); return; }
-    S.coins-=price; B.spent=(B.spent||0)+price; floatAt(x+.5,y+.5,`-${price}`,'#ffb3a0');
   }
-  B.cells[k]=mkCell(tool);
+  // every building costs coins, in challenges and in the sandbox
+  const price=BPRICE[tool]*(ter==='water'?4:1);
+  if(S.coins<price){ if(!drag) say(`You don’t have enough coins. A ${ter==='water'?'bridge':bName(tool)} costs ${price}. Deliver goods to earn more.`); return; }
+  S.coins-=price; B.spent=(B.spent||0)+price; floatAt(x+.5,y+.5,`-${price}`,'#ffb3a0');
+  B.cells[k]=mkCell(tool); popAt(k);
   if(tool!=='road'){ B.sel=k; tipOnPlace(tool); }
   refresh();
 }
@@ -2123,13 +2164,13 @@ function bMove(e){
   else if(B.tool==='bulldoze') txt=c?`Remove ${bName(c.type)}`:'Nothing to remove here';
   else { const ter=B.terrain&&B.terrain[k], CL=CHAL();
     txt=B.cells[k]?'This spot is taken':ter==='rock'?'Rocks: you can’t build here':ter==='water'&&B.tool!=='road'?'Water: only roads (bridges) can go here'
-      :`Place ${ter==='water'?'bridge':bName(B.tool)}${CL?` · ${BPRICE[B.tool]*(ter==='water'?4:1)} coins`:''}${B.tool==='road'?' · drag to draw':''}`; }
+      :`Place ${ter==='water'?'bridge':bName(B.tool)} · ${BPRICE[B.tool]*(ter==='water'?4:1)} coin${BPRICE[B.tool]*(ter==='water'?4:1)>1?'s':''}${B.tool==='road'?' · drag to draw':''}`; }
   const r=worldEl.getBoundingClientRect(); hoverEl.hidden=false; hoverEl.textContent=txt;
   placeHover(e.clientX,e.clientY);
 }
 on('click','#bInd',e=>{ const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.bex!=null){ loadExample(); say(`Example ${IND().name.toLowerCase()} network is ready. Can you make it faster?`); refresh(); }
-  else if(b.dataset.bclear!=null){ S.B.cells={}; S.B.trucks=[]; S.B.sel=null; S.B.tool='src'; say(`The land is clear! Start by building a ${IND().b.src}.`); refresh(); }
+  if(b.dataset.bex!=null){ loadExample(); S.coins=SANDBOX_COINS; S.B.spent=0; say(`Example ${IND().name.toLowerCase()} network is ready, and you have ${SANDBOX_COINS} coins. Can you make it faster?`); refresh(); }
+  else if(b.dataset.bclear!=null){ S.B.cells={}; S.B.trucks=[]; S.B.sel=null; S.B.tool='src'; S.coins=SANDBOX_COINS; S.B.spent=0; say(`The land is clear, and you have ${SANDBOX_COINS} coins. Start by building a ${IND().b.src}.`); refresh(); }
   else if(b.dataset.bchange!=null) openModes(true);
   else if(b.dataset.bhold!=null){ S.B.hold=!S.B.hold; b.setAttribute('aria-pressed',S.B.hold); b.textContent='Hold stock when cheap: '+(S.B.hold?'On':'Off');
     say(S.B.hold?`Your ${pl(IND().b.wh,2)} will wait for better prices before selling. Careful: goods that spoil can't wait forever!`:'Your warehouses sell straight away again.'); refresh(); }
@@ -2198,11 +2239,12 @@ function drawBuild(time){
   if(B.sel&&C[B.sel]){ const [x,y]=keyXY(B.sel); outline(x,y,'#ffc83d','rgba(255,200,61,.25)',3); }
   if(B.ev&&B.ev.target&&C[B.ev.target]){ const [x,y]=keyXY(B.ev.target), pu=.5+.5*Math.sin(time*6); outline(x,y,`rgba(255,92,108,${.6+.4*pu})`,`rgba(255,92,108,${.15+.2*pu})`,3); }
   const objs=[];
-  for(const k in C){ const c=C[k]; if(c.type==='road') continue; const [x,y]=keyXY(k); objs.push({d:x+y+1,fn:()=>drawBCell(x,y,c,time)}); }
+  for(const k in C){ const c=C[k]; if(c.type==='road') continue; const [x,y]=keyXY(k); objs.push({d:x+y+1,fn:()=>withPop(k,x+.5,y+.5,time,()=>drawBCell(x,y,c,time))}); }
   for(const k in (B.terrain||{})) if(B.terrain[k]==='rock'){ const [x,y]=keyXY(k); objs.push({d:x+y+1,fn:()=>{ cube(x+.35,y+.4,.5,0,.55,'#7f8a99','#a7b0ba'); cube(x+.7,y+.68,.36,0,.36,'#8e99a6','#b3bdc8'); }}); }
   if(ghost){ const g=mkCell(B.tool); g.buf=SRC_CAP; objs.push({d:ghost[0]+ghost[1]+1.01,dim:true,fn:()=>drawBCell(ghost[0],ghost[1],g,time)}); }
   for(const t of B.trucks){ const [x,y]=posAt(t.path,t.s), ang=headingAt(t.path,t.s,false); objs.push({d:x+y+.2,fn:()=>drawVehicle('truck',x,y,false,t.cargo,ang)}); }
   objs.sort((a,b)=>a.d-b.d).forEach(o=>{ ctx.globalAlpha=o.dim?.5:1; o.fn(); ctx.globalAlpha=1; });
+  for(const k in POPS){ const c=C[k]; if(!c){ delete POPS[k]; continue; } if(c.type!=='road') continue; const p=(time-POPS[k])/POP_T; if(p>=1||calm.matches){ delete POPS[k]; continue; } const [x,y]=keyXY(k); sparks(x+.5,y+.5,p); }
   for(const p of puffs){ if(p.age<0) continue; const [sx,sy]=P(p.x+p.dx*p.age,p.y,p.z+p.age*1.2); const s=6+p.age*10; ctx.fillStyle=p.dark?`rgba(55,60,68,${Math.max(0,.85-p.age*.6)})`:`rgba(230,236,242,${Math.max(0,.85-p.age*.6)})`; ctx.fillRect(sx-s/2,sy-s/2,s,s); }
   // status badges
   ctx.imageSmoothingEnabled=true;
@@ -2459,12 +2501,15 @@ function step(dt,now){
 }
 /* ---------- players & saving (stored on this device only) ---------- */
 const STORE_KEY='supplycraft.players.v1';
-const AVATARS=['wheat','wood','ore','cotton','bread','chair','toolbox','shirt','toy','coin'];
+const AVATARS=['wheat','wood','ore','cotton','bread','chair','toolbox','shirt','toy','apple'];
 let saveData={profiles:{},last:null}, PID=null, canSave=true, whoOpen=false, playing=false, whoState={adding:false,confirm:null,avatar:'wheat'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const prof=()=>PID?saveData.profiles[PID]:null;
-const isDone=n=>!!(prof()&&prof().completed.includes(n));
-function readStore(){ try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const s=JSON.parse(raw); if(s&&s.profiles) saveData={profiles:s.profiles,last:s.last||null}; } }catch(e){ canSave=false; } }
+const isDone=n=>prog().completed.includes(n);
+let GUEST={completed:[],stars:{},cstars:{}};   // a guest's progress, kept only until the page closes
+const prog=()=>prof()||GUEST;
+function readStore(){ try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const s=JSON.parse(raw); if(s&&s.profiles) saveData={profiles:s.profiles,last:s.last||null};
+    for(const p of Object.values(saveData.profiles)) if(p.avatar==='coin') p.avatar='apple'; } }catch(e){ canSave=false; } }
 function writeStore(){ if(!canSave) return; try{ localStorage.setItem(STORE_KEY,JSON.stringify(saveData)); }catch(e){ canSave=false; } }
 function slotKey(){ return S.mode==='build'?(S.B.lvl?'chal_'+S.B.lvl:'build_'+S.B.ind):S.mode; }
 function save(){ const p=prof(); if(!p||!S||!live()) return; const k=slotKey(); p.slots[k]=JSON.parse(JSON.stringify(S)); p.current=k; p.lastPlayed=Date.now(); p.guideOn=guideOn; writeStore(); }
@@ -2514,7 +2559,7 @@ function createProfile(name,avatar){
 function deleteProfile(id){ delete saveData.profiles[id]; if(saveData.last===id) saveData.last=null; if(PID===id){ PID=null; updatePlayerChip(); } whoState.confirm=null; writeStore(); renderWho(); }
 // wipe every player and all saved progress on this device, then start fresh
 function resetEverything(){
-  saveData={profiles:{},last:null}; PID=null; playing=false;
+  saveData={profiles:{},last:null}; PID=null; playing=false; GUEST={completed:[],stars:{},cstars:{}};
   try{ localStorage.removeItem(STORE_KEY); }catch(e){}
   if(modalKind) closeModal();
   newGame('campaign',1); updatePlayerChip();
