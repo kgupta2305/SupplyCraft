@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>SupplyCraft</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,6 +202,8 @@ img.px{display:block}
 .card[aria-pressed="true"]{border-color:var(--sun); box-shadow:0 0 0 2px var(--sun)}
 .card b{font-size:15px}
 .card p{margin:0; font-size:12px; color:var(--ink2)}
+.card p.term{color:var(--ink); border-left:3px solid var(--sun); padding-left:7px}
+.card p.term span{display:block; font-weight:900}
 .card .row{display:flex; justify-content:space-between; align-items:center; gap:8px}
 .tag{font-size:11px; font-weight:900; padding:2px 6px; border-radius:3px; background:var(--stone3)}
 .tag.bad{background:var(--berry); color:var(--edge)} .tag.good{background:var(--leaf); color:var(--edge)}
@@ -594,17 +597,26 @@ const ROLES=[
   {id:'driver',name:'Driver',player:'Player 3',steps:['transport'],icon:'truck'},
   {id:'keeper',name:'Shopkeeper',player:'Player 4',steps:['deliver'],icon:'house'}];
 const UPGRADES=[
-  {id:'cartSpeed',cat:'Vehicles',name:'Faster cart wheels',price:15,run:'Nothing',does:'Your hand cart drives 60% faster.',icon:'cart'},
-  {id:'cartBig',cat:'Vehicles',name:'Bigger cart',price:20,run:'Nothing',does:'Your hand cart carries 4 boxes instead of 3.',icon:'crate'},
-  {id:'truck',cat:'Vehicles',name:'Delivery truck',price:20,run:'1 coin of fuel per trip',does:'Carries 6 goods and drives twice as fast as the hand cart. Also a backup if the cart breaks.',icon:'truck'},
-  {id:'trays',cat:'Factory',name:'Bigger factory tray',price:12,max:2,step:6,run:'Nothing',does:'4 more tray spaces for finished goods, so the factory doesn’t stop when the tray fills up.',icon:'crate'},
-  {id:'factory2',cat:'Factory',name:'Second factory',price:30,run:'2 coins per day',does:'A second production line. Two goods get made at the same time.',icon:'factory'},
+  {id:'cartSpeed',cat:'Vehicles',name:'Faster cart wheels',price:15,run:'Nothing',does:'Your hand cart drives 60% faster.',icon:'cart',
+    term:['Transport time','Faster wheels cut transport time, so goods reach the village sooner.']},
+  {id:'cartBig',cat:'Vehicles',name:'Bigger cart',price:20,run:'Nothing',does:'Your hand cart carries 4 boxes instead of 3.',icon:'crate',
+    term:['Vehicle capacity','Capacity is how much fits. Carrying more goods on each trip means fewer trips.']},
+  {id:'truck',cat:'Vehicles',name:'Delivery truck',price:20,run:'1 coin of fuel per trip',does:'Carries 6 goods and drives twice as fast as the hand cart. Also a backup if the cart breaks.',icon:'truck',
+    term:['Redundancy','A spare vehicle keeps deliveries going when one breaks down. It also cuts transport time.']},
+  {id:'trays',cat:'Factory',name:'Bigger factory tray',price:12,max:2,step:6,run:'Nothing',does:'4 more tray spaces for finished goods, so the factory doesn’t stop when the tray fills up.',icon:'crate',
+    term:['Bottleneck','A full tray makes the factory sit idle. That slow spot is a bottleneck, and more space removes it.']},
+  {id:'factory2',cat:'Factory',name:'Second factory',price:30,run:'2 coins per day',does:'A second production line. Two goods get made at the same time.',icon:'factory',
+    term:['Production capacity','Two production lines double how many goods you can make in the same time.']},
   {id:'belt',cat:'Factory',name:'Conveyor belt',next:'Faster conveyor belt',price:25,max:2,step:-5,run:'1 coin of power per day',
-    does:'Carries raw materials from the fields to the factory every 3 seconds. The factory makes goods from them by itself.',does2:'The belt sends materials every 1.8 seconds instead of 3.',icon:'road'},
+    does:'Carries raw materials from the fields to the factory every 3 seconds. The factory makes goods from them by itself.',does2:'The belt sends materials every 1.8 seconds instead of 3.',icon:'road',
+    term:['Automation','Machines doing a job by themselves is called automation. It increases productivity.']},
   {id:'helper',cat:'Workers',name:'Hire a helper',next:'Hire another helper',price:25,max:3,step:10,run:'2 coins of wages per day, each',
-    does:'A helper walks to the fields, forest and mine, collects raw materials and carries them back to you. Hire up to 3.',icon:'wheat'},
-  {id:'big',cat:'Storage',name:'Bigger warehouses',price:15,run:'1 coin of rent per day',does:'Every warehouse holds 6 more goods.',icon:'crate'},
-  {id:'cool',cat:'Storage',name:'Cool room',price:12,run:'1 coin of power per day',does:'Bread stays fresh more than twice as long.',icon:'bread'}];
+    does:'A helper walks to the fields, forest and mine, collects raw materials and carries them back to you. Hire up to 3.',icon:'wheat',
+    term:['Labor','Workers are called labor. More workers bring in more materials, but each one costs wages.']},
+  {id:'big',cat:'Storage',name:'Bigger warehouses',price:15,run:'1 coin of rent per day',does:'Every warehouse holds 6 more goods.',icon:'crate',
+    term:['Inventory','Goods waiting in storage are your inventory. Extra space lets you keep stock ready for busy days.']},
+  {id:'cool',cat:'Storage',name:'Cool room',price:12,run:'1 coin of power per day',does:'Bread stays fresh more than twice as long.',icon:'bread',
+    term:['Cold chain','Keeping food cold from factory to shop is called the cold chain. It means less food spoils.']}];
 const UP_CATS=['Vehicles','Factory','Workers','Storage'];
 const EVENTS={
   bridge:{title:'The bridge is washed out!',icon:'ev_bridge',hint:'Use the long road or the river boat until it’s repaired.',dur:45,
@@ -1137,7 +1149,7 @@ function openShop(){
       const lv=upLvl(u.id), mx=maxLvl(u), done=lv>=mx, pr=upPrice(u), can=isCreative()||S.coins>=pr;
       const dots=mx>1?`<span class="lvdots" aria-label="Level ${lv} of ${mx}">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(mx-lv)}</span>`:'';
       return `<div class="card"><div class="row">${ic(u.icon,32)}<span class="tag ${done?'good':''}">${done?(mx>1?'Max level':'Owned'):isCreative()?'Free':pr+' coins'}</span></div>
-      <b>${lv&&!done&&u.next?u.next:u.name} ${dots}</b><p>${lv&&!done&&u.does2?u.does2:u.does}</p><p>Running cost: ${u.run}</p>
+      <b>${lv&&!done&&u.next?u.next:u.name} ${dots}</b><p>${lv&&!done&&u.does2?u.does2:u.does}</p>${u.term?`<p class="term"><span>Supply chain idea: ${u.term[0]}</span>${u.term[1]}</p>`:''}<p>Running cost: ${u.run}</p>
       <button class="btn go" data-buy="${u.id}" ${done||!can?'disabled':''}>${done?(mx>1?'Max level':'Owned'):can?(lv?'Upgrade':'Buy'):'Need '+(pr-S.coins)+' more coins'}</button></div>`}).join('')+`</div>`).join(''));
 }
 let pick={mode:'campaign',level:1};
