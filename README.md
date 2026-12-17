@@ -1,6 +1,10 @@
 # SupplyCraft
 A Block-Building Supply Chain Game for Kids Aged 8 and Above
 
+**Play free at https://supplycraft.pages.dev** · [Teacher pack](https://supplycraft.pages.dev/teacher)
+
+![Gather wheat, bake bread, deliver it to the village, build a network in Creative, then share a result card](media/gameplay.gif)
+
 ## Playable prototype
 
 `index.html` is a single-file, playable UI prototype of the game described in the design doc and pitch deck. Open it in any modern browser; no build step or server is needed.
@@ -20,17 +24,25 @@ A Block-Building Supply Chain Game for Kids Aged 8 and Above
 - **Accessibility:** a Settings window with large text, high contrast, reduced motion and a slower game speed; Chainy's tips can be read aloud; and the game can be played from the keyboard (number keys press the action tiles, P pauses, H reads the tip, M mutes, L opens Levels, Esc closes windows). Windows keep keyboard focus inside them and return it when they close.
 - **Save codes:** each player has a short code (like `67G7-7005-G000F`) that holds their unlocked levels, stars and badge. Typing it on another device under "Who's playing?" then "Use a save code" brings that progress across, with no account. A level in the middle of being played starts fresh.
 - **Teacher mode:** behind a simple grown-ups question in Settings: a lesson guide with the idea, a discussion question and a real-world link for every level and challenge, a progress table for all players on the device, a switch to unlock every level for demonstrations, and a printable version. Nothing leaves the device.
-- **Rewards:** stars from levels and challenges unlock looks: truck colours, outfits for Chainy and decorations for the villages. A sticker book has 17 stickers, each for a supply chain skill (for example "Not a crumb wasted" for matching supply to demand, or "Backup plan" for redundancy).
+- **Class codes:** in Teacher mode a teacher makes a 4-character class code. Children type it in Settings under "My class" on their own device and get a report code (the class code plus their save code). The teacher types each child's name and report code into Teacher mode to see the whole class's levels and stars in one table. There are no accounts and nothing goes over the internet; names stay on the teacher's device.
+- **Teacher pack:** `teacher.html` (at https://supplycraft.pages.dev/teacher) is a printable page with a 45-minute lesson plan, a four-week unit, a card for every level and challenge, key words, suggested curriculum links (C3 Framework, NGSS and England's Key Stage 2 geography) and a "trace a supply chain" worksheet. Teacher mode links to it.
+- **Feedback:** "Send feedback" in Settings and Teacher mode (behind the grown-ups question) asks a few short questions, then opens a new GitHub issue with the answers filled in, or copies them to paste into an email. Optional game details (levels passed, stars, language, screen size) never include names. The game sends nothing itself.
+- **Result cards:** a finished level, challenge or Today's order can be turned into a square picture with the stars, the player's map, three numbers and the big idea, to save or share. It never shows the player's name.
+- **Seasonal events:** for a few weeks each year (Spring planting, Summer fair, Harvest festival, Winter rush) Today's order gets a theme, a bigger order and budget, and a sticker that can only be earned then.
+- **Rewards:** stars from levels and challenges unlock looks: truck colours, outfits for Chainy and decorations for the villages. A sticker book has 21 stickers (4 of them only during seasonal events), each for a supply chain skill (for example "Not a crumb wasted" for matching supply to demand, or "Backup plan" for redundancy).
 - **Villager requests:** named villagers ask for specific goods in time for an event ("Grandma Rosa needs 3 loaves for the harvest festival"). Meeting a request earns bonus Happiness Points and coins.
 - **Celebrations:** villagers cheer and jump when a delivery is perfect, streaks of perfect deliveries earn bonus coins, and each finished level shows highlights: the biggest delivery, the longest streak and the busiest day.
 - **Today's order:** a new Creative puzzle every day, made from the date, so everyone gets the same order and friends or classmates can compare stars. Finishing it on consecutive days builds a streak.
 - **Share a network:** a Sandbox network turns into a code that holds only the buildings, the industry and the score. A friend loads it with "Load a friend's network" and tries to beat that score. No accounts or names are involved.
 - **Difficulty:** Easy makes villages want goods more slowly, food keep longer and fields regrow faster, adds starting coins and lower costs, and turns off lost Happiness Points; Creative challenges get 25% more coins.
-- **Read everything aloud and Spanish:** read-aloud can cover everything (windows, goals, alerts and messages), not just Chainy's tips. Español (beta) puts menus and buttons in Spanish; Chainy's tips and longer descriptions are still in English, and the Spanish has not yet been checked by a native speaker.
+- **Read everything aloud and other languages:** read-aloud can cover everything (windows, goals, alerts and messages), not just Chainy's tips. Menus and buttons can be shown in Español, Français, Português or हिन्दी (beta); Chainy's tips and longer descriptions are still in English, and the translations have not yet been checked by native speakers.
+- **Fast drawing on slow devices:** the ground is drawn once and reused. If the map still draws below 30 frames a second (as on a cheap tablet or Chromebook), the game also saves trees, buildings and parked vehicles into that picture, which made it about four times faster in testing on a slowed-down CPU. Moving trucks are then always drawn in front of scenery.
 
 ## Files
 
 - `index.html`: the game prototype
+- `teacher.html`: the teacher pack
+- `media/gameplay.gif`: a short gameplay clip for this README (not part of the website)
 - `sw.js` and `manifest.webmanifest`: offline play and installing to a home screen
 - `build-site.sh`: builds the website (see below)
 - `SupplyCraft Game Design Draft.docx`: game design document
@@ -46,7 +58,7 @@ The game's two fonts, Lilita One and Nunito, are embedded inside `index.html`, s
 
 ## Privacy
 
-SupplyCraft collects no personal data. There are no accounts, ads, analytics or trackers, and the game loads nothing from other servers. A player's name and progress are saved only in that browser on that device (local storage), and can be erased from the "Who's playing?" screen with "Reset everything". Like any website host, Cloudflare Pages processes basic request data, such as IP addresses, to deliver the page.
+SupplyCraft collects no personal data. There are no accounts, ads, analytics or trackers, and the game loads nothing from other servers. A player's name and progress are saved only in that browser on that device (local storage), and can be erased from the "Who's playing?" screen with "Reset everything". "Send feedback" only opens a GitHub page when a grown-up chooses to send it there; class codes, report codes and result cards hold stars and levels, never names. Like any website host, Cloudflare Pages processes basic request data, such as IP addresses, to deliver the page.
 
 ## Licence
 

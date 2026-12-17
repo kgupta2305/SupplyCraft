@@ -5,7 +5,7 @@
 set -e
 rm -rf dist
 mkdir dist
-cp index.html sw.js manifest.webmanifest \
+cp index.html teacher.html sw.js manifest.webmanifest \
    icon-192.png icon-512.png apple-touch-icon.png og-image.png \
    LICENSE NOTICE FONTS-OFL.txt \
    dist/
