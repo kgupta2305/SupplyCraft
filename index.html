@@ -914,7 +914,25 @@ function say(text,key,force){
   S.tip=text; tipEl.textContent=text; tipEl.classList.remove('pop'); void tipEl.offsetWidth; tipEl.classList.add('pop');
   if(S.voice&&!force) speak(text);
 }
-function speak(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=.95; u.pitch=1.25; speechSynthesis.speak(u);}catch(e){} }
+/* read aloud in the right language: translated words in that language's voice, English text in an English voice */
+const VOICE_LANG={en:'en-US',es:'es-ES',fr:'fr-FR',pt:'pt-BR',hi:'hi-IN'};
+const LANG_CHARS={es:/[áéíóúñü¿¡]/i,fr:/[àâçéèêëîïôûùœ]/i,pt:/[ãõçáéíóúâêô]/i,hi:/[\u0900-\u097F]/};
+let VOICES=[];
+function loadVoices(){ try{ VOICES=speechSynthesis.getVoices()||[]; }catch(e){} }
+try{ loadVoices(); speechSynthesis.addEventListener('voiceschanged',loadVoices); }catch(e){}
+function voiceFor(lang){ const code=VOICE_LANG[lang]||'en-US', base=code.slice(0,2), norm=v=>String(v.lang).replace('_','-').toLowerCase();
+  return VOICES.find(v=>norm(v)===code.toLowerCase())||VOICES.find(v=>norm(v).startsWith(base)); }
+function langOf(part){
+  const L=typeof SET!=='undefined'&&SET.lang; if(!L||L==='en'||typeof LANGS==='undefined'||!LANGS[L]) return 'en';
+  const t=part.trim().replace(/[.!?।]+$/,'');
+  if(LANG_CHARS[L]&&LANG_CHARS[L].test(t)) return L;
+  return Object.values(LANGS[L]).includes(t)?L:'en';
+}
+function speak(text){ try{ speechSynthesis.cancel();
+  const parts=String(text).split(/(?<=[.!?।])\s+/).filter(x=>x.trim()), groups=[];
+  for(const p of parts){ const l=langOf(p), g=groups[groups.length-1]; if(g&&g.l===l) g.t+=' '+p; else groups.push({l,t:p}); }
+  for(const g of groups){ const u=new SpeechSynthesisUtterance(g.t), v=voiceFor(g.l); u.lang=VOICE_LANG[g.l]; if(v) u.voice=v; u.rate=.95; u.pitch=1.25; speechSynthesis.speak(u); }
+}catch(e){} }
 
 /* ---------- pop: a quick bounce when something is built ---------- */
 const POPS={}, POP_T=.45;
@@ -2770,7 +2788,7 @@ function openSettings(){
    <div class="setrow"><span>Sound effects<small>Clicks, coins, building pops and alerts.</small></span>${segBtns('sfx',[[true,'On'],[false,'Off']],'Sound effects')}</div>
    <div class="setrow"><span>Music<small>A gentle tune while you play. It stops when the game is paused.</small></span>${segBtns('music',[[true,'On'],[false,'Off']],'Music')}</div>
    <div class="setrow"><span>Volume</span>${segBtns('vol',[[.3,'Low'],[.6,'Medium'],[1,'High']],'Volume')}</div>
-   <div class="setrow"><span>Read aloud<small>Uses your browser's voice. "Everything" also reads windows, goals, alerts and messages.</small></span><div class="seg" role="group" aria-label="Read aloud"><button data-xs="voice" data-v="0" aria-pressed="${!S.voice}">Off</button><button data-xs="voice" data-v="1" aria-pressed="${!!S.voice&&!SET.readAll}">Tips</button><button data-xs="voice" data-v="2" aria-pressed="${!!S.voice&&!!SET.readAll}">Everything</button></div></div>
+   <div class="setrow"><span>Read aloud<small>Uses your browser's voice. "Everything" also reads windows, goals, alerts and messages.${SET.lang!=='en'?(voiceFor(SET.lang)?` Translated words are read in a ${LANG_NAMES.find(l=>l[0]===SET.lang)[1]} voice; Chainy's tips are still in English.`:` No ${LANG_NAMES.find(l=>l[0]===SET.lang)[1]} voice was found on this device, so translated words may not be read clearly. You can add one in your device's language or speech settings.`):''}</small></span><div class="seg" role="group" aria-label="Read aloud"><button data-xs="voice" data-v="0" aria-pressed="${!S.voice}">Off</button><button data-xs="voice" data-v="1" aria-pressed="${!!S.voice&&!SET.readAll}">Tips</button><button data-xs="voice" data-v="2" aria-pressed="${!!S.voice&&!!SET.readAll}">Everything</button></div></div>
   </div>
   <h4>Difficulty and language</h4><div class="setgrid">
    <div class="setrow"><span>Player level<small>${SKILLS[skill()].desc} Changes apply from the next level.</small></span>${skillBtns('skill')}</div>
