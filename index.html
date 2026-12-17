@@ -3279,7 +3279,9 @@ function sendFeedback(){
 }
 
 /* ---------- result cards: a picture of a finished level to save or share; it shows stars, never a name ---------- */
-let lastDone=null, cardURL=null, cardBlob=null;
+let lastDone=null, cardURL=null, cardBlob=null, artifactSave=null;
+// inside a Claude artifact, plain download links are blocked, so the viewer's own save is used there
+try{ if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(d=>{ artifactSave=d; },()=>{}); }catch(e){}
 function doneModal(html,card){ lastDone={html,card}; openModal('done',html); }
 const cardBtn=()=>`<button class="btn" data-xs="card">Make a result card</button>`;
 function rrect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
@@ -3320,7 +3322,12 @@ async function makeCard(){
   const canShare=!!(navigator.share&&navigator.canShare);
   openModal('card',`<h3 id="mTitle">Result card</h3><p class="sub">Save it, or share it with family and friends. It shows your stars and your map, not your name.</p>
    <img class="cardimg" src="${cardURL}" alt="Result card: ${esc(c.head)} ${c.stars} of 3 stars">
-   <div class="qbtns cardbtns"><a class="btn go" href="${cardURL}" download="${c.file}.png">Save picture</a>${canShare?'<button class="btn" data-xs="cardshare">Share</button>':''}<button class="btn" data-xs="carddone">Back</button></div>`);
+   <div class="qbtns cardbtns">${artifactSave?'<button class="btn go" data-xs="cardsave">Save picture</button>':`<a class="btn go" href="${cardURL}" download="${c.file}.png">Save picture</a>`}${canShare?'<button class="btn" data-xs="cardshare">Share</button>':''}<button class="btn" data-xs="carddone">Back</button></div>`);
+}
+async function saveCard(){
+  const c=lastDone&&lastDone.card; if(!c||!artifactSave) return;
+  try{ const blob=cardBlob||await (await fetch(cardURL)).blob(); await artifactSave.save({filename:c.file+'.png',data:blob}); toast('heart','Picture saved!'); }
+  catch(e){ const code=e&&e.code; if(code==='declined') return; toast('heart',code==='rate_limited'?'One moment, then try again.':"Saving isn't available here.",code==='rate_limited'?'':'Open the game at supplycraft.pages.dev to save it.'); }
 }
 async function shareCard(){
   const c=lastDone&&lastDone.card; if(!c) return;
@@ -3377,6 +3384,7 @@ function extraAction(a,d,t){
   else if(a==='fbcopy'){ const d=fbRead(); if(fbOk(d)) try{ navigator.clipboard.writeText(fbText(d)).then(()=>{ t.textContent='Copied!'; setTimeout(()=>{ if(t.isConnected) t.textContent='Copy feedback'; },1500); },()=>{}); }catch(e){} }
   else if(a==='card') makeCard();
   else if(a==='cardshare') shareCard();
+  else if(a==='cardsave') saveCard();
   else if(a==='carddone'&&lastDone) openModal('done',lastDone.html);
   else if(a==='leaveclass'){ const p=prog(); delete p.cls; save(); writeStore(); openSettings(); }
   else if(a==='newclass'){ classData.code=newClassCode(); saveClass(); classErr=''; openTeacher(); }
