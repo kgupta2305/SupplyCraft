@@ -6,6 +6,7 @@
 <meta name="description" content="SupplyCraft: a free block-building supply chain game for kids aged 8 and above. Gather, craft, store and deliver goods to keep villages happy, or design your own supply network.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='6' width='22' height='21' rx='2.5' fill='%23c58b4e' stroke='%235a3a1b' stroke-width='1.5'/%3E%3Cpath d='M5 12.5h22M5 20.5h22M10 6v21M22 6v21M10 12.5l12 8' stroke='%238b5a2b' stroke-width='1.4'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#a6dcf6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SupplyCraft">
@@ -88,12 +89,13 @@ img.px{display:block}
 .drawer>*{pointer-events:auto}
 .left{justify-self:start; transform:translateX(calc(-100% + 34px))}
 .right{justify-self:end; transform:translateX(calc(100% - 34px))}
-.drawer:hover,.drawer:focus-within,.drawer.open,.drawer.pinned{transform:none; transition-delay:0s}
+.drawer:focus-within,.drawer.open,.drawer.pinned{transform:none; transition-delay:0s}
+@media (hover:hover){ .drawer:hover{transform:none; transition-delay:0s} .drawer:hover .drawer-body{opacity:1; visibility:visible; transition-delay:0s} }
 .drawer-body{flex:1; min-width:0; display:flex; flex-direction:column; gap:10px; overflow:auto; padding:10px; margin-block:3px;
   background:rgba(18,26,36,.62); opacity:0; visibility:hidden; transition:opacity .2s ease .35s, visibility 0s linear .55s}
 .left .drawer-body{border-radius:0 6px 6px 0}
 .right .drawer-body{border-radius:6px 0 0 6px}
-.drawer:hover .drawer-body,.drawer:focus-within .drawer-body,.drawer.open .drawer-body,.drawer.pinned .drawer-body{opacity:1; visibility:visible; transition-delay:0s}
+.drawer:focus-within .drawer-body,.drawer.open .drawer-body,.drawer.pinned .drawer-body{opacity:1; visibility:visible; transition-delay:0s}
 .drawer-tab{flex:none; width:34px; align-self:center; display:grid; justify-items:center; gap:8px; padding:12px 0; background:var(--stone);
   border:3px solid var(--edge); font-weight:900; font-size:12px; letter-spacing:.04em; box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
 .left .drawer-tab{border-left:0; border-radius:0 8px 8px 0}
@@ -377,6 +379,73 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
   .brand-name{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){ .chainy svg,.act.hint,.bubble p.pop{animation:none} .meter i,.dem .bar i{transition:none} }
+/* ---------- settings, teacher mode and save codes ---------- */
+.setgrid{display:grid; gap:10px}
+.setrow{display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; background:var(--stone2); border:3px solid var(--edge); border-radius:6px; padding:8px 10px}
+.setrow > span{font-weight:800}
+.setrow small{display:block; color:var(--ink2); font-weight:600; font-size:12px; max-width:46ch}
+.seg{display:inline-flex; border:3px solid var(--edge); border-radius:6px; overflow:hidden; flex:none}
+.seg button{background:var(--stone3); border:0; border-right:2px solid var(--edge); padding:6px 12px; font-weight:800; min-width:56px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--sun); color:var(--edge)}
+.keys{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:0; font-size:13px}
+.keys dt{font-family:var(--font-num); font-weight:900}
+.keys dd{margin:0; color:var(--ink2)}
+kbd{display:inline-block; min-width:22px; text-align:center; background:var(--edge); border:2px solid var(--stone3); border-radius:4px; padding:0 5px; font:900 12px/1.6 var(--font-num); color:var(--ink)}
+.codebox{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--edge); border-radius:6px; padding:10px 12px; margin:8px 0}
+.codebox code{font:900 clamp(17px,4.6vw,22px)/1.2 var(--font-num); letter-spacing:.06em; white-space:nowrap; color:var(--sun); user-select:all; -webkit-user-select:all}
+.field.code{font-family:var(--font-num); font-weight:900; letter-spacing:.08em; text-transform:uppercase}
+.pacts{display:flex; justify-content:center}
+.err{color:#ff9aa5; font-weight:800; font-size:13px; margin:6px 0 0}
+.ok{color:#9ff59a; font-weight:800; font-size:13px; margin:6px 0 0}
+table.progress{width:100%; border-collapse:collapse; font-size:13px}
+table.progress th,table.progress td{border-bottom:2px solid var(--edge); padding:6px 8px; text-align:left; vertical-align:top}
+table.progress th{color:var(--ink2); font-size:12px; text-transform:uppercase; letter-spacing:.06em}
+.lesson{background:var(--stone2); border:3px solid var(--edge); border-radius:6px; padding:8px 10px}
+.lesson b{display:block}
+.lesson p{margin:4px 0 0; font-size:13px; color:var(--ink2)}
+.lesson p i{color:var(--ink); font-style:normal; font-weight:800}
+.lessons{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:8px}
+#printSheet{display:none}
+@media print{
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:block!important; color:#000; background:#fff; font:12pt/1.4 Georgia,serif; padding:0}
+  #printSheet h1{font-size:20pt; margin:0 0 4pt} #printSheet h2{font-size:14pt; margin:16pt 0 6pt; border-bottom:1pt solid #999}
+  #printSheet table{width:100%; border-collapse:collapse} #printSheet td,#printSheet th{border:1pt solid #999; padding:3pt 5pt; text-align:left; font-size:10pt}
+  #printSheet .ls{break-inside:avoid; margin:0 0 8pt} #printSheet .ls p{margin:2pt 0}
+}
+
+/* ---------- tablets and touch screens ---------- */
+button,.act,.drawer-tab,.lvbtn,.card,.tab{touch-action:manipulation}
+#app,.who,.scrim{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent}
+input,textarea,code{-webkit-user-select:text; user-select:text}
+body.building #cv{touch-action:none}
+@media (pointer:coarse){
+  .btn,.seg button{min-height:44px}
+  .hud .btn{padding:8px 12px}
+  .act{min-height:78px; min-width:96px}
+  .act .lbl{font-size:14px}
+  .drawer-tab{width:44px}
+  .tab{padding:8px 12px; font-size:13px}
+  .qlink{padding:8px 6px}
+  .lvbtn{padding:12px}
+  .quest .btn{min-height:40px}
+}
+
+/* ---------- accessibility settings ---------- */
+body.big{font-size:16px}
+.big .fine,.big .card p,.big .lvbtn small,.big .act small,.big .setrow small,.big .lesson p{font-size:14px}
+.big .act .lbl{font-size:15px} .big .bubble p{font-size:17px} .big .quest p{font-size:15px} .big .qtitle{font-size:21px}
+.big .panel h2{font-size:18px} .big .panel h2 small,.big .lvl small,.big .veh small,.big .role small{font-size:14px}
+.big .hover{font-size:15px} .big .chain li{font-size:15px} .big .modal .sub{font-size:16px} .big .dem{font-size:14px}
+body.contrast{--ink2:#dbe5f1; --ink3:#b9c7d8; --stone:#16202c; --stone2:#1f2b3a}
+.contrast .btn,.contrast .card,.contrast .lvbtn,.contrast .act,.contrast .panel{border-color:#000}
+.contrast button:focus-visible,.contrast input:focus-visible{outline:4px solid #fff; outline-offset:2px}
+.contrast .hover{background:#000; border:2px solid #fff}
+.calm .guide-on,.calm .guide-on.flash,.calm .quest.pop,.calm .chainy svg,.calm .act.hint,.calm .bubble p.pop,.calm .world.alarm,.calm .alert.show{animation:none!important}
+.calm .meter i,.calm .dem .bar i,.calm .drawer,.calm .drawer-body,.calm .quest{transition:none!important}
+input:focus-visible{outline:3px solid var(--sun); outline-offset:2px}
+.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
 </style>
 
 <div id="app">
@@ -392,6 +461,7 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
       <button class="btn" id="btnVoice" aria-pressed="false" title="Read Chainy's tips out loud">
         <svg width="18" height="16" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 3h2v2H0zM2 2h1v4H2zM3 1h1v6H3zM4 0h1v8H4zM6 2h1v1H6zM6 5h1v1H6zM7 3h1v2H7z"/></svg>Voice</button>
       <button class="btn" id="btnPause">Pause</button>
+      <button class="btn" id="btnSettings" title="Sound, music, accessibility, offline play, save codes and teacher mode" aria-label="Settings"><svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM1 1h6v1h-6zM1 2h2v1h-2zM5 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM0 4h2v1h-2zM6 4h2v1h-2zM1 5h2v1h-2zM5 5h2v1h-2zM1 6h6v1h-6zM3 7h2v1h-2z"/></svg>Settings</button>
       <button class="btn warn" id="btnModes">Levels &amp; modes</button>
     </div>
   </header>
@@ -439,6 +509,8 @@ button.card:disabled{opacity:.5; cursor:not-allowed}
   </footer>
 </div>
 
+<div class="sr-only" id="announce" aria-live="polite"></div>
+<div id="printSheet"></div>
 <div class="who" id="who" hidden><div class="whobox" role="dialog" aria-modal="true" aria-labelledby="whoTitle" id="whoBody"></div></div>
 <div class="scrim" id="scrim" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><button class="btn x" id="mClose" aria-label="Close">Close</button><div id="mBody"></div></div></div>
 
@@ -777,8 +849,13 @@ function speak(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesis
 
 /* ---------- pop: a quick bounce when something is built ---------- */
 const POPS={}, POP_T=.45;
-const calm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
-function popAt(key){ POPS[key]=performance.now()/1000; }
+const calmMQ=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+const SET_KEY='supplycraft.settings.v1';
+const SET_DEFAULT={sfx:true,music:false,vol:.6,text:'normal',contrast:false,calm:false,speed:1,unlockAll:false};
+let SET=Object.assign({},SET_DEFAULT);
+try{ const raw=localStorage.getItem(SET_KEY); if(raw) SET=Object.assign({},SET_DEFAULT,JSON.parse(raw)); }catch(e){}
+const calm={get matches(){ return calmMQ.matches||!!SET.calm; }};
+function popAt(key){ POPS[key]=performance.now()/1000; sfx('pop'); }
 // draws fn() scaled around (cx,cy) while its pop is running, then a few sparks
 function withPop(key,cx,cy,time,fn){
   const t0=POPS[key], p=t0==null?1:(time-t0)/POP_T;
@@ -808,7 +885,7 @@ function gather(k){
   if(tot>=bpCap()){ say("Your backpack is full! Make something at the factory to free up space."); return; }
   const amt=isCreative()?3:1;
   S.backpack[k]+=amt; if(!isCreative()) n.stock--; bump('gathered'); bump('g_'+k);
-  floatAt(...SPOT[k],`+${amt} ${ITEMS[k].name}`,'#fff6c8');
+  floatAt(...SPOT[k],`+${amt} ${ITEMS[k].name}`,'#fff6c8'); sfx('gather');
   if(k==='wheat') say("Nice! Two wheat make one loaf of bread. Tap the factory when you’re ready.",'g1');
   refresh();
 }
@@ -873,7 +950,7 @@ function store(){
   if(!S.tray.length) return;
   const w=S.wh[S.selWh]; let moved=0;
   while(S.tray.length&&w.items.length<whCap()){ w.items.push(S.tray.shift()); moved++; }
-  if(moved){ floatAt(...SPOT['wh'+S.selWh],`+${moved} stored`,'#fff6c8'); bump('stored',moved); if(S.selWh===1) bump('storedB',moved); }
+  if(moved){ sfx('store'); floatAt(...SPOT['wh'+S.selWh],`+${moved} stored`,'#fff6c8'); bump('stored',moved); if(S.selWh===1) bump('storedB',moved); }
   if(S.tray.length) say(`${w.name} is full! Ship some goods out, or buy a bigger warehouse.`);
   else if(S.tray.length===0&&w.items.some(i=>i.k==='bread')) say("Stored! Keep an eye on the little bars: bread goes stale, so don’t keep it too long.",'s1');
   refresh();
@@ -898,9 +975,9 @@ function sellAll(v,items){
 }
 function showSale(vi,r){
   const [x,y]=SPOT['v'+vi];
-  if(r.coins) floatAt(x,y-.3,`+${r.coins} coins`,'#ffc83d');
+  if(r.coins){ floatAt(x,y-.3,`+${r.coins} coins`,'#ffc83d'); sfx('coin'); }
   if(r.hearts) floatAt(x+.4,y+.2,`+${r.hearts} happy`,'#ff9aa5');
-  if(r.waste) floatAt(x-.4,y+.4,`${r.waste} wasted`,'#ff8a95');
+  if(r.waste){ floatAt(x-.4,y+.4,`${r.waste} wasted`,'#ff8a95'); sfx('waste'); }
 }
 function arrive(tr){
   const v=S.vil[tr.vil];
@@ -920,7 +997,7 @@ function doShip(){
   if(sh.veh==='truck'&&!isCreative()) S.coins-=1;
   const p=pathFor(sh.wh,sh.vil,sh.route);
   S.trips.push({veh:sh.veh,path:p,len:pathLen(p),s:0,phase:'out',cargo,vil:sh.vil,route:sh.route});
-  bump('shipped'); if(sh.wh===1) bump('shipFromB'); if(sh.route==='boat') bump('boatShips');
+  sfx('ship'); bump('shipped'); if(sh.wh===1) bump('shipFromB'); if(sh.route==='boat') bump('boatShips');
   S.recentRoutes=(S.recentRoutes||[]).concat(sh.route).slice(-6);
   closeModal();
   if(cargo.some(c=>c.k==='bread')) say("The oldest bread went out first. Warehouses call this “first in, first out”.",'fifo');
@@ -930,7 +1007,7 @@ function doShip(){
 function buy(id){
   const u=UPGRADES.find(u=>u.id===id), lv=upLvl(id); if(lv>=maxLvl(u)) return;
   if(!isCreative()){ if(S.coins<upPrice(u)) return; S.coins-=upPrice(u); }
-  S.up[id]=lv+1; if(id==='truck') S.veh.truck.owned=true;
+  S.up[id]=lv+1; sfx('buy'); if(id==='truck') S.veh.truck.owned=true;
   ({truck:['truck'],factory2:['fac1'],trays:['fac0'],belt:['fac0'],helper:['shed'],big:['wh0','wh1'],cool:['wh0','wh1']}[id]||[]).forEach(popAt);
   say({truck:"A truck! Faster and bigger, but it needs fuel. Faster costs more.",
     cartSpeed:"Faster wheels! Your cart gets goods to the village sooner.",
@@ -1117,8 +1194,15 @@ function refresh(){
 
 /* ---------- modals ---------- */
 let modalKind=null;
-function openModal(kind,html){ modalKind=kind; $('mBody').innerHTML=html; $('scrim').hidden=false; applyGuide(); }
-function closeModal(){ $('scrim').hidden=true; modalKind=null; applyGuide(); }
+let modalReturn=null;
+function openModal(kind,html){ if(!modalKind) modalReturn=document.activeElement; const same=modalKind===kind; modalKind=kind;
+  const a=document.activeElement, keep=a&&$('mBody').contains(a)&&a.dataset?JSON.stringify(a.dataset):null;
+  $('mBody').innerHTML=html; $('scrim').hidden=false; applyGuide();
+  const back=keep&&[...$('mBody').querySelectorAll('button')].find(b=>JSON.stringify(b.dataset)===keep);
+  if(back) try{ back.focus({preventScroll:true}); }catch(e){}
+  else if(!same){ const m=document.querySelector('#scrim .modal'); m.setAttribute('tabindex','-1'); try{ m.focus({preventScroll:true}); }catch(e){} } }
+function closeModal(){ $('scrim').hidden=true; modalKind=null; applyGuide();
+  const r=modalReturn; modalReturn=null; if(r&&r.isConnected&&r.focus&&!whoOpen) try{ r.focus({preventScroll:true}); }catch(e){} }
 function openCraft(){
   if(!canDo('craft')){ say(`Crafting is the ${roleFor('craft')}'s job.`); return; }
   let lines='';
@@ -1211,7 +1295,7 @@ function openModes(forceCreative){
 }
 function indChain(I,s=26){ return `<div class="indchain">${['src','fac','wh','shop'].map((t,i)=>`<span class="st">${i?'<em>&gt;</em>':''}<span class="nm">${ic(t==='src'?I.raw:t==='fac'?'factory':t==='wh'?'crate':'house',s)}${I.b[t]}</span></span>`).join('')}</div>`; }
 function renderModes(){
-  let h=`<h3 id="mTitle">Levels and modes</h3><p class="sub">Pass a level to unlock the next one.</p><h4>Mode</h4><div class="cards">`+
+  let h=`<h3 id="mTitle">Levels and modes</h3><p class="sub">${SET.unlockAll?'Teacher mode has unlocked every level and challenge on this device.':'Pass a level to unlock the next one.'}</p><h4>Mode</h4><div class="cards">`+
     Object.entries(MODES).map(([id,m])=>`<button class="card mode" data-pmode="${id}" aria-pressed="${pick.mode===id}"><span class="mhead">${ic(m.icon,30)}<b>${m.name}</b></span><span class="tag players">${ic('face_happy',14)}${m.players}</span>
       <p class="mdesc">${m.desc}</p><ul class="mhow">${m.how.map(t=>`<li>${t}</li>`).join('')}</ul></button>`).join('')+`</div>`;
   if(!levelOpen(pick.level)) pick.level=lastOpenLevel();
@@ -1238,11 +1322,12 @@ function earnStars(){ const par=LV('par'); if(S.day<=par&&S.waste<=wasteAllow())
 function bestStars(n){ const p=prog(); return (p.stars&&p.stars[n])||(isDone(n)?1:0); }
 const starText=n=>n?'★'.repeat(n)+'☆'.repeat(3-n):'';
 // a level opens once the one before it has been passed (guests keep progress until the page closes)
-const levelOpen=n=>n<=1||isDone(n-1);
-const chalOpen=n=>n<=1||chalBest(n-1)>0;
+const levelOpen=n=>n<=1||SET.unlockAll||isDone(n-1);
+const chalOpen=n=>n<=1||SET.unlockAll||chalBest(n-1)>0;
 function lastOpenLevel(){ let n=1; while(n<LAST_LEVEL&&levelOpen(n+1)) n++; return n; }
 const lockedBtn=(n,chip,title,why)=>`<button class="lvbtn" disabled aria-label="${title}, locked. ${why}"><span class="lvl-chip">${chip}</span><b>${title}</b><small>${ic('lock',14).replace('class="px"','class="px lockico"')}${why}</small></button>`;
 function openLevelDone(){
+  if(!S.done||!modalKind) sfx('win');
   const p=prog(), stars=S.mode==='campaign'?(S.stars||(S.stars=earnStars())):0;
   if(S.mode==='campaign'){ if(!p.completed.includes(S.level)) p.completed.push(S.level); p.stars=p.stars||{}; p.stars[S.level]=Math.max(p.stars[S.level]||0,stars); }
   save();
@@ -1262,7 +1347,8 @@ on('click','#whTabs',e=>{const b=e.target.closest('[data-wh]'); if(b){S.selWh=+b
 on('click','#team',e=>{const b=e.target.closest('[data-role]'); if(b){S.role=b.dataset.role; bump('roleClicks'); const r=ROLES.find(r=>r.id===S.role); say(`${r.player}, you're the ${r.name}. Your job: ${r.steps.map(s=>STEPS.find(x=>x[0]===s)[1].toLowerCase()).join(' and ')}.`); refresh();}});
 on('click','#btnPause',()=>{S.paused=!S.paused; refresh();});
 on('click','#btnModes',()=>openModes());
-on('click','#btnVoice',()=>{S.voice=!S.voice; $('btnVoice').setAttribute('aria-pressed',S.voice); if(S.voice) speak(S.tip); else try{speechSynthesis.cancel()}catch(e){}});
+on('click','#btnSettings',()=>openSettings());
+on('click','#btnVoice',()=>{S.voice=!S.voice; if(modalKind==='settings') openSettings(); $('btnVoice').setAttribute('aria-pressed',S.voice); if(S.voice) speak(S.tip); else try{speechSynthesis.cancel()}catch(e){}});
 on('click','#btnSay',()=>speak(S.tip));
 on('click','#mClose',()=>closeModal());
 // big alert card when a disruption starts (or is fixed); it shrinks into the banner after a few seconds
@@ -1270,7 +1356,7 @@ let alertTimer=null;
 function showAlert(icon,title,hint,todo,good){
   const el=$('alert'); el.classList.toggle('good',!!good);
   el.innerHTML=`<div class="alert-icon">${ic(icon,64)}</div><div><b>${title}</b><p>${hint}</p>${todo?`<span class="alert-todo">${todo}</span>`:''}</div>`;
-  el.hidden=false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  el.hidden=false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); sfx(good?'good':'alert'); announce(title+'. '+hint);
   clearTimeout(alertTimer); alertTimer=setTimeout(()=>{ el.hidden=true; },good?2600:4200);
 }
 on('click','#alert',()=>{ $('alert').hidden=true; });
@@ -1279,6 +1365,7 @@ on('click','#scrim',e=>{ if(e.target===$('scrim')&&!lockedModal()) closeModal();
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&modalKind&&!lockedModal()) closeModal(); });
 on('click','#mBody',e=>{
   const t=e.target.closest('button'); if(!t||t.disabled) return; const d=t.dataset, sh=S.ship;
+  if(d.xs) return extraAction(d.xs,d,t);
   if(d.craft) craft(d.craft);
   else if(d.buy) buy(d.buy);
   else if(d.swh!=null){sh.wh=+d.swh; smartCargo(); renderShip();}
@@ -1631,7 +1718,12 @@ document.addEventListener('pointermove',e=>{ if(!live()) return; if(!onMap(e)){ 
   if(S.mode==='build') return bMove(e); const r=hit(e); hoverR=r; worldEl.style.cursor=r?'pointer':'default';
   if(r){ hoverEl.hidden=false; hoverEl.textContent=regionLabel(r); placeHover(e.clientX,e.clientY); } else hoverEl.hidden=true; });
 document.addEventListener('pointerdown',e=>{ if(!live()||!onMap(e)||S.mode!=='build') return; const t=bPick(e); if(!t) return; painting=true; lastPaint=t.join(','); bApply(t[0],t[1],false); });
-window.addEventListener('pointerup',()=>{painting=false;});
+window.addEventListener('pointerup',e=>{ painting=false;
+  if(!live()||e.pointerType==='mouse'||!onMap(e)||S.mode==='build') return; const r=hit(e); if(!r) return;
+  hoverEl.hidden=false; hoverEl.textContent=regionLabel(r); placeHover(e.clientX,e.clientY);
+  clearTimeout(touchHoverT); touchHoverT=setTimeout(()=>{ if(!hoverR) hoverEl.hidden=true; },2200); });
+let touchHoverT=null;
+document.addEventListener('contextmenu',e=>{ if(live()&&onMap(e)) e.preventDefault(); });
 document.addEventListener('click',e=>{ if(!live()||!onMap(e)||S.mode==='build') return; const r=hit(e); if(!r||S.paused) return;
   if(UNLOCK[r.id]&&locked(r.id)){ say(`That part of the map opens at Level ${UNLOCK[r.id]}.`); return; }
   if(ALL_RAW.includes(r.id)) gather(r.id);
@@ -1786,6 +1878,7 @@ function chalRules(){ const L=CHAL(), b=IND().b, r=[`Budget ${L.budget} coins`, 
   r.push(L.disrupt?'Disruptions are on':'No disruptions'); if(L.vol>1.2) r.push('Very jumpy prices');
   return r; }
 function openChallengeDone(){
+  sfx('win');
   const L=CHAL(), stars=S.cstars||(S.cstars=chalStars()), p=prog();
   p.cstars=p.cstars||{}; p.cstars[L.n]=Math.max(p.cstars[L.n]||0,stars); save();
   const nx=L.n<LAST_CHAL?CHALLENGES[L.n+1]:null;
@@ -1878,9 +1971,9 @@ function bArrive(t){
       if(B.ev) pts+=5;
     }
     S.coins+=coins; B.earned=(B.earned||0)+coins; S.waste+=w; B.score+=pts;
-    if(coins) floatAt(x+.5,y+.3,`+${coins} coins`,'#ffc83d');
+    if(coins){ floatAt(x+.5,y+.3,`+${coins} coins`,'#ffc83d'); sfx('coin'); }
     if(superFresh) floatAt(x+.5,y-.2,`Super fresh! +${superFresh*15}`,'#9ff59a');
-    if(w) floatAt(x+.5,y+.9,`${w} wasted`,'#ff8a95');
+    if(w){ floatAt(x+.5,y+.9,`${w} wasted`,'#ff8a95'); sfx('waste'); }
   }
 }
 // share of goods that made it to a shop instead of spoiling
@@ -1971,6 +2064,7 @@ function loseBEvent(){
   B.ev=null; refresh(); openGameOver();
 }
 function openGameOver(){
+  sfx('lose');
   if(S.over&&S.over.reason) return openChallengeOver();
   const o=S.over, B=S.B, b=IND().b, E=BEVENTS[o.type], O=EVOBJ[o.type];
   openModal('over',`<h3 id="mTitle">Your network broke down!</h3><p class="sub">${E.title} To fix it, you needed to <b>${O.text.charAt(0).toLowerCase()+O.text.slice(1)}</b>, but you ran out of time.</p>
@@ -2513,12 +2607,281 @@ function frame(now){
   try{ step(dt,now); }catch(err){ console.error(err); }
 }
 function step(dt,now){
-  if(!whoOpen){ if(S.mode==='build') tickBuild(dt); else tick(dt); }
+  document.body.classList.toggle('building',S.mode==='build');
+  const gdt=dt*(SET.speed||1);
+  if(!whoOpen){ if(S.mode==='build') tickBuild(gdt); else tick(gdt); }
+  musicTick();
   for(const f of floaters) f.age+=dt; while(floaters.length&&floaters[0].age>1.8) floaters.shift();
   for(const p of puffs) p.age+=dt; for(let i=puffs.length-1;i>=0;i--) if(puffs[i].age>1.4) puffs.splice(i,1);
   for(const c of confetti){ c.age+=dt; c.vy+=520*dt; c.x+=c.vx*dt; c.y+=c.vy*dt; } for(let i=confetti.length-1;i>=0;i--) if(confetti[i].age>2) confetti.splice(i,1);
   uiAcc+=dt; if(uiAcc>.25){ uiAcc=0; refresh(); }
   if(S.mode==='build') drawBuild(now/1000); else drawWorld(now/1000);
+}
+
+/* ---------- settings (kept on this device) ---------- */
+function saveSettings(){ try{ localStorage.setItem(SET_KEY,JSON.stringify(SET)); }catch(e){} }
+function applySettings(){
+  const b=document.body; b.classList.toggle('big',SET.text==='big'); b.classList.toggle('contrast',!!SET.contrast); b.classList.toggle('calm',!!SET.calm);
+  if(master) master.gain.value=SET.vol;
+  if(!SET.music) stopMusic();
+}
+function announce(text){ const el=$('announce'); if(!el) return; el.textContent=''; setTimeout(()=>{ el.textContent=text; },60); }
+const segBtns=(key,opts,label)=>`<div class="seg" role="group" aria-label="${label}">${opts.map(([v,t])=>`<button data-xs="set" data-k="${key}" data-v="${v}" aria-pressed="${String(SET[key])===String(v)}">${t}</button>`).join('')}</div>`;
+function openSettings(){
+  const p=prof(), code=progressCode(prog()), inst=installPrompt?`<button class="btn go" data-xs="install">Install SupplyCraft</button>`:'';
+  const off=offlineReady?'Ready: SupplyCraft will open and play without the internet on this device.':location.protocol.startsWith('http')?'Getting ready. Open the game once more while online and it will work offline.':'Offline play works when the game is opened from its website, not from a saved file.';
+  openModal('settings',`<h3 id="mTitle">Settings</h3><p class="sub">These settings are saved on this device and apply to every player here.</p>
+  <h4>Sound</h4><div class="setgrid">
+   <div class="setrow"><span>Sound effects<small>Clicks, coins, building pops and alerts.</small></span>${segBtns('sfx',[[true,'On'],[false,'Off']],'Sound effects')}</div>
+   <div class="setrow"><span>Music<small>A gentle tune while you play. It stops when the game is paused.</small></span>${segBtns('music',[[true,'On'],[false,'Off']],'Music')}</div>
+   <div class="setrow"><span>Volume</span>${segBtns('vol',[[.3,'Low'],[.6,'Medium'],[1,'High']],'Volume')}</div>
+   <div class="setrow"><span>Read Chainy's tips aloud<small>Uses your browser's voice. The Voice button does the same.</small></span><div class="seg" role="group" aria-label="Read tips aloud"><button data-xs="voice" data-v="1" aria-pressed="${!!S.voice}">On</button><button data-xs="voice" data-v="0" aria-pressed="${!S.voice}">Off</button></div></div>
+  </div>
+  <h4>Seeing, reading and timing</h4><div class="setgrid">
+   <div class="setrow"><span>Text size</span>${segBtns('text',[['normal','Normal'],['big','Large']],'Text size')}</div>
+   <div class="setrow"><span>High contrast<small>Brighter text and stronger outlines.</small></span>${segBtns('contrast',[[false,'Off'],[true,'On']],'High contrast')}</div>
+   <div class="setrow"><span>Reduce motion<small>Turns off bounces, flashes and pulsing hints.</small></span>${segBtns('calm',[[false,'Off'],[true,'On']],'Reduce motion')}</div>
+   <div class="setrow"><span>Game speed<small>Slower gives more time to think. Stars are still counted in game days.</small></span>${segBtns('speed',[[.6,'Slower'],[1,'Normal']],'Game speed')}</div>
+  </div>
+  <h4>Keyboard</h4><dl class="keys">
+   <dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Press the action with that number (press <kbd>1</kbd> again to gather the next material)</dd>
+   <dt><kbd>P</kbd></dt><dd>Pause or carry on</dd><dt><kbd>H</kbd></dt><dd>Hear Chainy's tip</dd>
+   <dt><kbd>M</kbd></dt><dd>Sound and music on or off</dd><dt><kbd>L</kbd></dt><dd>Levels and modes</dd>
+   <dt><kbd>Tab</kbd> <kbd>Enter</kbd></dt><dd>Move between buttons and press them</dd><dt><kbd>Esc</kbd></dt><dd>Close a window</dd></dl>
+  <h4>Play offline</h4><div class="setrow"><span>${off}<small>On an iPad or iPhone: tap Share, then Add to Home Screen.</small></span>${inst}</div>
+  <h4>Save code</h4><div class="setrow"><span>${p?`${esc(p.name)}'s save code`:'Your save code (playing as a guest)'}<small>Type it on another device under "Who's playing?" → "Use a save code" to bring your unlocked levels and stars. A level you are in the middle of starts fresh.</small></span></div>
+  ${codeBox(code)}
+  <h4>Teachers and parents</h4><div class="setrow"><span>Teacher mode<small>Lesson guide, class progress on this device, and level unlocking.</small></span><button class="btn" data-xs="teacher">Open teacher mode</button></div>`);
+}
+function setSetting(k,v){
+  SET[k]=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v; saveSettings(); applySettings();
+  if(k==='sfx'&&SET.sfx){ unlockAudio(); sfx('good'); }
+  if(k==='music'&&SET.music) unlockAudio();
+  if(k==='vol') sfx('coin');
+  if(modalKind==='teacher') openTeacher(); else openSettings();
+}
+
+/* ---------- sound effects and music (made in the browser, nothing downloaded) ---------- */
+let AC=null, master=null, sfxBus=null, musicBus=null;
+const lastSfx={};
+function unlockAudio(){
+  if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+    try{ AC=new C(); master=AC.createGain(); master.gain.value=SET.vol; master.connect(AC.destination);
+      sfxBus=AC.createGain(); sfxBus.gain.value=.5; sfxBus.connect(master);
+      musicBus=AC.createGain(); musicBus.gain.value=.16; const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1800; musicBus.connect(lp); lp.connect(master);
+    }catch(e){ AC=null; return; } }
+  if(AC.state==='suspended') AC.resume().catch(()=>{});
+}
+document.addEventListener('pointerdown',()=>{ if(live()) unlockAudio(); },true);
+document.addEventListener('keydown',()=>{ if(live()) unlockAudio(); },true);
+function tone(f,at,dur,type,vol,f2,bus){
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,at); if(f2) o.frequency.exponentialRampToValueAtTime(f2,at+dur);
+  g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(vol,at+.01); g.gain.exponentialRampToValueAtTime(.0008,at+dur);
+  o.connect(g); g.connect(bus||sfxBus); o.start(at); o.stop(at+dur+.05);
+}
+const SFX={
+  click:t=>tone(1250,t,.03,'square',.06),
+  gather:t=>tone(620,t,.09,'triangle',.5,940),
+  pop:t=>{ tone(500,t,.08,'sine',.5,1100); tone(1500,t+.05,.05,'triangle',.15); },
+  store:t=>{ tone(220,t,.12,'sine',.6,140); tone(440,t,.05,'triangle',.12); },
+  ship:t=>{ tone(180,t,.22,'sawtooth',.12,420); tone(330,t+.08,.15,'triangle',.2,520); },
+  coin:t=>{ tone(988,t,.07,'square',.18); tone(1319,t+.07,.16,'square',.18); },
+  waste:t=>tone(330,t,.25,'triangle',.35,190),
+  buy:t=>[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.06,.14,'triangle',.35)),
+  alert:t=>{ tone(392,t,.16,'square',.16); tone(311,t+.2,.22,'square',.16); },
+  good:t=>{ tone(523,t,.1,'triangle',.35); tone(784,t+.1,.18,'triangle',.35); },
+  win:t=>{ [523,659,784,1047].forEach((f,i)=>tone(f,t+i*.12,.22,'triangle',.4)); [523,659,784].forEach(f=>tone(f,t+.5,.7,'sine',.22)); },
+  lose:t=>[392,349,294].forEach((f,i)=>tone(f,t+i*.22,.3,'triangle',.35)),
+  locked:t=>tone(180,t,.12,'square',.12,150)
+};
+const SFX_GAP={click:.04,coin:.12,pop:.08,gather:.05,waste:.2};
+function sfx(name){
+  if(!SET.sfx||!AC||AC.state!=='running'||!SFX[name]) return;
+  const t=AC.currentTime; if(lastSfx[name]!=null&&t-lastSfx[name]<(SFX_GAP[name]||.06)) return; lastSfx[name]=t;
+  try{ SFX[name](t+.005); }catch(e){}
+}
+document.addEventListener('click',e=>{ if(!live()) return; const b=e.target.closest&&e.target.closest('button'); if(b&&!b.disabled&&!b.closest('#actions')) sfx('click'); },true);
+// music: a soft four-chord loop with a wandering pentatonic tune, scheduled a little ahead of time
+const CHORDS=[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]], PENTA=[0,2,4,7,9,12,14,16];
+let musicOn=false, mNext=0, mStep=0, mNote=3;
+const midi=n=>440*Math.pow(2,(n-69)/12);
+function stopMusic(){ musicOn=false; }
+function musicTick(){
+  const want=SET.music&&AC&&AC.state==='running'&&!document.hidden&&!(S&&S.paused);
+  if(!want){ musicOn=false; return; }
+  if(!musicOn){ musicOn=true; mNext=AC.currentTime+.1; }
+  const beat=60/92/2;
+  while(mNext<AC.currentTime+.25){
+    const bar=Math.floor(mStep/8)%4, ch=CHORDS[bar], i=mStep%8;
+    if(i===0||i===4) tone(midi(ch[0]-12),mNext,beat*3.5,'sine',.5,null,musicBus);
+    if(i%2===0) tone(midi(ch[1+(i/2)%3]),mNext,beat*1.8,'triangle',.18,null,musicBus);
+    if(Math.random()<.62){ mNote=Math.max(0,Math.min(PENTA.length-1,mNote+[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)]));
+      tone(midi(60+PENTA[mNote]),mNext,beat*1.6,'triangle',.28,null,musicBus); }
+    mNext+=beat; mStep++;
+  }
+}
+
+/* ---------- keyboard play ---------- */
+let keyCycle=0;
+document.addEventListener('keydown',e=>{
+  if(!live()||e.ctrlKey||e.metaKey||e.altKey) return;
+  const tag=(e.target.tagName||'').toLowerCase(); if(tag==='input'||tag==='textarea'||tag==='select') return;
+  if(whoOpen) return;
+  if(modalKind){ if(e.key==='Tab') trapTab(e); return; }
+  const k=e.key.toLowerCase();
+  if(/^[1-9]$/.test(k)){
+    const tiles=[...document.querySelectorAll('#actions .act')].filter(b=>!b.disabled&&b.offsetParent);
+    let match=tiles.filter(b=>{ const n=b.querySelector('.stepn'); return n&&n.textContent.trim()===k; });
+    if(!match.length&&!tiles.some(b=>b.querySelector('.stepn'))) match=tiles[+k-1]?[tiles[+k-1]]:[];
+    if(!match.length) return; e.preventDefault();
+    const b=match.length>1?match[(keyCycle++)%match.length]:match[0]; b.click(); return; }
+  if(k==='p'||(k===' '&&tag!=='button')){ e.preventDefault(); $('btnPause').click(); announce(S.paused?'Paused':'Playing'); }
+  else if(k==='h') $('btnSay').click();
+  else if(k==='m'){ const on=!(SET.sfx||SET.music); SET.sfx=on; if(!on) SET.music=false; saveSettings(); applySettings(); announce(on?'Sound on':'Sound and music off'); }
+  else if(k==='l') openModes();
+});
+function trapTab(e){
+  const m=document.querySelector('#scrim .modal'); if(!m) return;
+  const f=[...m.querySelectorAll('button:not([disabled]),input,[href],[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent);
+  if(!f.length) return; const first=f[0], last=f[f.length-1];
+  if(e.shiftKey&&(document.activeElement===first||document.activeElement===m)){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+}
+
+/* ---------- save codes: unlocked levels and stars as a short code to type on another device ---------- */
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function progressCode(p){
+  let v=1n; const put=(val,bits)=>{ v=(v<<BigInt(bits))|BigInt(val); };
+  put(Math.max(0,AVATARS.indexOf(p.avatar||'wheat')),4);
+  for(let n=1;n<=10;n++) put((p.completed||[]).includes(n)?1:0,1);
+  for(let n=1;n<=10;n++) put(Math.min(3,(p.stars&&p.stars[n])||0),2);
+  for(let n=1;n<=9;n++) put(Math.min(3,(p.cstars&&p.cstars[n])||0),2);
+  put(p.guideOn===false?0:1,1);
+  const body=v&((1n<<56n)-1n); put(codeCheck(body),9);
+  let out=''; for(let i=0;i<13;i++){ out=B32[Number(v&31n)]+out; v>>=5n; }
+  return out.slice(0,4)+'-'+out.slice(4,8)+'-'+out.slice(8);
+}
+function codeCheck(body){ let h=0x1f3; for(let i=0;i<7;i++){ h=(h*31+Number((body>>BigInt(i*8))&255n))%509; } return h; }
+function readCode(str){
+  const clean=String(str).toUpperCase().replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+  if(clean.length!==13||[...clean].some(c=>!B32.includes(c))) return null;
+  let v=0n; for(const c of clean) v=(v<<5n)|BigInt(B32.indexOf(c));
+  const chk=Number(v&511n); v>>=9n; const body=v&((1n<<56n)-1n);
+  if(codeCheck(body)!==chk) return null;
+  const take=bits=>{ const x=Number(v&((1n<<BigInt(bits))-1n)); v>>=BigInt(bits); return x; };
+  const guideOn=take(1)===1, cstars={}, stars={}, completed=[];
+  for(let n=9;n>=1;n--){ const c=take(2); if(c) cstars[n]=c; }
+  for(let n=10;n>=1;n--){ const c=take(2); if(c) stars[n]=c; }
+  for(let n=10;n>=1;n--) if(take(1)) completed.unshift(n);
+  const avatar=AVATARS[take(4)]||'wheat'; if(v!==1n) return null;
+  return {avatar,completed,stars,cstars,guideOn};
+}
+const codeBox=code=>`<div class="codebox"><code aria-label="Save code ${code.split('').join(' ')}">${code}</code><button class="btn" data-copy="${code}" data-xs="copy">Copy</button></div>`;
+function codePanel(name,code,closeAttr){
+  return `<div class="newp"><h4>${esc(name)}'s save code</h4>${codeBox(code)}<p class="fine" style="margin:0">Write it down, or copy it into a message to yourself. On another device, choose "Use a save code" and type it in. Unlocked levels and stars come with it; a level in the middle of being played starts fresh.</p><div class="qbtns" style="margin-top:8px"><button class="btn" ${closeAttr}>Done</button></div></div>`;
+}
+function importForm(){
+  return `<form class="newp" id="codeForm" novalidate><h4>Use a save code</h4><label for="codeIn">Save code</label><input class="field code" id="codeIn" maxlength="20" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXXX">
+    <label for="codeName">Your name</label><input class="field" id="codeName" maxlength="16" autocomplete="off" placeholder="Type your first name">
+    ${whoState.err?`<p class="err" role="alert">${whoState.err}</p>`:''}
+    <div class="qbtns"><button class="btn go" type="submit">Bring my progress</button><button class="btn" type="button" data-pimportclose>Cancel</button></div></form>`;
+}
+function useSaveCode(){
+  const code=$('codeIn').value, name=$('codeName').value.trim().replace(/\s+/g,' ').slice(0,16), data=readCode(code);
+  if(!data){ whoState.err="That code doesn't look right. Check each letter and number, then try again."; renderWho(); $('codeIn').value=code; $('codeName').value=name; return; }
+  if(!name){ whoState.err='Type your name too.'; renderWho(); $('codeIn').value=code; $('codeName').focus(); return; }
+  const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  saveData.profiles[id]={id,name,avatar:data.avatar,created:Date.now(),lastPlayed:Date.now(),completed:data.completed,stars:data.stars,cstars:data.cstars,slots:{},current:null,guideOn:data.guideOn};
+  writeStore(); sfx('win'); selectProfile(id);
+}
+function copyText(text,btn){
+  const done=()=>{ btn.textContent='Copied!'; setTimeout(()=>{ if(btn.isConnected) btn.textContent='Copy'; },1500); };
+  try{ navigator.clipboard.writeText(text).then(done,()=>{}); }catch(e){}
+}
+
+/* ---------- teacher mode ---------- */
+const LESSONS={
+  L1:['Gather wheat, bake bread and deliver it to one village.','Where does the bread in your kitchen come from? Name every step.','Every product starts as a raw material from a farm, forest or mine.'],
+  L2:['Collect wheat, wood and ore, and make bread, chairs and toolboxes.','Why does a factory need many different materials at the right time?','Car and phone makers buy parts from hundreds of suppliers.'],
+  L3:['Choose which of two warehouses to fill and ship from.','Why might a shop keep goods in more than one place?','Supermarkets use regional warehouses so shelves refill quickly.'],
+  L4:['Send goods by road or by river boat.','When is a slow, cheap route better than a fast, costly one?','Ships, trains, trucks and planes each carry goods differently.'],
+  L5:['Share scarce goods between two villages.','If there is not enough for everyone, who should get goods first, and why?','After storms, aid groups decide which areas get supplies first.'],
+  L6:['Cope with broken bridges, breakdowns and storms.','What backup plan does your school or family have when something breaks?','Companies keep spare stock and second suppliers for emergencies.'],
+  L7:['Plan ahead for seasons when villages want more.','What do shops sell more of in winter or before holidays?','Toy shops order months before the holidays based on forecasts.'],
+  L8:['Reach the goal while running costs eat into coins.','Is the fastest way always the best way when money is tight?','Delivery firms plan routes to save fuel and money.'],
+  L9:['Get fresh food to villages before it spoils.','Which foods in your fridge must stay cold, and why?','Fridges in trucks and stores form a cold chain from farm to shop.'],
+  L10:['Run every part of the network at once.','Which part of your chain was hardest to keep going?','Real supply chains link thousands of steps around the world.'],
+  C1:['Design a bakery network on a budget.','How did you decide where to put each building?','Planners choose sites near materials, roads and customers.'],
+  C2:['Get cheese to two fixed towns with only two dairy farms.','What happens when demand is bigger than supply?','Farm limits and weather can make food scarce and prices rise.'],
+  C3:['Bridge a river to sell fish before it spoils.','Is it worth paying extra for a shorter route?','Bridges, tunnels and ports cut travel time for goods.'],
+  C4:['Sell flowers when prices are high around Valentine\'s Day.','Why do flower prices change so much in one week?','Growers time their harvests for big holidays.'],
+  C5:['Run a juice business and keep running costs low.','What costs does a lemonade stand have besides lemons?','Profit is what is left after every cost is paid.'],
+  C6:['Find a route through rocks to keep a workshop busy.','How do mountains or rivers change where roads go?','Geography shapes trade routes all over the world.'],
+  C7:['Sell clothes when prices swing, with only two mills.','Why do fashion items go out of style and get cheaper?','Clothing makers try to predict trends a season ahead.'],
+  C8:['Build an electronics network that survives frequent disruptions.','What would you do if your main supplier closed for a week?','A shortage of one tiny chip can stop car factories.'],
+  C9:['Stock up before holiday rushes with only one toy factory.','Why build up stock before a busy season?','Stores fill warehouses with toys long before December.']
+};
+let teacherOK=false, gateQ=null;
+function openTeacherGate(){
+  if(teacherOK) return openTeacher();
+  const a=11+Math.floor(Math.random()*8), b=12+Math.floor(Math.random()*7); gateQ=a*b;
+  openModal('gate',`<h3 id="mTitle">For grown-ups</h3><p class="sub">Teacher mode can unlock every level. To open it, answer this:</p>
+   <form id="gateForm" novalidate><label for="gateIn">What is ${a} × ${b}?</label><input class="field" id="gateIn" inputmode="numeric" autocomplete="off" style="max-width:160px">
+   <p class="err" id="gateErr" role="alert" hidden>Not quite. Try again.</p><div class="qbtns" style="margin-top:10px"><button class="btn go" type="submit">Open teacher mode</button><button class="btn" type="button" data-xs="settings">Back</button></div></form>`);
+  setTimeout(()=>{ try{ $('gateIn').focus(); }catch(e){} },30);
+}
+function checkGate(){ if(+$('gateIn').value===gateQ){ teacherOK=true; openTeacher(); } else { $('gateErr').hidden=false; $('gateIn').select(); sfx('locked'); } }
+function classRows(){
+  const list=Object.values(saveData.profiles).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!list.length) return '<p class="fine">No players are saved on this device yet.</p>';
+  const st=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+  return `<div style="overflow-x:auto"><table class="progress"><thead><tr><th>Player</th><th>Levels passed</th><th>Level stars</th><th>Challenges passed</th><th>Last played</th></tr></thead><tbody>`+
+    list.map(p=>`<tr><td>${esc(p.name)}</td><td>${(p.completed||[]).length} of ${LAST_LEVEL}</td><td>${st(p.stars)} of ${LAST_LEVEL*3}</td><td>${Object.values(p.cstars||{}).filter(Boolean).length} of ${LAST_CHAL}</td><td>${ago(p.lastPlayed).replace('played ','')}</td></tr>`).join('')+`</tbody></table></div>`;
+}
+function lessonCards(){
+  const card=(id,chip,title,concept)=>{ const [d,q,r]=LESSONS[id]; return `<div class="lesson"><b>${chip} · ${title}</b><p><i>Idea:</i> ${concept}</p><p><i>Children:</i> ${d}</p><p><i>Ask:</i> ${q}</p><p><i>Real world:</i> ${r}</p></div>`; };
+  return `<h4>Campaign levels</h4><div class="lessons">`+LEVELS.slice(1).map(L=>card('L'+L.n,'Level '+L.n,L.title,L.concept)).join('')+`</div>
+    <h4>Creative challenges</h4><div class="lessons">`+CHALLENGES.slice(1).map(L=>card('C'+L.n,'Challenge '+L.n,L.title,INDUSTRIES[L.ind].name)).join('')+`</div>`;
+}
+function openTeacher(){
+  openModal('teacher',`<h3 id="mTitle">Teacher mode</h3><p class="sub">For teachers and parents. Everything here stays on this device: nothing is sent anywhere.</p>
+   <h4>Class progress on this device</h4>${classRows()}
+   <h4>Controls</h4><div class="setgrid">
+    <div class="setrow"><span>Unlock every level and challenge<small>Useful for demonstrations or to jump to a lesson. Turn it off to bring back the normal order.</small></span>${segBtns('unlockAll',[[false,'Off'],[true,'On']],'Unlock everything')}</div>
+    <div class="setrow"><span>Game speed<small>Slower suits younger players and discussion while playing.</small></span>${segBtns('speed',[[.6,'Slower'],[1,'Normal']],'Game speed')}</div>
+   </div>
+   <h4>Lesson guide</h4><p class="fine">Each level and challenge teaches one supply chain idea. Pause the game and use the question to start a discussion.</p>${lessonCards()}
+   <div class="summary"><p>Print or save as PDF<small>The lesson guide and the class progress table.</small></p><span class="hud-btns"><button class="btn" data-xs="settings">Back to settings</button><button class="btn go" data-xs="print">Print</button></span></div>`);
+}
+function printTeacher(){
+  const st=o=>Object.values(o||{}).reduce((a,b)=>a+b,0), list=Object.values(saveData.profiles).sort((a,b)=>a.name.localeCompare(b.name));
+  const ls=(id,chip,title,concept)=>{ const [d,q,r]=LESSONS[id]; return `<div class="ls"><b>${chip}: ${title}</b> (${concept})<p>Children: ${d}</p><p>Ask: ${q}</p><p>Real world: ${r}</p></div>`; };
+  $('printSheet').innerHTML=`<h1>SupplyCraft lesson guide</h1><p>A supply chain game for kids aged 8 and above · supplycraft.pages.dev · printed ${new Date().toLocaleDateString()}</p>
+   <h2>Class progress on this device</h2>${list.length?`<table><tr><th>Player</th><th>Levels passed</th><th>Level stars</th><th>Challenges passed</th></tr>${list.map(p=>`<tr><td>${esc(p.name)}</td><td>${(p.completed||[]).length} of ${LAST_LEVEL}</td><td>${st(p.stars)} of ${LAST_LEVEL*3}</td><td>${Object.values(p.cstars||{}).filter(Boolean).length} of ${LAST_CHAL}</td></tr>`).join('')}</table>`:'<p>No players saved on this device.</p>'}
+   <h2>Campaign levels</h2>${LEVELS.slice(1).map(L=>ls('L'+L.n,'Level '+L.n,L.title,L.concept)).join('')}
+   <h2>Creative challenges</h2>${CHALLENGES.slice(1).map(L=>ls('C'+L.n,'Challenge '+L.n,L.title,INDUSTRIES[L.ind].name)).join('')}
+   <p>© 2026 Kshitij Gupta. Open source under the Apache License 2.0.</p>`;
+  window.print();
+}
+
+/* ---------- buttons inside the new windows ---------- */
+function extraAction(a,d,t){
+  if(a==='set') setSetting(d.k,d.v);
+  else if(a==='voice'){ S.voice=d.v==='1'; $('btnVoice').setAttribute('aria-pressed',S.voice); if(S.voice) speak(S.tip); else try{speechSynthesis.cancel()}catch(e){} openSettings(); }
+  else if(a==='teacher') openTeacherGate();
+  else if(a==='settings') openSettings();
+  else if(a==='print') printTeacher();
+  else if(a==='copy') copyText(d.copy,t);
+  else if(a==='install'&&installPrompt){ installPrompt.prompt(); installPrompt.userChoice.finally(()=>{ installPrompt=null; if(modalKind==='settings') openSettings(); }); }
+}
+
+/* ---------- offline play: a service worker keeps a copy of the game on the device ---------- */
+let installPrompt=null, offlineReady=false;
+function registerOffline(){
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installPrompt=e; });
+  if(!('serviceWorker' in navigator)||!location.protocol.startsWith('http')) return;
+  try{ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{ offlineReady=true; }).catch(()=>{}); }catch(e){}
 }
 /* ---------- players & saving (stored on this device only) ---------- */
 const STORE_KEY='supplycraft.players.v1';
@@ -2568,6 +2931,7 @@ function updatePlayerChip(){ const p=prof(); $('playerName').textContent=p?p.nam
 function selectProfile(id){
   save(); PID=id; saveData.last=id; const p=prof(); guideOn=p.guideOn!==false; lastSig={};
   if(p.current&&loadSlot(p.current)) say(`Welcome back, ${p.name}! ${resumeLine()}`,null,true);
+  else if(p.completed.length){ newGame('campaign',lastOpenLevel()); say(`Welcome, ${p.name}! Let's carry on at Level ${S.level}: ${LEVELS[S.level].title}.`,null,true); }
   else { newGame('campaign',1); say(`Hi ${p.name}! I’m Chainy. Tap the wheat field to gather wheat, then bake bread at the factory.`,null,true); }
   playing=true; save(); updatePlayerChip(); closeWho();
 }
@@ -2588,18 +2952,21 @@ function resetEverything(){
   say('Everything has been reset. Create a new player to start again!',null,true);
 }
 function openWho(){ if(modalKind) closeModal(); save(); whoOpen=true; const n=Object.keys(saveData.profiles).length;
-  whoState={adding:!n,confirm:null,avatar:AVATARS[n%AVATARS.length]}; renderWho(); $('who').hidden=false; }
+  whoState={adding:!n,confirm:null,avatar:AVATARS[n%AVATARS.length],code:null,importing:false,err:''}; renderWho(); $('who').hidden=false; }
 function closeWho(){ whoOpen=false; $('who').hidden=true; refresh(); }
 function renderWho(){
   const list=Object.values(saveData.profiles).sort((a,b)=>b.lastPlayed-a.lastPlayed);
   let h=`<h3 id="whoTitle">Who's playing?</h3><p class="sub">${list.length?'Pick your name to carry on right where you left off.':'Make a player so the game remembers where you got to.'}</p>`;
   if(list.length) h+=`<div class="players">`+list.map(p=>whoState.confirm===p.id
     ?`<div class="player"><b>Delete ${esc(p.name)}?</b><small class="fine" style="margin:0">All of ${esc(p.name)}'s progress on this device will be erased. This can't be undone.</small><div class="qbtns"><button class="btn" data-pno>Keep</button><button class="btn danger" data-pyes="${p.id}">Delete</button></div></div>`
-    :`<div class="player${p.id===saveData.last?' last':''}"><button class="pick" data-pick="${p.id}">${ic(p.avatar,52)}<b>${esc(p.name)}</b><small>${profSummary(p)}</small><span class="go">${p.id===saveData.last?'Continue':'Play'}</span></button><button class="qlink pdel" data-pdel="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')+`</div>`;
+    :`<div class="player${p.id===saveData.last?' last':''}"><button class="pick" data-pick="${p.id}">${ic(p.avatar,52)}<b>${esc(p.name)}</b><small>${profSummary(p)}</small><span class="go">${p.id===saveData.last?'Continue':'Play'}</span></button><span class="pacts"><button class="qlink" data-pcode="${p.id}" aria-label="Save code for ${esc(p.name)}">Save code</button><button class="qlink pdel" data-pdel="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button></span></div>`).join('')+`</div>`;
+  if(whoState.code&&saveData.profiles[whoState.code]){ const p=saveData.profiles[whoState.code]; h+=codePanel(p.name,progressCode(p),'data-pcodeclose'); }
+  if(whoState.importing) h+=importForm();
   if(whoState.adding) h+=`<form class="newp" id="newPlayer" novalidate><h4>New player</h4><label for="newName">Your name</label><input class="field" id="newName" maxlength="16" autocomplete="off" placeholder="Type your first name">
     <span class="lab">Pick a badge</span><div class="avatars">${AVATARS.map(a=>`<button type="button" data-av="${a}" aria-pressed="${whoState.avatar===a}" aria-label="${ITEMS[a]?ITEMS[a].name:a} badge">${ic(a,30)}</button>`).join('')}</div>
     <div class="qbtns"><button class="btn go" type="submit">Start playing</button>${list.length?'<button class="btn" type="button" data-pcancel>Cancel</button>':''}</div></form>`;
   else h+=`<div class="qbtns" style="margin-top:14px"><button class="btn warn" data-padd>+ New player</button>${playing?'<button class="btn" data-pback>Back to the game</button>':''}</div>`;
+  if(!whoState.importing) h+=`<p class="fine">Playing on a new device? <button class="qlink" data-pimport style="margin:0">Use a save code</button></p>`;
   h+=`<p class="fine">${canSave?'SupplyCraft collects no personal data. Progress is saved only in this browser on this device. No account or email needed.':'This browser is blocking saving, so progress resets when the page closes.'} <button class="qlink" data-pguest style="margin:0">Play without saving</button></p>`;
   if(Object.keys(saveData.profiles).length) h+=whoState.reset
     ?`<div class="newp resetbox"><b>Reset everything?</b><p class="fine" style="margin:0">This erases all ${Object.keys(saveData.profiles).length} player${Object.keys(saveData.profiles).length>1?'s':''} and every saved level, challenge, network and star on this device. It can't be undone.</p>
@@ -2622,7 +2989,14 @@ on('click','#who',e=>{ const t=e.target.closest('button'); if(!t) return; const 
   else if(d.reset!=null){ whoState.reset=true; whoState.adding=false; renderWho(); }
   else if(d.rno!=null){ whoState.reset=false; renderWho(); }
   else if(d.ryes!=null) resetEverything();
+  else if(d.pcode){ whoState.code=whoState.code===d.pcode?null:d.pcode; whoState.importing=false; renderWho(); }
+  else if(d.pcodeclose!=null){ whoState.code=null; renderWho(); }
+  else if(d.pimport!=null){ whoState.importing=true; whoState.adding=false; whoState.code=null; whoState.err=''; renderWho(); setTimeout(()=>{ try{ $('codeIn').focus(); }catch(e){} },30); }
+  else if(d.pimportclose!=null){ whoState.importing=false; whoState.err=''; renderWho(); }
+  else if(d.copy){ copyText(d.copy,t); }
   else if(d.av){ whoState.avatar=d.av; document.querySelectorAll('#who [data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===d.av)); } });
+document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='codeForm') return; e.preventDefault(); useSaveCode(); });
+document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='gateForm') return; e.preventDefault(); checkGate(); });
 document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='newPlayer') return; e.preventDefault();
   const inp=$('newName'), name=inp.value.trim().replace(/\s+/g,' ').slice(0,16);
   if(!name){ inp.placeholder='Type your name first'; inp.focus(); return; }
@@ -2633,6 +3007,8 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden&&live()) s
 
 function start(){
   window.__supplycraft=INSTANCE;
+  applySettings();
+  registerOffline();
   readStore();
   newGame('campaign',1);
   updatePlayerChip();

@@ -14,10 +14,18 @@ A Block-Building Supply Chain Game for Kids Aged 8 and Above
 - **Guide:** step-by-step goals, "Tap here" highlights, map arrows and Chainy tips walk players through what to do next.
 - **Player profiles:** each player picks a name and badge, and the game resumes where they left off. Progress is saved in the browser on that device only; no account or email is collected. A "Reset everything" button on the player screen erases all players and saved progress on that device.
 - **Layout:** the map fills the screen; the side panels slide out from tabs on hover and can be pinned open.
+- **Sound and music:** sound effects for gathering, building, deliveries, upgrades, alerts and finishing a level, plus an optional gentle music loop. Everything is made in the browser with the Web Audio API, so no sound files are downloaded. Both can be switched off in Settings.
+- **Tablets and touch screens:** bigger buttons and action tiles on touch screens, tapping the map shows the same labels a mouse shows on hover, side panels open by tapping their tabs, and in Creative a finger can paint roads without scrolling the page.
+- **Offline play:** on the website, a service worker (`sw.js`) keeps a copy of the game on the device, so it opens and plays without the internet once it has been loaded. The game can also be installed to a home screen (`manifest.webmanifest`).
+- **Accessibility:** a Settings window with large text, high contrast, reduced motion and a slower game speed; Chainy's tips can be read aloud; and the game can be played from the keyboard (number keys press the action tiles, P pauses, H reads the tip, M mutes, L opens Levels, Esc closes windows). Windows keep keyboard focus inside them and return it when they close.
+- **Save codes:** each player has a short code (like `67G7-7005-G000F`) that holds their unlocked levels, stars and badge. Typing it on another device under "Who's playing?" then "Use a save code" brings that progress across, with no account. A level in the middle of being played starts fresh.
+- **Teacher mode:** behind a simple grown-ups question in Settings: a lesson guide with the idea, a discussion question and a real-world link for every level and challenge, a progress table for all players on the device, a switch to unlock every level for demonstrations, and a printable version. Nothing leaves the device.
 
 ## Files
 
 - `index.html`: the game prototype
+- `sw.js` and `manifest.webmanifest`: offline play and installing to a home screen
+- `build-site.sh`: builds the website (see below)
 - `SupplyCraft Game Design Draft.docx`: game design document
 - `SupplyCraft Pitch Deck.pptx`: pitch deck
 
@@ -25,7 +33,7 @@ A Block-Building Supply Chain Game for Kids Aged 8 and Above
 
 The game is live at https://supplycraft.pages.dev, hosted on Cloudflare Pages. Every push to `main` updates it within a couple of minutes.
 
-Cloudflare copies only the game and its licence files into the website (build command `mkdir -p dist && cp index.html LICENSE NOTICE FONTS-OFL.txt dist/`, output folder `dist`). The design document, pitch deck and other files stay in the repo but are not part of the website. To put a new file on the website, add it to that build command in the Cloudflare project settings.
+Cloudflare runs `sh build-site.sh` (output folder `dist`), which copies only the game, its offline and icon files, and its licence files into the website. The design document, pitch deck and other files stay in the repo but are not part of the website. To put a new file on the website, add it to `build-site.sh`.
 
 The game's two fonts, Lilita One and Nunito, are embedded inside `index.html`, so it loads nothing from other servers. They are licensed under the SIL Open Font License; see [FONTS-OFL.txt](FONTS-OFL.txt).
 
