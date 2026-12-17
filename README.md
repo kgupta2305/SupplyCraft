@@ -29,6 +29,10 @@ Cloudflare copies only the game and its licence files into the website (build co
 
 The game's two fonts, Lilita One and Nunito, are embedded inside `index.html`, so it loads nothing from other servers. They are licensed under the SIL Open Font License; see [FONTS-OFL.txt](FONTS-OFL.txt).
 
+## Privacy
+
+SupplyCraft collects no personal data. There are no accounts, ads, analytics or trackers, and the game loads nothing from other servers. A player's name and progress are saved only in that browser on that device (local storage), and can be erased from the "Who's playing?" screen with "Reset everything". Like any website host, Cloudflare Pages processes basic request data, such as IP addresses, to deliver the page.
+
 ## Licence
 
 © 2026 Kshitij Gupta. SupplyCraft is open source under the [Apache License 2.0](LICENSE). This covers the game, its code, artwork, levels and documents.
