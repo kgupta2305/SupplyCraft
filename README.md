@@ -44,3 +44,5 @@ You can use, copy, change and share it, including commercially, as long as you:
 - keep the credit from the NOTICE file: **"Based on SupplyCraft by Kshitij Gupta"**.
 
 The licence does not cover the name "SupplyCraft". Please give modified versions their own name.
+
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
