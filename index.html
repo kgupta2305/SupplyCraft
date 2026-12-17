@@ -1,5 +1,6 @@
 <meta charset="utf-8">
 <title>SupplyCraft</title>
+<!-- SupplyCraft © 2026 Kshitij Gupta. All rights reserved. No part of this game may be copied, modified or distributed without written permission. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap">
@@ -2584,6 +2585,7 @@ function renderWho(){
     ?`<div class="newp resetbox"><b>Reset everything?</b><p class="fine" style="margin:0">This erases all ${Object.keys(saveData.profiles).length} player${Object.keys(saveData.profiles).length>1?'s':''} and every saved level, challenge, network and star on this device. It can't be undone.</p>
       <div class="qbtns"><button class="btn" data-rno>Keep everything</button><button class="btn danger" data-ryes>Erase all players and progress</button></div></div>`
     :`<div class="qbtns" style="margin-top:10px"><button class="qlink" data-reset style="margin:0">Reset everything</button></div>`;
+  h+=`<p class="fine" style="margin-top:14px; font-size:11px; color:var(--ink3)">© 2026 Kshitij Gupta. All rights reserved.</p>`;
   $('whoBody').innerHTML=h;
   if(whoState.adding) setTimeout(()=>{ try{ $('newName').focus(); }catch(e){} },30);
 }

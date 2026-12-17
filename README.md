@@ -1,5 +1,5 @@
 # SupplyCraft
-A Minecraft-Style Supply Chain Game for Kids Aged 8 and Above
+A Block-Building Supply Chain Game for Kids Aged 8 and Above
 
 ## Playable prototype
 
@@ -20,3 +20,9 @@ A Minecraft-Style Supply Chain Game for Kids Aged 8 and Above
 - `index.html`: the game prototype
 - `SupplyCraft Game Design Draft.docx`: game design document
 - `SupplyCraft Pitch Deck.pptx`: pitch deck
+
+## Copyright
+
+© 2026 Kshitij Gupta. All rights reserved.
+
+The SupplyCraft game, its code, artwork, characters, levels and documents may not be copied, modified or distributed without written permission.
