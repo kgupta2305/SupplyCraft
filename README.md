@@ -21,6 +21,14 @@ A Block-Building Supply Chain Game for Kids Aged 8 and Above
 - `SupplyCraft Game Design Draft.docx`: game design document
 - `SupplyCraft Pitch Deck.pptx`: pitch deck
 
+## Website
+
+The game is live at https://supplycraft.pages.dev, hosted on Cloudflare Pages. Every push to `main` updates it within a couple of minutes.
+
+Cloudflare copies only the game and its licence files into the website (build command `mkdir -p dist && cp index.html LICENSE NOTICE FONTS-OFL.txt dist/`, output folder `dist`). The design document, pitch deck and other files stay in the repo but are not part of the website. To put a new file on the website, add it to that build command in the Cloudflare project settings.
+
+The game's two fonts, Lilita One and Nunito, are embedded inside `index.html`, so it loads nothing from other servers. They are licensed under the SIL Open Font License; see [FONTS-OFL.txt](FONTS-OFL.txt).
+
 ## Licence
 
 © 2026 Kshitij Gupta. SupplyCraft is open source under the [Apache License 2.0](LICENSE). This covers the game, its code, artwork, levels and documents.
