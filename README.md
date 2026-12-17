@@ -1,5 +1,5 @@
 # SupplyCraft
-A Minecraft-Style Supply Chain Game for Kids Ages 8-10
+A Minecraft-Style Supply Chain Game for Kids Aged 8 and Above
 
 ## Playable prototype
 
