@@ -414,6 +414,10 @@ kbd{display:inline-block; min-width:22px; text-align:center; background:var(--ed
 .clsform .field{max-width:120px}
 .evband{display:flex; gap:10px; align-items:center; background:var(--edge); color:var(--ink); border-radius:6px; padding:8px 10px; margin:0; font-weight:700; font-size:13px}
 .evband b{color:var(--sun)}
+.skillpick{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:6px}
+.skillpick button{background:var(--stone); border:3px solid var(--edge); border-radius:6px; padding:6px 8px; color:var(--ink); text-align:left; font-weight:800}
+.skillpick button small{display:block; font-weight:600; font-size:11.5px; color:var(--ink2); margin-top:2px}
+.skillpick button[aria-pressed="true"]{border-color:var(--sun); background:var(--stone3)}
 .err{color:#ff9aa5; font-weight:800; font-size:13px; margin:6px 0 0}
 .ok{color:#9ff59a; font-weight:800; font-size:13px; margin:6px 0 0}
 table.progress{width:100%; border-collapse:collapse; font-size:13px}
@@ -724,7 +728,21 @@ const LAST_LEVEL=LEVELS.length-1;
 const LV_RAW=k=>(CFG&&CFG[k]!=null)?CFG[k]:({dm:1,spoil:1,regen:2,coins:6,run:1,price:1,par:5,seasonAmp:1,breadBoost:1})[k];
 // Easy: villages want goods more slowly, food keeps longer, fields regrow faster, more coins and lower costs
 const EASY={dm:.75,spoil:.7,regen:.8,run:.7,price:.85,seasonAmp:.8,breadBoost:.85};
-const LV=k=>{ const v=LV_RAW(k); if(typeof SET==='undefined'||SET.diff!=='easy'||typeof v!=='number') return v; return k==='coins'?v+3:EASY[k]?v*EASY[k]:v; };
+const HARD={dm:1.2,spoil:1.25,regen:1.15,run:1.25,seasonAmp:1.1,breadBoost:1.1};
+/* player level: Beginner, Moderate or Advanced sets how hard the game is and where the campaign starts */
+const SKILLS={
+  beginner:{name:'Beginner',diff:'easy',start:1,chal:1,desc:'Start at Level 1. Villages want goods more slowly, food keeps longer and there are more coins.'},
+  moderate:{name:'Moderate',diff:'normal',start:3,chal:2,desc:'Levels 1 to 3 are open, at normal difficulty. Good if you have played building or farming games.'},
+  advanced:{name:'Advanced',diff:'hard',start:6,chal:4,desc:'Levels 1 to 6 are open, and it is harder: villages want more, food spoils faster and coins are tight.'}};
+function skill(){
+  try{ const p=prof(); if(p) return SKILLS[p.skill]?p.skill:(SET.diff==='easy'?'beginner':'moderate'); return SKILLS[GUEST.skill]?GUEST.skill:'beginner'; }
+  catch(e){ return 'beginner'; }
+}
+const diff=()=>SKILLS[skill()].diff;
+const LV=k=>{ const v=LV_RAW(k); if(typeof SET==='undefined'||typeof v!=='number') return v; const d=diff();
+  if(d==='easy') return k==='coins'?v+3:EASY[k]?v*EASY[k]:v;
+  if(d==='hard') return k==='coins'?Math.max(0,v-2):HARD[k]?v*HARD[k]:v;
+  return v; };
 // upgrades can have several levels (max); each level costs `step` more than the last
 const upLvl=id=>+(S&&S.up&&S.up[id])||0;
 const maxLvl=u=>u.max||1;
@@ -1086,7 +1104,7 @@ function triggerEvent(type){
 /* ---------- simulation ---------- */
 function tick(dt){
   if(S.paused||S.done) return;
-  S.t+=dt;
+  S.t+=dt; trackMoods();
   const day=Math.floor(S.t/40)+1;
   if(day!==S.day){ const oldS=season(); S.day=day; newDay(oldS); }
   const rg=LV('regen'); S.regen+=dt; if(S.regen>=rg){ S.regen-=rg; for(const k of CFG.raw){const n=S.nodes[k]; if(n.stock<n.max) n.stock++;} }
@@ -1097,12 +1115,13 @@ function tick(dt){
   S.tray=spoil(S.tray);
   S.wh.forEach((w,i)=>{ const before=spoiled; w.items=spoil(w.items); if(spoiled>before) floatAt(...SPOT['wh'+i],'bread spoiled','#ff8a95'); });
   S.trips.forEach(t=>t.cargo=spoil(t.cargo));
+  checkStale();
   if(spoiled){ S.waste+=spoiled; say("Oh no, some bread went stale and had to be thrown away. Food spoils, so ship it before it goes bad!",'spoil'); }
   const sm=season().m, amp=LV('seasonAmp'), dm=LV('dm');
   S.vil.slice(0,CFG.vil).forEach(v=>{ for(const k of CFG.goods){ const sk=Math.max(.2,1+(sm[k]-1)*amp);
     v.demand[k]=Math.min(10,v.demand[k]+BASE_RATE[k]*sk*dm*dt*(storm()&&k==='bread'?1.6:1)*(k==='bread'?LV('breadBoost'):1)); } });
   // harder levels: sad villages slowly lose Happiness Points
-  if(CFG.penalty&&!isCreative()&&SET.diff!=='easy'){ S.penT=(S.penT||0)+dt; if(S.penT>=6){ S.penT=0;
+  if((CFG.penalty||diff()==='hard')&&!isCreative()&&diff()!=='easy'){ S.penT=(S.penT||0)+dt; if(S.penT>=6){ S.penT=0;
     S.vil.slice(0,CFG.vil).forEach((v,i)=>{ if(mood(v)==='sad'&&S.hearts>0){ S.hearts--; floatAt(...SPOT['v'+i],'-1 happy','#ff8a95');
       say(`${v.name} is unhappy, so you’re losing Happiness Points. Ship them what they want most!`,'penalty'); } }); } }
   const sp=storm()?.6:1;
@@ -1377,8 +1396,8 @@ function earnStars(){ const par=LV('par'); if(S.day<=par&&S.waste<=wasteAllow())
 function bestStars(n){ const p=prog(); return (p.stars&&p.stars[n])||(isDone(n)?1:0); }
 const starText=n=>n?'★'.repeat(n)+'☆'.repeat(3-n):'';
 // a level opens once the one before it has been passed (guests keep progress until the page closes)
-const levelOpen=n=>n<=1||SET.unlockAll||isDone(n-1);
-const chalOpen=n=>n<=1||SET.unlockAll||chalBest(n-1)>0;
+const levelOpen=n=>n<=1||SET.unlockAll||isDone(n-1)||n<=SKILLS[skill()].start;
+const chalOpen=n=>n<=1||SET.unlockAll||chalBest(n-1)>0||n<=SKILLS[skill()].chal;
 function lastOpenLevel(){ let n=1; while(n<LAST_LEVEL&&levelOpen(n+1)) n++; return n; }
 const lockedBtn=(n,chip,title,why)=>`<button class="lvbtn" disabled aria-label="${title}, locked. ${why}"><span class="lvl-chip">${chip}</span><b>${title}</b><small>${ic('lock',14).replace('class="px"','class="px lockico"')}${why}</small></button>`;
 function openLevelDone(){
@@ -1532,7 +1551,7 @@ function drawWorld(time){
   ctx.fillStyle='rgba(255,255,255,.85)';
   clouds.forEach(c=>{ const x=((c[0]+time*6*c[2])%(WORLD_W+160))-120; ctx.fillRect(x,c[1],70*c[2],14*c[2]); ctx.fillRect(x+14*c[2],c[1]-10*c[2],36*c[2],12*c[2]); });
   // map objects, in back-to-front order. "still" ones don't move, so on slow devices they go into the saved picture
-  const bo=bridgeOut(), fast=fastDraw&&!Object.keys(POPS).length, cheering=!!(S.cheer&&(S.cheer[0]>S.t||S.cheer[1]>S.t));
+  const bo=bridgeOut(), fast=fastDraw&&!Object.keys(POPS).length, cheering=!!(S.cheer&&(S.cheer[0]>S.t||S.cheer[1]>S.t))||!!(moodFx(0)||moodFx(1));
   const objs=[]; const add=(d,fn,dim,still)=>objs.push({d,fn,dim,still:fast&&!!still});
   FARM.forEach(([x,y],i)=>add(x+y+1,()=>drawCrop(x,y,i<S.nodes.wheat.stock),false,true));
   TREES.forEach(([x,y],i)=>add(x+y,()=>drawTree(x,y,i<S.nodes.wood.stock),locked('wood'),true));
@@ -1546,8 +1565,11 @@ function drawWorld(time){
   S.tray.forEach((it,i)=>add(12+i*.01,()=>cube(6.3+(i%2)*.38,5.3+Math.floor(i/2)*.38,.28,0,.28,ITEMS[it.k].col),false,true));
   add(18.6,()=>drawVillage(0),false,true); add(23.6,()=>drawVillage(1),locked('v1'),true);
   const jump=(i,k)=>S.cheer&&S.cheer[i]>S.t&&!calm.matches?Math.abs(Math.sin(time*11+k))*.28:0;
-  villagers(0).forEach(([x,y,c],k)=>add(x+y,()=>drawVillager(x,y,c,cheerMood(0),jump(0,k)),false,!cheering));
-  villagers(1).forEach(([x,y,c],k)=>add(x+y,()=>drawVillager(x,y,c,cheerMood(1),jump(1,k)),locked('v1'),!cheering));
+  // a mood change: heads shake when a village gets sadder, villagers hop when it gets happier
+  const vAnim=(i,k)=>{ const f=moodFx(i); if(!f||calm.matches) return [0,jump(i,k)]; const fade=1-f.t/MOOD_T;
+    return f.down?[Math.sin(f.t*24+k*1.3)*.05*fade,-.05*fade]:[0,Math.abs(Math.sin(f.t*10+k*.8))*.3*fade]; };
+  villagers(0).forEach(([x,y,c],k)=>add(x+y,()=>{ const [dx,z]=vAnim(0,k); drawVillager(x+dx,y,c,cheerMood(0),z); },false,!cheering));
+  villagers(1).forEach(([x,y,c],k)=>add(x+y,()=>{ const [dx,z]=vAnim(1,k); drawVillager(x+dx,y,c,cheerMood(1),z); },locked('v1'),!cheering));
   add(18.7,()=>drawDeco(0),false,true); add(23.7,()=>drawDeco(1),locked('v1'),true);
   // parked vehicles
   if(!vehBusy('cart')) add(9,()=>drawVehicle('cart',8.5,4.5,vehBroken('cart'),[]),false,!vehBroken('cart'));
@@ -1577,7 +1599,8 @@ function drawWorld(time){
     ctx.fillStyle='#121a24'; ctx.fillRect(sx-28,sy-9,56,18); ctx.imageSmoothingEnabled=true; ctx.drawImage(IMG[L.cur.k],sx-26,sy-7,14,14); ctx.imageSmoothingEnabled=true;
     ctx.fillStyle='#30405a'; ctx.fillRect(sx-9,sy-3,34,6); ctx.fillStyle=full&&Math.floor(time*4)%2?'#ff5c6c':'#5fcf5a'; ctx.fillRect(sx-9,sy-3,Math.round(34*f),6); }
   // overlays: village bubbles & locks
-  for(let i=0;i<CFG.vil;i++) drawVillageBubble(i);
+  for(let i=0;i<CFG.vil;i++){ drawMoodFx(i,time); drawVillageBubble(i); }
+  drawStaleMarks(time);
   for(const id in UNLOCK) if(locked(id)) drawLock(id);
   // floaters
   ctx.font='900 13px Nunito, "Segoe UI", sans-serif'; ctx.textAlign='center';
@@ -1707,8 +1730,10 @@ function drawVillager(x,y,col,m,z=0){
 }
 function drawVillageBubble(i){
   const v=S.vil[i], m=mood(v), want=[...CFG.goods].sort((a,b)=>v.demand[b]-v.demand[a])[0];
-  const [sx,sy]=P(14.7,4.2+i*5,2.75);
-  ctx.fillStyle='#ffffff'; ctx.strokeStyle='#121a24'; ctx.lineWidth=2.5;
+  const [sx,sy]=P(14.7,4.2+i*5,2.75), f=moodFx(i);
+  ctx.save();
+  if(f&&!calm.matches&&f.t<.6){ const sc=1+.3*Math.sin(Math.PI*f.t/.6); ctx.translate(sx,sy); ctx.scale(sc,sc); ctx.translate(-sx,-sy); }   // the bubble pops when the face changes
+  ctx.fillStyle='#ffffff'; ctx.strokeStyle=f&&f.down&&Math.floor(f.t*5)%2===0?'#ff5c6c':'#121a24'; ctx.lineWidth=f&&f.down?3.5:2.5;
   ctx.beginPath(); ctx.rect(sx-30,sy-17,60,30); ctx.moveTo(sx-5,sy+13); ctx.lineTo(sx,sy+21); ctx.lineTo(sx+5,sy+13); ctx.fill(); ctx.stroke();
   ctx.fillRect(sx-4,sy+10,8,4);
   ctx.imageSmoothingEnabled=true;
@@ -1716,7 +1741,7 @@ function drawVillageBubble(i){
   if(S.req&&S.req.vil===i){ ctx.fillStyle='#ffc83d'; ctx.beginPath(); ctx.arc(sx+30,sy-17,10,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle='#121a24'; ctx.font='900 14px Nunito, sans-serif'; ctx.textAlign='center'; ctx.fillText('!',sx+30,sy-12); }
   if(S.req&&S.req.vil===i) ctx.drawImage(IMG[S.req.k],sx+3,sy-13,22,22); else if(v.demand[want]>=1) ctx.drawImage(IMG[want],sx+3,sy-13,22,22);
   else { ctx.fillStyle='#2f8a2b'; ctx.font='900 12px Nunito, "Segoe UI", sans-serif'; ctx.textAlign='center'; ctx.fillText('all set',sx+13,sy+3); }
-  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingEnabled=true; ctx.restore();
 }
 function drawLock(id){
   const pos={wood:[2.5,6],ore:[2,10],wh1:[7.1,8.5],boat:[10.6,7.4],v1:[14.7,9.2]}[id];
@@ -1911,7 +1936,7 @@ const shopMood=c=>c.demand<3.5?'happy':c.demand<6.5?'ok':'sad';
 function newBuild(ind,example,chal){
   const voice=S&&S.voice, L=chal?CHALLENGES[chal]:null;
   if(L) ind=L.ind;
-  S={mode:'build',level:0,t:0,day:1,coins:L?Math.round(L.budget*(SET.diff==='easy'?1.25:1)):SANDBOX_COINS,hearts:0,waste:0,said:{},paused:false,tip:'',voice,
+  S={mode:'build',level:0,t:0,day:1,coins:L?Math.round(L.budget*(diff()==='easy'?1.25:diff()==='hard'?.9:1)):SANDBOX_COINS,hearts:0,waste:0,said:{},paused:false,tip:'',voice,
      B:{ind,cells:{},trucks:[],tool:example?'inspect':'road',sel:null,made:0,delivered:0,rushUntil:0,nextRush:40,lastInsight:'',insightT:10,dispT:0,hover:null,
         spoiled:0,freshSum:0,freshN:0,score:0,ev:null,nextEv:example?35:60,lastEv:null,survived:0,evDeliv:0,disrupt:true,
         lvl:chal||0,terrain:{},hold:false,spent:0,mkt:{f:1,df:1,hist:[],t:0,news:null,newsUntil:0,nextNews:40}},stats:{}};
@@ -2226,6 +2251,7 @@ function tickBuild(dt){
     else if(c.type==='shop'){ const m=(I.seasonM?I.seasonM[season().name]:1)*(rush?(evIs('surge')?3:4):1)*(B.mkt?B.mkt.df:1); c.demand=Math.min(10,c.demand+I.rate*m*dt); }
   }
   B.trucks.forEach(t=>t.cargo=spoil(t.cargo,1));
+  checkStaleBuild();
   if(spoiled){ S.waste+=spoiled; B.spoiled=(B.spoiled||0)+spoiled; B.score=Math.max(0,(B.score||0)-5*spoiled);
     say(`Some ${PLURAL[I.product]} spoiled! Short roads and a ${I.b.wh} near the shops keep goods fresh.`,'bspoil'); }
   const tsp=2.6*(evIs('jam')?.5:1);
@@ -2474,6 +2500,7 @@ function drawBuild(time){
   for(const k in C){ const c=C[k]; if(c.type==='road') continue; const [x,y]=keyXY(k);
     if(!hasRoad(k)){ const [sx,sy]=P(x+.5,y+.5,1.7); ctx.fillStyle='#121a24'; ctx.fillRect(sx-9,sy-11,18,20); ctx.fillStyle='#ff5c6c'; ctx.fillRect(sx-7,sy-9,14,16); ctx.fillStyle='#121a24'; ctx.font='900 13px Nunito, sans-serif'; ctx.textAlign='center'; ctx.fillText('!',sx,sy+4); continue; }
     if(c.type==='shop'){ const [sx,sy]=P(x+.5,y+.5,1.6); ctx.fillStyle='#121a24'; ctx.fillRect(sx-11,sy-11,22,22); ctx.fillStyle='#ffffff'; ctx.fillRect(sx-9,sy-9,18,18); ctx.drawImage(IMG['face_'+shopMood(c)],sx-8,sy-8,16,16); }
+    if(IND().perish&&staleIn(c)) drawWarn(...P(x+.5,y+.5,c.type==='fac'?2.35:2.05),time);
     if(c.type==='fac'||c.type==='wh'){ const f=c.type==='fac'?c.out.length/FAC_OUT:c.items.length/WHCAP_B; const [sx,sy]=P(x+.5,y+.5,c.type==='fac'?1.75:1.4);
       ctx.fillStyle='#121a24'; ctx.fillRect(sx-15,sy-4,30,8); ctx.fillStyle=f>.8?'#ff5c6c':'#5fcf5a'; ctx.fillRect(sx-13,sy-2,Math.round(26*f),4); }
   }
@@ -2746,7 +2773,7 @@ function openSettings(){
    <div class="setrow"><span>Read aloud<small>Uses your browser's voice. "Everything" also reads windows, goals, alerts and messages.</small></span><div class="seg" role="group" aria-label="Read aloud"><button data-xs="voice" data-v="0" aria-pressed="${!S.voice}">Off</button><button data-xs="voice" data-v="1" aria-pressed="${!!S.voice&&!SET.readAll}">Tips</button><button data-xs="voice" data-v="2" aria-pressed="${!!S.voice&&!!SET.readAll}">Everything</button></div></div>
   </div>
   <h4>Difficulty and language</h4><div class="setgrid">
-   <div class="setrow"><span>Difficulty<small>Easy: villages want goods more slowly, food keeps longer, more coins, and no lost Happiness Points. Starts with the next level.</small></span>${segBtns('diff',[['easy','Easy'],['normal','Normal']],'Difficulty')}</div>
+   <div class="setrow"><span>Player level<small>${SKILLS[skill()].desc} Changes apply from the next level.</small></span>${skillBtns('skill')}</div>
    <div class="setrow"><span>Language<small>Beta: menus and buttons change language; Chainy's tips and longer text stay in English. Not yet checked by native speakers.</small></span>${segBtns('lang',LANG_NAMES,'Language')}</div>
   </div>
   <h4>Seeing, reading and timing</h4><div class="setgrid">
@@ -3227,7 +3254,7 @@ function openTeacher(){
    <h4>Controls</h4><div class="setgrid">
     <div class="setrow"><span>Unlock every level and challenge<small>Useful for demonstrations or to jump to a lesson. Turn it off to bring back the normal order.</small></span>${segBtns('unlockAll',[[false,'Off'],[true,'On']],'Unlock everything')}</div>
     <div class="setrow"><span>Game speed<small>Slower suits younger players and discussion while playing.</small></span>${segBtns('speed',[[.6,'Slower'],[1,'Normal']],'Game speed')}</div>
-    <div class="setrow"><span>Difficulty<small>Easy suits younger players: slower demand, longer-lasting food, more coins.</small></span>${segBtns('diff',[['easy','Easy'],['normal','Normal']],'Difficulty')}</div>
+    <div class="setrow"><span>Player level for everyone on this device<small>Beginner suits younger players and first-timers; Advanced opens Levels 1 to 6 and makes the game harder. Players can still change their own level in Settings.</small></span>${skillBtns('skillall')}</div>
    </div>
    <h4>Lesson guide</h4><p class="fine">Each level and challenge teaches one supply chain idea. Pause the game and use the question to start a discussion.</p>${lessonCards()}
    <div class="summary"><p>Print or save as PDF<small>The lesson guide and the class progress table.</small></p><span class="hud-btns"><button class="btn" data-xs="settings">Back to settings</button><button class="btn go" data-xs="print">Print</button></span></div>`);
@@ -3268,7 +3295,7 @@ function fbOk(d){ if(d.liked||d.hard||d.ideas) return true; const e=$('fbErr'); 
 function fbText(d){
   const p=prog(), st=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
   let t=`**I am a:** ${d.who}\n**Ages of the players:** ${d.ages}\n\n### What the players enjoyed\n${d.liked||'-'}\n\n### What was confusing or too hard\n${d.hard||'-'}\n\n### What to add next\n${d.ideas||'-'}\n`;
-  if(d.details) t+=`\n### Game details\n- Levels passed: ${(p.completed||[]).length} of ${LAST_LEVEL}, level stars: ${st(p.stars)} of ${LAST_LEVEL*3}\n- Challenges passed: ${Object.entries(p.cstars||{}).filter(([k,v])=>+k>=1&&v).length} of ${LAST_CHAL}\n- Language: ${SET.lang}, difficulty: ${SET.diff}\n- Screen: ${innerWidth}×${innerHeight}${matchMedia('(pointer:coarse)').matches?', touch screen':''}\n`;
+  if(d.details) t+=`\n### Game details\n- Levels passed: ${(p.completed||[]).length} of ${LAST_LEVEL}, level stars: ${st(p.stars)} of ${LAST_LEVEL*3}\n- Challenges passed: ${Object.entries(p.cstars||{}).filter(([k,v])=>+k>=1&&v).length} of ${LAST_CHAL}\n- Language: ${SET.lang}, player level: ${SKILLS[skill()].name}\n- Screen: ${innerWidth}×${innerHeight}${matchMedia('(pointer:coarse)').matches?', touch screen':''}\n`;
   return t+'\n_Sent from the feedback form in SupplyCraft._';
 }
 function sendFeedback(){
@@ -3375,12 +3402,81 @@ function addKid(){
   setTimeout(()=>{ try{ $('kidName').focus(); }catch(e){} },30);
 }
 
+
+/* ---------- villager moods: a short animation whenever a village gets happier or sadder ---------- */
+const MOOD_RANK={sad:0,ok:1,happy:2}, MOOD_T=2.2;
+function trackMoods(){
+  if(!S.vil||!CFG) return; S.moodNow=S.moodNow||[]; S.moodFx=S.moodFx||[];
+  for(let i=0;i<CFG.vil;i++){ const m=mood(S.vil[i]), was=S.moodNow[i];
+    if(was&&m!==was){ const down=MOOD_RANK[m]<MOOD_RANK[was]; S.moodFx[i]={down,t:S.t};
+      const [x,y]=SPOT['v'+i]; floatAt(x-2.4,y+1.6,down?(m==='sad'?S.vil[i].name+' is sad!':'Getting unhappy…'):(m==='happy'?'Happy again!':'Feeling better'),down?'#ff8a95':'#8ef08a');
+      if(down) sfx('waste'); }
+    S.moodNow[i]=m; }
+}
+function moodFx(i){ const f=S&&S.moodFx&&S.moodFx[i]; if(!f) return null; const t=S.t-f.t; return t>=0&&t<MOOD_T?{down:f.down,t}:null; }
+function drawMoodFx(i,time){   // a rain cloud over a village that just got sadder, hearts over one that got happier
+  const f=moodFx(i); if(!f) return; const a=Math.min(1,(MOOD_T-f.t)/.5), [cx,cy]=P(16.3,4+i*5,2);
+  ctx.save(); ctx.globalAlpha=a;
+  if(f.down){ const bob=calm.matches?0:Math.sin(time*4)*2;
+    ctx.fillStyle='#8a94a3'; ctx.fillRect(cx-22,cy-10+bob,44,12); ctx.fillRect(cx-14,cy-18+bob,26,10); ctx.fillStyle='#6f7988'; ctx.fillRect(cx-22,cy-1+bob,44,3);
+    if(!calm.matches){ ctx.strokeStyle='#58b4f0'; ctx.lineWidth=2; ctx.beginPath();
+      for(let d=0;d<5;d++){ const dx=-16+d*8, ph=((time*1.6+d*.37)%1); ctx.moveTo(cx+dx,cy+4+ph*22); ctx.lineTo(cx+dx-2,cy+10+ph*22); } ctx.stroke(); } }
+  else if(IMG.heart&&IMG.heart.complete){ ctx.imageSmoothingEnabled=true;
+    for(let h=0;h<3;h++){ const up=calm.matches?0:f.t*22+h*9; ctx.drawImage(IMG.heart,cx-20+h*16,cy-up+(h%2)*6,14,14); } }
+  ctx.restore();
+}
+
+/* ---------- warnings before food spoils: a pop-up once it is going stale, and a sign over where it is ---------- */
+const STALE=.3; let staleToastAt=0;
+const isStale=(it,perish)=>(perish==null?ITEMS[it.k]&&ITEMS[it.k].perish:perish)&&it.fresh>0&&it.fresh<STALE;
+function staleWarn(icon,title,sub,tip,key){
+  if(Date.now()-staleToastAt<15000) return; staleToastAt=Date.now();
+  toast(icon,title,sub); sfx('alert'); say(tip,key);
+}
+function checkStale(){   // campaign and co-op: the factory tray and the warehouses
+  let fresh=false; const mark=list=>list.forEach(it=>{ if(isStale(it)&&!it.warned){ it.warned=1; fresh=true; } });
+  mark(S.tray); S.wh.forEach(w=>mark(w.items)); if(!fresh) return;
+  const spots=[{name:'the factory tray',items:S.tray},...S.wh.map(w=>({name:w.name,items:w.items}))]
+    .map(o=>({name:o.name,n:o.items.filter(it=>isStale(it)).length,k:(o.items.find(it=>isStale(it))||{}).k})).filter(o=>o.n).sort((a,b)=>b.n-a.n);
+  if(!spots.length) return; const top=spots[0], total=spots.reduce((t,o)=>t+o.n,0), name=ITEMS[top.k].name;
+  staleWarn(top.k,`${name} is going stale!`,`${total} in ${top.name}${spots.length>1?' and elsewhere':''}. Ship ${total>1?'them':'it'} soon or ${total>1?'they':'it'} will be thrown away.`,
+    `Hurry! Some ${name.toLowerCase()} in ${top.name} is going stale. Ship the oldest first, before it spoils.`,'stale');
+}
+function staleIn(c){ return (c.out||[]).concat(c.items||[]).some(it=>isStale(it,true)); }
+function checkStaleBuild(){   // Creative: goods waiting in factories and storage
+  const I=IND(); if(!I.perish) return; let fresh=false, total=0, where=null;
+  for(const k in S.B.cells){ const c=S.B.cells[k]; for(const it of (c.out||[]).concat(c.items||[])) if(isStale(it,true)){ total++; if(!it.warned){ it.warned=1; fresh=true; where=where||c.type; } } }
+  if(!fresh) return; const label=where==='fac'?`your ${I.b.fac}`:`your ${I.b.wh}`;
+  staleWarn(I.product,`Some ${PLURAL[I.product]} will spoil soon!`,`${total} waiting in ${label}. Short roads and a shop nearby get them out faster.`,
+    `Some ${PLURAL[I.product]} in ${label} are going bad. A shorter road or another ${I.b.shop} close by would get them sold in time.`,'bstale');
+}
+function drawWarn(sx,sy,time){   // a bobbing yellow warning sign
+  const b=calm.matches?0:Math.sin(time*5)*3, y=sy+b;
+  ctx.beginPath(); ctx.moveTo(sx,y-20); ctx.lineTo(sx+13,y+3); ctx.lineTo(sx-13,y+3); ctx.closePath();
+  ctx.fillStyle='#ffc83d'; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#121a24'; ctx.stroke();
+  ctx.fillStyle='#121a24'; ctx.font='900 14px Nunito, "Segoe UI", sans-serif'; ctx.textAlign='center'; ctx.fillText('!',sx,y);
+}
+function drawStaleMarks(time){
+  S.wh.forEach((w,i)=>{ if(!locked('wh'+i)&&w.items.some(it=>isStale(it))) drawWarn(...P(7.05,i?8.45:2.05,2.45),time); });
+  if(S.tray.some(it=>isStale(it))) drawWarn(...P(6.6,5.6,1.15),time);
+}
+const skillBtns=act=>{ let cur=skill();
+  if(act==='skillall'){ const all=Object.values(saveData.profiles).map(p=>SKILLS[p.skill]?p.skill:'moderate').concat([SKILLS[GUEST.skill]?GUEST.skill:'beginner']); cur=all.every(x=>x===all[0])?all[0]:null; }
+  return `<div class="seg" role="group" aria-label="Player level">${Object.entries(SKILLS).map(([k,o])=>`<button data-xs="${act}" data-v="${k}" aria-pressed="${cur===k}">${o.name}</button>`).join('')}</div>`; };
+for(const [lang,words] of Object.entries({
+  es:{"Player level":"Nivel del jugador","Beginner":"Principiante","Moderate":"Intermedio","Advanced":"Avanzado","How much do you play games?":"¿Cuánto juegas a videojuegos?"},
+  fr:{"Player level":"Niveau du joueur","Beginner":"Débutant","Moderate":"Intermédiaire","Advanced":"Avancé","How much do you play games?":"Tu joues souvent aux jeux vidéo ?"},
+  pt:{"Player level":"Nível do jogador","Beginner":"Iniciante","Moderate":"Intermediário","Advanced":"Avançado","How much do you play games?":"Quanto você joga videogames?"},
+  hi:{"Player level":"खिलाड़ी का स्तर","Beginner":"शुरुआती","Moderate":"मध्यम","Advanced":"उन्नत","How much do you play games?":"तुम कितना गेम खेलते हो?"}})) Object.assign(LANGS[lang],words);
+
 /* ---------- buttons inside the new windows ---------- */
 function extraAction(a,d,t){
   if(a==='set') setSetting(d.k,d.v);
   else if(a==='voice'){ S.voice=d.v!=='0'; SET.readAll=d.v==='2'; saveSettings(); $('btnVoice').setAttribute('aria-pressed',S.voice); if(S.voice) speak(S.tip); else try{speechSynthesis.cancel()}catch(e){} openSettings(); }
   else if(a==='teacher') openTeacherGate();
   else if(a==='feedback') openTeacherGate('feedback');
+  else if(a==='skill'){ prog().skill=d.v; save(); writeStore(); sfx('good'); toast('coin',`Player level: ${SKILLS[d.v].name}`,SKILLS[d.v].start>1?`Levels 1 to ${SKILLS[d.v].start} are open.`:'Starts with the next level.'); openSettings(); }
+  else if(a==='skillall'){ Object.values(saveData.profiles).forEach(p=>p.skill=d.v); GUEST.skill=d.v; save(); writeStore(); sfx('good'); openTeacher(); }
   else if(a==='fbcopy'){ const d=fbRead(); if(fbOk(d)) try{ navigator.clipboard.writeText(fbText(d)).then(()=>{ t.textContent='Copied!'; setTimeout(()=>{ if(t.isConnected) t.textContent='Copy feedback'; },1500); },()=>{}); }catch(e){} }
   else if(a==='card') makeCard();
   else if(a==='cardshare') shareCard();
@@ -3456,13 +3552,15 @@ function selectProfile(id){
   save(); PID=id; saveData.last=id; const p=prof(); guideOn=p.guideOn!==false; lastSig={};
   if(p.current&&loadSlot(p.current)) say(`Welcome back, ${p.name}! ${resumeLine()}`,null,true);
   else if(p.completed.length){ newGame('campaign',lastOpenLevel()); say(`Welcome, ${p.name}! Let's carry on at Level ${S.level}: ${LEVELS[S.level].title}.`,null,true); }
-  else { newGame('campaign',1); say(`Hi ${p.name}! I’m Chainy. Tap the wheat field to gather wheat, then bake bread at the factory.`,null,true); }
+  else { const st=SKILLS[skill()].start; newGame('campaign',st);
+    say(st>1?`Hi ${p.name}! I’m Chainy. As a${skill()==='advanced'?'n':''} ${SKILLS[skill()].name} player you start at Level ${st}: ${LEVELS[st].title}${/[.!?]$/.test(LEVELS[st].title)?'':'.'} Levels 1 to ${st-1} are open too, if you want the basics.`
+      :`Hi ${p.name}! I’m Chainy. Tap the wheat field to gather wheat, then bake bread at the factory.`,null,true); }
   playing=true; save(); updatePlayerChip(); closeWho();
 }
-function playGuest(){ save(); PID=null; guideOn=true; newGame('campaign',1); playing=true; updatePlayerChip(); closeWho(); }
-function createProfile(name,avatar){
+function playGuest(){ save(); PID=null; guideOn=true; newGame('campaign',SKILLS[skill()].start); playing=true; updatePlayerChip(); closeWho(); }
+function createProfile(name,avatar,lvl){
   const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  saveData.profiles[id]={id,name,avatar,created:Date.now(),lastPlayed:Date.now(),completed:[],slots:{},current:null,guideOn:true};
+  saveData.profiles[id]={id,name,avatar,skill:SKILLS[lvl]?lvl:'beginner',created:Date.now(),lastPlayed:Date.now(),completed:[],slots:{},current:null,guideOn:true};
   writeStore(); selectProfile(id);
 }
 function deleteProfile(id){ delete saveData.profiles[id]; if(saveData.last===id) saveData.last=null; if(PID===id){ PID=null; updatePlayerChip(); } whoState.confirm=null; writeStore(); renderWho(); }
@@ -3488,6 +3586,7 @@ function renderWho(){
   if(whoState.importing) h+=importForm();
   if(whoState.adding) h+=`<form class="newp" id="newPlayer" novalidate><h4>New player</h4><label for="newName">Your name</label><input class="field" id="newName" maxlength="16" autocomplete="off" placeholder="Type your first name">
     <span class="lab">Pick a badge</span><div class="avatars">${AVATARS.map(a=>`<button type="button" data-av="${a}" aria-pressed="${whoState.avatar===a}" aria-label="${ITEMS[a]?ITEMS[a].name:a} badge">${ic(a,30)}</button>`).join('')}</div>
+    <span class="lab">How much do you play games?</span><div class="skillpick" role="group" aria-label="Player level">${Object.entries(SKILLS).map(([k,o])=>`<button type="button" data-skill="${k}" aria-pressed="${(whoState.skill||'beginner')===k}"><b>${o.name}</b><small>${o.desc}</small></button>`).join('')}</div>
     <div class="qbtns"><button class="btn go" type="submit">Start playing</button>${list.length?'<button class="btn" type="button" data-pcancel>Cancel</button>':''}</div></form>`;
   else h+=`<div class="qbtns" style="margin-top:14px"><button class="btn warn" data-padd>+ New player</button>${playing?'<button class="btn" data-pback>Back to the game</button>':''}</div>`;
   if(!whoState.importing) h+=`<p class="fine">Playing on a new device? <button class="qlink" data-pimport style="margin:0">Use a save code</button></p>`;
@@ -3518,6 +3617,7 @@ on('click','#who',e=>{ const t=e.target.closest('button'); if(!t) return; const 
   else if(d.pimport!=null){ whoState.importing=true; whoState.adding=false; whoState.code=null; whoState.err=''; renderWho(); setTimeout(()=>{ try{ $('codeIn').focus(); }catch(e){} },30); }
   else if(d.pimportclose!=null){ whoState.importing=false; whoState.err=''; renderWho(); }
   else if(d.copy){ copyText(d.copy,t); }
+  else if(d.skill){ whoState.skill=d.skill; document.querySelectorAll('#who [data-skill]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.skill===d.skill)); }
   else if(d.av){ whoState.avatar=d.av; document.querySelectorAll('#who [data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===d.av)); } });
 document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='codeForm') return; e.preventDefault(); useSaveCode(); });
 document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='gateForm') return; e.preventDefault(); checkGate(); });
@@ -3527,7 +3627,7 @@ document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='kidForm') ret
 document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='newPlayer') return; e.preventDefault();
   const inp=$('newName'), name=inp.value.trim().replace(/\s+/g,' ').slice(0,16);
   if(!name){ inp.placeholder='Type your name first'; inp.focus(); return; }
-  createProfile(name,whoState.avatar); });
+  createProfile(name,whoState.avatar,whoState.skill||'beginner'); });
 setInterval(()=>{ if(live()&&!whoOpen) save(); },5000);
 window.addEventListener('pagehide',()=>{ if(live()) save(); });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&live()) save(); });
