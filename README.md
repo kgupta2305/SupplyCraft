@@ -21,8 +21,14 @@ A Block-Building Supply Chain Game for Kids Aged 8 and Above
 - `SupplyCraft Game Design Draft.docx`: game design document
 - `SupplyCraft Pitch Deck.pptx`: pitch deck
 
-## Copyright
+## Licence
 
-© 2026 Kshitij Gupta. All rights reserved.
+© 2026 Kshitij Gupta. SupplyCraft is open source under the [Apache License 2.0](LICENSE). This covers the game, its code, artwork, levels and documents.
 
-The SupplyCraft game, its code, artwork, characters, levels and documents may not be copied, modified or distributed without written permission.
+You can use, copy, change and share it, including commercially, as long as you:
+
+- keep the copyright notice and include the [LICENSE](LICENSE) and [NOTICE](NOTICE) files in any copy you share;
+- say if you changed any files;
+- keep the credit from the NOTICE file: **"Based on SupplyCraft by Kshitij Gupta"**.
+
+The licence does not cover the name "SupplyCraft". Please give modified versions their own name.
