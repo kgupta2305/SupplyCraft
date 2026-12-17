@@ -23,6 +23,8 @@ Before you open a pull request, please check that:
 
 Keep each pull request to one change where possible, so it is easy to review.
 
+The website only includes the files listed in `build-site.sh`. If your change adds a file that players need, such as an image, add it to that script too.
+
 ## Children's privacy
 
 SupplyCraft collects no personal data, and it must stay that way. Pull requests that add accounts, chat, ads, analytics, tracking, or that send any player data off the device, will not be accepted.
