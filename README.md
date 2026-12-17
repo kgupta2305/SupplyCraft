@@ -20,6 +20,13 @@ A Block-Building Supply Chain Game for Kids Aged 8 and Above
 - **Accessibility:** a Settings window with large text, high contrast, reduced motion and a slower game speed; Chainy's tips can be read aloud; and the game can be played from the keyboard (number keys press the action tiles, P pauses, H reads the tip, M mutes, L opens Levels, Esc closes windows). Windows keep keyboard focus inside them and return it when they close.
 - **Save codes:** each player has a short code (like `67G7-7005-G000F`) that holds their unlocked levels, stars and badge. Typing it on another device under "Who's playing?" then "Use a save code" brings that progress across, with no account. A level in the middle of being played starts fresh.
 - **Teacher mode:** behind a simple grown-ups question in Settings: a lesson guide with the idea, a discussion question and a real-world link for every level and challenge, a progress table for all players on the device, a switch to unlock every level for demonstrations, and a printable version. Nothing leaves the device.
+- **Rewards:** stars from levels and challenges unlock looks: truck colours, outfits for Chainy and decorations for the villages. A sticker book has 17 stickers, each for a supply chain skill (for example "Not a crumb wasted" for matching supply to demand, or "Backup plan" for redundancy).
+- **Villager requests:** named villagers ask for specific goods in time for an event ("Grandma Rosa needs 3 loaves for the harvest festival"). Meeting a request earns bonus Happiness Points and coins.
+- **Celebrations:** villagers cheer and jump when a delivery is perfect, streaks of perfect deliveries earn bonus coins, and each finished level shows highlights: the biggest delivery, the longest streak and the busiest day.
+- **Today's order:** a new Creative puzzle every day, made from the date, so everyone gets the same order and friends or classmates can compare stars. Finishing it on consecutive days builds a streak.
+- **Share a network:** a Sandbox network turns into a code that holds only the buildings, the industry and the score. A friend loads it with "Load a friend's network" and tries to beat that score. No accounts or names are involved.
+- **Difficulty:** Easy makes villages want goods more slowly, food keep longer and fields regrow faster, adds starting coins and lower costs, and turns off lost Happiness Points; Creative challenges get 25% more coins.
+- **Read everything aloud and Spanish:** read-aloud can cover everything (windows, goals, alerts and messages), not just Chainy's tips. Español (beta) puts menus and buttons in Spanish; Chainy's tips and longer descriptions are still in English, and the Spanish has not yet been checked by a native speaker.
 
 ## Files
 

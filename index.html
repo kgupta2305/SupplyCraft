@@ -445,6 +445,34 @@ body.contrast{--ink2:#dbe5f1; --ink3:#b9c7d8; --stone:#16202c; --stone2:#1f2b3a}
 .calm .guide-on,.calm .guide-on.flash,.calm .quest.pop,.calm .chainy svg,.calm .act.hint,.calm .bubble p.pop,.calm .world.alarm,.calm .alert.show{animation:none!important}
 .calm .meter i,.calm .dem .bar i,.calm .drawer,.calm .drawer-body,.calm .quest{transition:none!important}
 input:focus-visible{outline:3px solid var(--sun); outline-offset:2px}
+
+/* ---------- rewards, stickers, toast, requests ---------- */
+.toast{position:fixed; left:50%; bottom:118px; transform:translateX(-50%); z-index:25; background:var(--sun); color:var(--edge); border:3px solid var(--edge);
+  border-radius:8px; padding:8px 14px; font-weight:900; font-size:15px; box-shadow:0 4px 0 rgba(18,26,36,.35); display:flex; align-items:center; gap:8px; max-width:min(92vw,520px)}
+.toast img{width:28px; height:28px}
+.toast.show{animation:toastIn .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes toastIn{0%{transform:translate(-50%,20px) scale(.8); opacity:0}100%{transform:translate(-50%,0); opacity:1}}
+.calm .toast.show{animation:none}
+.looks{display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:8px}
+.look{display:grid; justify-items:center; gap:4px; background:var(--stone2); border:3px solid var(--edge); border-radius:6px; padding:8px 6px; text-align:center; font-weight:800; font-size:13px}
+.look[aria-pressed="true"]{border-color:var(--sun); box-shadow:inset 0 0 0 2px var(--sun)}
+.look:disabled{opacity:.5; cursor:not-allowed}
+.look small{color:var(--ink2); font-weight:700; font-size:11px}
+.swatch{width:40px; height:26px; border:3px solid var(--edge); border-radius:4px}
+.stickers{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px}
+.sticker{display:grid; grid-template-columns:auto 1fr; gap:2px 8px; align-items:center; background:var(--stone2); border:3px solid var(--edge); border-radius:10px; padding:8px}
+.sticker img{grid-row:span 3; width:36px; height:36px}
+.sticker b{font-size:13px} .sticker small{font-size:11px; color:var(--ink2); line-height:1.25}
+.sticker.got{background:#2f4a3a; border-color:#5fcf5a}
+.sticker:not(.got) img{filter:grayscale(1) brightness(.6)}
+.starcount{font-family:var(--font-display); font-size:26px; color:var(--sun)}
+.req{display:flex; align-items:center; gap:6px; margin-top:6px; padding:5px 7px; background:#3a3317; border:2px solid var(--sun); border-radius:5px; font-size:12px; font-weight:800}
+.req img{width:20px; height:20px}
+.req small{margin-left:auto; color:var(--sun); font-family:var(--font-num)}
+.hl{background:#2a3a52}
+.daily{display:grid; gap:8px; background:var(--stone2); border:3px solid var(--sun); border-radius:6px; padding:12px}
+.daily .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+textarea.field{width:100%; min-height:70px; resize:vertical; font-family:var(--font-num); font-weight:800; letter-spacing:.05em}
 .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
 </style>
 
@@ -462,6 +490,7 @@ input:focus-visible{outline:3px solid var(--sun); outline-offset:2px}
         <svg width="18" height="16" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 3h2v2H0zM2 2h1v4H2zM3 1h1v6H3zM4 0h1v8H4zM6 2h1v1H6zM6 5h1v1H6zM7 3h1v2H7z"/></svg>Voice</button>
       <button class="btn" id="btnPause">Pause</button>
       <button class="btn" id="btnSettings" title="Sound, music, accessibility, offline play, save codes and teacher mode" aria-label="Settings"><svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM1 1h6v1h-6zM1 2h2v1h-2zM5 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM0 4h2v1h-2zM6 4h2v1h-2zM1 5h2v1h-2zM5 5h2v1h-2zM1 6h6v1h-6zM3 7h2v1h-2z"/></svg>Settings</button>
+      <button class="btn" id="btnRewards" title="Looks and sticker book" aria-label="Rewards"><svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h6v1h1v2H7v1H6v1H5v1h1v2H2V6h1V5H2V4H1V3H0V1h1zM1 1v1h1V1zM6 1v1h1V1z"/></svg>Rewards</button>
       <button class="btn warn" id="btnModes">Levels &amp; modes</button>
     </div>
   </header>
@@ -510,6 +539,7 @@ input:focus-visible{outline:3px solid var(--sun); outline-offset:2px}
 </div>
 
 <div class="sr-only" id="announce" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" hidden></div>
 <div id="printSheet"></div>
 <div class="who" id="who" hidden><div class="whobox" role="dialog" aria-modal="true" aria-labelledby="whoTitle" id="whoBody"></div></div>
 <div class="scrim" id="scrim" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><button class="btn x" id="mClose" aria-label="Close">Close</button><div id="mBody"></div></div></div>
@@ -673,7 +703,10 @@ const LEVELS=[null,
   {n:10,title:'Run the whole network',concept:'Putting it all together',raw:ALL_RAW,goods:ALL_GOODS,wh:2,vil:2,boat:true,events:true,goal:150,
     dm:1.55,spoil:1.6,regen:3.2,coins:2,run:1.5,price:1.3,penalty:true,par:8,eventGap:[15,30],seasonAmp:1.5}];
 const LAST_LEVEL=LEVELS.length-1;
-const LV=k=>(CFG&&CFG[k]!=null)?CFG[k]:({dm:1,spoil:1,regen:2,coins:6,run:1,price:1,par:5,seasonAmp:1,breadBoost:1})[k];
+const LV_RAW=k=>(CFG&&CFG[k]!=null)?CFG[k]:({dm:1,spoil:1,regen:2,coins:6,run:1,price:1,par:5,seasonAmp:1,breadBoost:1})[k];
+// Easy: villages want goods more slowly, food keeps longer, fields regrow faster, more coins and lower costs
+const EASY={dm:.75,spoil:.7,regen:.8,run:.7,price:.85,seasonAmp:.8,breadBoost:.85};
+const LV=k=>{ const v=LV_RAW(k); if(typeof SET==='undefined'||SET.diff!=='easy'||typeof v!=='number') return v; return k==='coins'?v+3:EASY[k]?v*EASY[k]:v; };
 // upgrades can have several levels (max); each level costs `step` more than the last
 const upLvl=id=>+(S&&S.up&&S.up[id])||0;
 const maxLvl=u=>u.max||1;
@@ -851,7 +884,7 @@ function speak(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesis
 const POPS={}, POP_T=.45;
 const calmMQ=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 const SET_KEY='supplycraft.settings.v1';
-const SET_DEFAULT={sfx:true,music:false,vol:.6,text:'normal',contrast:false,calm:false,speed:1,unlockAll:false};
+const SET_DEFAULT={sfx:true,music:false,vol:.6,text:'normal',contrast:false,calm:false,speed:1,unlockAll:false,diff:'normal',readAll:false,lang:'en'};
 let SET=Object.assign({},SET_DEFAULT);
 try{ const raw=localStorage.getItem(SET_KEY); if(raw) SET=Object.assign({},SET_DEFAULT,JSON.parse(raw)); }catch(e){}
 const calm={get matches(){ return calmMQ.matches||!!SET.calm; }};
@@ -966,10 +999,11 @@ function sellAll(v,items){
   const r={coins:0,hearts:0,waste:0};
   for(const it of items){
     if(it.fresh<=0){ r.waste++; continue; }
-    if(v.demand[it.k]>=1){ v.demand[it.k]-=1; r.coins+=ITEMS[it.k].price; r.hearts+=2; if(it.k==='bread') bump('breadSold'); }
+    if(v.demand[it.k]>=1){ v.demand[it.k]-=1; r.coins+=ITEMS[it.k].price; r.hearts+=2; if(it.k==='bread') bump('breadSold'); r.sold=r.sold||{}; r.sold[it.k]=(r.sold[it.k]||0)+1; }
     else r.waste++;
   }
   if(!isCreative()) S.coins+=r.coins; S.hearts+=r.hearts; S.waste+=r.waste;
+  reqCredit(S.vil.indexOf(v),r);
   if(r.waste) say("That was too much! The village didn’t need all of it, so some went to waste. Ship what they want most.",'over');
   return r;
 }
@@ -983,7 +1017,7 @@ function arrive(tr){
   const v=S.vil[tr.vil];
   bump('delivered'); if(tr.vil===1) bump('hilltop'); if(S.event) bump('eventDeliv');
   if(S.mode==='coop'){ v.crate.push(...tr.cargo); floatAt(...SPOT['v'+tr.vil],`${tr.cargo.length} in back room`,'#ffffff'); say(`Delivery at ${v.name}! Shopkeeper, stock the shelves.`); }
-  else { const r=sellAll(v,tr.cargo); showSale(tr.vil,r); if(r.coins) say("Delivered! You earned coins and Happiness Points. Spend coins to make your chain faster.",'d1'); }
+  else { const r=sellAll(v,tr.cargo); showSale(tr.vil,r); afterDelivery(tr.vil,r); if(r.coins) say("Delivered! You earned coins and Happiness Points. Spend coins to make your chain faster.",'d1'); }
   tr.cargo=[];
 }
 function doShip(){
@@ -1007,7 +1041,7 @@ function doShip(){
 function buy(id){
   const u=UPGRADES.find(u=>u.id===id), lv=upLvl(id); if(lv>=maxLvl(u)) return;
   if(!isCreative()){ if(S.coins<upPrice(u)) return; S.coins-=upPrice(u); }
-  S.up[id]=lv+1; sfx('buy'); if(id==='truck') S.veh.truck.owned=true;
+  S.up[id]=lv+1; sfx('buy'); bump('buy_'+id); if(id==='truck') S.veh.truck.owned=true;
   ({truck:['truck'],factory2:['fac1'],trays:['fac0'],belt:['fac0'],helper:['shed'],big:['wh0','wh1'],cool:['wh0','wh1']}[id]||[]).forEach(popAt);
   say({truck:"A truck! Faster and bigger, but it needs fuel. Faster costs more.",
     cartSpeed:"Faster wheels! Your cart gets goods to the village sooner.",
@@ -1050,7 +1084,7 @@ function tick(dt){
   S.vil.slice(0,CFG.vil).forEach(v=>{ for(const k of CFG.goods){ const sk=Math.max(.2,1+(sm[k]-1)*amp);
     v.demand[k]=Math.min(10,v.demand[k]+BASE_RATE[k]*sk*dm*dt*(storm()&&k==='bread'?1.6:1)*(k==='bread'?LV('breadBoost'):1)); } });
   // harder levels: sad villages slowly lose Happiness Points
-  if(CFG.penalty&&!isCreative()){ S.penT=(S.penT||0)+dt; if(S.penT>=6){ S.penT=0;
+  if(CFG.penalty&&!isCreative()&&SET.diff!=='easy'){ S.penT=(S.penT||0)+dt; if(S.penT>=6){ S.penT=0;
     S.vil.slice(0,CFG.vil).forEach((v,i)=>{ if(mood(v)==='sad'&&S.hearts>0){ S.hearts--; floatAt(...SPOT['v'+i],'-1 happy','#ff8a95');
       say(`${v.name} is unhappy, so you’re losing Happiness Points. Ship them what they want most!`,'penalty'); } }); } }
   const sp=storm()?.6:1;
@@ -1063,6 +1097,7 @@ function tick(dt){
   if(S.event&&S.t>=S.event.until){ S.event=null; say("Everything is back to normal. Great job keeping the chain going!"); }
   if(CFG.events&&!S.event&&S.t>=S.nextEvent){ triggerEvent(pickCampaignEvent()); const g=CFG.eventGap||[25,50]; S.nextEvent=S.t+EVENTS[S.event.type].dur+g[0]+Math.random()*(g[1]-g[0]); }
   S.vil.slice(0,CFG.vil).forEach(v=>{ if(mood(v)==='sad') say(`${v.name} is unhappy because their shelves are empty! Ship what they want most.`,'sad'+v.name); });
+  tickRequests();
   if(CFG.goal&&S.hearts>=CFG.goal&&!S.done){ S.done=true; openLevelDone(); }
 }
 function newDay(oldSeason){
@@ -1151,7 +1186,7 @@ function refresh(){
   // villages
   setHTML('villages',S.vil.slice(0,CFG.vil).map(v=>{const m=mood(v); return `<div class="village"><div class="vhead">${ic('face_'+m,24,MOOD_WORD[m])}<b>${v.name}</b><span class="mood ${m}">${MOOD_WORD[m]}</span></div>`+
     CFG.goods.map(k=>{const d=v.demand[k],f=Math.floor(d); return `<div class="dem">${ic(k,22,ITEMS[k].name)}<div class="bar"><i style="width:${Math.round(d*10)}%;background:${d>=7?'#ff5c6c':d>=4?'#ffc83d':'#5fcf5a'}"></i></div><span>wants ${f}</span></div>`}).join('')+
-    (S.mode==='coop'?`<small class="fine" style="margin:0">Back room: ${v.crate.length} waiting for the Shopkeeper</small>`:'')+`</div>`}).join(''));
+    (S.mode==='coop'?`<small class="fine" style="margin:0">Back room: ${v.crate.length} waiting for the Shopkeeper</small>`:'')+reqLine(S.vil.indexOf(v))+`</div>`}).join(''));
   // vehicles
   setHTML('vehicles',['cart','truck','boat'].filter(id=>id!=='boat'||CFG.boat).map(id=>{
     const V=S.veh[id], trp=S.trips.find(t=>t.veh===id); let st, bar='';
@@ -1196,6 +1231,7 @@ function refresh(){
 let modalKind=null;
 let modalReturn=null;
 function openModal(kind,html){ if(!modalKind) modalReturn=document.activeElement; const same=modalKind===kind; modalKind=kind;
+  setTimeout(()=>{ if(!same) readAloud(document.querySelector('#mBody h3'),document.querySelector('#mBody .sub')); },0);
   const a=document.activeElement, keep=a&&$('mBody').contains(a)&&a.dataset?JSON.stringify(a.dataset):null;
   $('mBody').innerHTML=html; $('scrim').hidden=false; applyGuide();
   const back=keep&&[...$('mBody').querySelectorAll('button')].find(b=>JSON.stringify(b.dataset)===keep);
@@ -1290,7 +1326,7 @@ function openShop(){
 let pick={mode:'campaign',level:1};
 function openModes(forceCreative){
   pick={mode:forceCreative||S.mode==='build'?'creative':S.mode,level:S.level||1,ind:S.B?S.B.ind:'food',
-    sub:forceCreative==='sandbox'||(S.B&&!S.B.lvl&&S.mode==='build')?'sandbox':'challenge',chal:S.B&&S.B.lvl?S.B.lvl:nextChal()};
+    sub:forceCreative==='sandbox'||(S.B&&!S.B.lvl&&S.mode==='build')?'sandbox':S.B&&S.B.lvl==='D'&&S.mode==='build'?'daily':'challenge',chal:S.B&&S.B.lvl?S.B.lvl:nextChal()};
   renderModes();
 }
 function indChain(I,s=26){ return `<div class="indchain">${['src','fac','wh','shop'].map((t,i)=>`<span class="st">${i?'<em>&gt;</em>':''}<span class="nm">${ic(t==='src'?I.raw:t==='fac'?'factory':t==='wh'?'crate':'house',s)}${I.b[t]}</span></span>`).join('')}</div>`; }
@@ -1301,16 +1337,17 @@ function renderModes(){
   if(!levelOpen(pick.level)) pick.level=lastOpenLevel();
   if(!chalOpen(pick.chal)) pick.chal=nextChal();
   if(pick.mode==='campaign') h+=`<h4>Campaign level</h4><div class="levels">`+LEVELS.slice(1).map(L=>levelOpen(L.n)?`<button class="lvbtn" data-plevel="${L.n}" aria-pressed="${pick.level===L.n}"><span class="lvl-chip">L${L.n}</span><b>${L.title} <span class="stars">${starText(bestStars(L.n))}</span></b><small>${L.concept} · goal ${L.goal}</small></button>`:lockedBtn(L.n,'L'+L.n,L.title,`Pass Level ${L.n-1} to unlock`)).join('')+`</div>`;
-  if(pick.mode==='creative') h+=`<div class="ctabs" role="tablist"><button class="tab" role="tab" data-csub="challenge" aria-selected="${pick.sub==='challenge'}">${LAST_CHAL} challenges</button><button class="tab" role="tab" data-csub="sandbox" aria-selected="${pick.sub!=='challenge'}">Sandbox: ${Object.keys(INDUSTRIES).length} industries</button></div>`;
+  if(pick.mode==='creative') h+=`<div class="ctabs" role="tablist"><button class="tab" role="tab" data-csub="challenge" aria-selected="${pick.sub==='challenge'}">${LAST_CHAL} challenges</button><button class="tab" role="tab" data-csub="sandbox" aria-selected="${pick.sub==='sandbox'}">Sandbox: ${Object.keys(INDUSTRIES).length} industries</button><button class="tab" role="tab" data-csub="daily" aria-selected="${pick.sub==='daily'}">Today's order</button></div>`;
   if(pick.mode==='creative'&&pick.sub==='challenge') h+=`<div class="levels">`+CHALLENGES.slice(1).map(L=>chalOpen(L.n)?`<button class="lvbtn" data-pchal="${L.n}" aria-pressed="${pick.chal===L.n}"><span class="lvl-chip ind">${ic(INDUSTRIES[L.ind].product,18)}C${L.n}</span><b>${L.title} <span class="stars">${starText(chalBest(L.n))}</span></b><small>${INDUSTRIES[L.ind].name} · ${L.budget} coins · ${L.days} days${L.disrupt?' · disruptions':''}</small></button>`:lockedBtn(L.n,'C'+L.n,L.title,`Pass Challenge ${L.n-1} to unlock`)).join('')+`</div>`;
-  if(pick.mode==='creative'&&pick.sub!=='challenge') h+=`<h4>Pick one of ${Object.keys(INDUSTRIES).length} industries</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p>
+  if(pick.mode==='creative'&&pick.sub==='sandbox') h+=`<h4>Pick one of ${Object.keys(INDUSTRIES).length} industries</h4><div class="cards">`+Object.entries(INDUSTRIES).map(([id,I])=>`<button class="card" data-pind="${id}" aria-pressed="${pick.ind===id}"><div class="row"><b>${I.name}</b>${ic(I.product,28)}</div>${indChain(I,22)}<p>${I.fact}</p>
     <div class="row"><span class="tag ${I.perish?(I.life<=35?'bad':''):'good'}">${I.perish?(I.life<=35?'Spoils very fast':'Spoils'):'Never spoils'}</span>${prof()&&prof().best&&prof().best[id]?`<small class="fine" style="margin:0">Best ${prof().best[id]} pts</small>`:''}</div></button>`).join('')+`</div>`;
   const isChal=pick.mode==='creative'&&pick.sub==='challenge';
-  const pk=isChal?'chal_'+pick.chal:pick.mode==='creative'?'build_'+pick.ind:pick.mode, saved=prof()&&prof().slots[pk]&&slotKey()!==pk?prof().slots[pk]:null;
+  const pk=isChal?'chal_'+pick.chal:pick.mode==='creative'&&pick.sub==='daily'?'chal_D':pick.mode==='creative'?'build_'+pick.ind:pick.mode, saved=prof()&&prof().slots[pk]&&slotKey()!==pk?prof().slots[pk]:null;
   const cont=saved?`<button class="btn go" data-pcontinue="${pk}">Continue ${isChal?'challenge':saved.mode==='campaign'?'Level '+saved.level:saved.mode==='build'?'my network':'my team'}</button>`:'';
   const warn=prof()?'Starting over replaces your saved game for this mode.':'Your current progress on this screen will reset.';
   if(isChal){ const L=CHALLENGES[pick.chal]; h+=`<div class="summary"><p>Challenge ${L.n}: ${L.title}<small>${L.intro} Goal: ${goalShort(L)}.</small></p><span class="hud-btns">${cont}<button class="btn ${saved?'':'go'}" data-cstart="${L.n}">${saved?'Start over':'Start challenge'}</button></span></div>`; }
-  else if(pick.mode==='creative') h+=`<div class="summary"><p>${saved?'You have a saved network here':'Starting Creative: '+INDUSTRIES[pick.ind].title}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn" data-startempty>Empty land</button><button class="btn ${saved?'':'go'}" data-start>Start with an example</button></span></div>`;
+  else if(pick.mode==='creative'&&pick.sub==='daily') h+=dailyCard();
+  else if(pick.mode==='creative') h+=`<div class="summary"><p>${saved?'You have a saved network here':'Starting Creative: '+INDUSTRIES[pick.ind].title}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn" data-xs="loadnet">Load a friend's network</button><button class="btn" data-startempty>Empty land</button><button class="btn ${saved?'':'go'}" data-start>Start with an example</button></span></div>`;
   else h+=`<div class="summary"><p>${saved?(pick.mode==='campaign'?`You have a saved game at Level ${saved.level}`:'You have a saved team game'):'Starting '+(pick.mode==='campaign'?'Level '+pick.level+': '+LEVELS[pick.level].title:MODES[pick.mode].name+' mode')}<small>${warn}</small></p><span class="hud-btns">${cont}<button class="btn ${saved?'':'go'}" data-start>${saved?'Start '+(pick.mode==='campaign'?'Level '+pick.level:'over'):'Start'}</button></span></div>`;
   if(S.mode!=='build') h+=`<h4>Preview a disruption now</h4><div class="hud-btns"><button class="btn" data-ev="bridge">Wash out the bridge</button><button class="btn" data-ev="truck">Break a vehicle</button><button class="btn" data-ev="storm">Send a storm</button><button class="btn" data-ev="heat">Heat wave</button><button class="btn" data-ev="festival">Village festival</button></div>`;
   else h+=`<h4>Preview a disruption now</h4><div class="hud-btns">${Object.entries(BEVENTS).map(([k,E])=>`<button class="btn" data-bev="${k}">${E.title.replace('!','')}</button>`).join('')}</div>`;
@@ -1328,14 +1365,15 @@ function lastOpenLevel(){ let n=1; while(n<LAST_LEVEL&&levelOpen(n+1)) n++; retu
 const lockedBtn=(n,chip,title,why)=>`<button class="lvbtn" disabled aria-label="${title}, locked. ${why}"><span class="lvl-chip">${chip}</span><b>${title}</b><small>${ic('lock',14).replace('class="px"','class="px lockico"')}${why}</small></button>`;
 function openLevelDone(){
   if(!S.done||!modalKind) sfx('win');
+  if(!S.hlDone){ S.hlDone=true; if(!S.waste) bump('noWasteWins'); if(S.mode==='coop') bump('coopWins'); S.cheer=[S.t+3,S.t+3]; }
   const p=prog(), stars=S.mode==='campaign'?(S.stars||(S.stars=earnStars())):0;
   if(S.mode==='campaign'){ if(!p.completed.includes(S.level)) p.completed.push(S.level); p.stars=p.stars||{}; p.stars[S.level]=Math.max(p.stars[S.level]||0,stars); }
-  save();
+  save(); checkStickers();
   const last=S.mode!=='campaign'||S.level>=LAST_LEVEL, par=LV('par');
   const how=stars===3?'Perfect run!':`For 3 stars: finish by Day ${par} with ${wasteAllow()} or fewer goods wasted.`;
   openModal('done',`<h3 id="mTitle">${S.mode==='coop'?'Team goal reached!':`Level ${S.level} complete!`}</h3>${stars?`<p class="bigstars" aria-label="${stars} of 3 stars">${starText(stars)}</p>`:''}<p class="sub">You made the village happy with ${S.hearts} Happiness Points. Big idea learned: <b>${CFG.concept}</b>.${stars?' '+how:''}</p>
    <div class="cards"><div class="card"><div class="row">${ic('coin',28)}<span class="num">${isCreative()?'∞':S.coins}</span></div><p>Coins left</p></div><div class="card"><div class="row">${ic('bread',28)}<span class="num">${S.waste}</span></div><p>Goods wasted</p></div><div class="card"><div class="row">${ic('house',28)}<span class="num">Day ${S.day}</span></div><p>Days it took</p></div></div>
-   <div class="summary"><p>${last?'You finished the campaign! Try Creative mode next.':`Next: Level ${S.level+1}, ${LEVELS[S.level+1].title}`}<small>${last?'Build the biggest chain you can.':'Teaches: '+LEVELS[S.level+1].concept}</small></p><button class="btn go" data-next>${last?'Play Creative':'Next level'}</button></div>`);
+   ${highlightsHTML()}<div class="summary"><p>${last?'You finished the campaign! Try Creative mode next.':`Next: Level ${S.level+1}, ${LEVELS[S.level+1].title}`}<small>${last?'Build the biggest chain you can.':'Teaches: '+LEVELS[S.level+1].concept}</small></p><button class="btn go" data-next>${last?'Play Creative':'Next level'}</button></div>`);
 }
 
 /* ---------- events (DOM) ---------- */
@@ -1348,6 +1386,8 @@ on('click','#team',e=>{const b=e.target.closest('[data-role]'); if(b){S.role=b.d
 on('click','#btnPause',()=>{S.paused=!S.paused; refresh();});
 on('click','#btnModes',()=>openModes());
 on('click','#btnSettings',()=>openSettings());
+on('click','#btnRewards',()=>openRewards());
+on('click','[data-xs]',(e,t)=>{ if(t.closest('#mBody')||t.closest('#who')) return; extraAction(t.dataset.xs,t.dataset,t); });
 on('click','#btnVoice',()=>{S.voice=!S.voice; if(modalKind==='settings') openSettings(); $('btnVoice').setAttribute('aria-pressed',S.voice); if(S.voice) speak(S.tip); else try{speechSynthesis.cancel()}catch(e){}});
 on('click','#btnSay',()=>speak(S.tip));
 on('click','#mClose',()=>closeModal());
@@ -1464,8 +1504,10 @@ function drawWorld(time){
   add(9.6,()=>withPop('wh0',7,2,time,()=>drawWarehouse(0))); add(16,()=>withPop('wh1',7,8.5,time,()=>drawWarehouse(1)),locked('wh1'));
   S.tray.forEach((it,i)=>add(12+i*.01,()=>cube(6.3+(i%2)*.38,5.3+Math.floor(i/2)*.38,.28,0,.28,ITEMS[it.k].col)));
   add(18.6,()=>drawVillage(0)); add(23.6,()=>drawVillage(1),locked('v1'));
-  villagers(0).forEach(([x,y,c])=>add(x+y,()=>drawVillager(x,y,c,mood(S.vil[0]))));
-  villagers(1).forEach(([x,y,c])=>add(x+y,()=>drawVillager(x,y,c,mood(S.vil[1])),locked('v1')));
+  const jump=(i,k)=>S.cheer&&S.cheer[i]>S.t&&!calm.matches?Math.abs(Math.sin(time*11+k))*.28:0;
+  villagers(0).forEach(([x,y,c],k)=>add(x+y,()=>drawVillager(x,y,c,cheerMood(0),jump(0,k))));
+  villagers(1).forEach(([x,y,c],k)=>add(x+y,()=>drawVillager(x,y,c,cheerMood(1),jump(1,k)),locked('v1')));
+  add(18.7,()=>drawDeco(0)); add(23.7,()=>drawDeco(1),locked('v1'));
   // parked vehicles
   if(!vehBusy('cart')) add(9,()=>drawVehicle('cart',8.5,4.5,vehBroken('cart'),[]));
   if(S.veh.truck.owned&&!vehBusy('truck')) add(11,()=>withPop('truck',8.5,5.55,time,()=>drawVehicle('truck',8.5,5.55,vehBroken('truck'),[])));
@@ -1601,11 +1643,11 @@ function drawVillage(i){
   roof(14.0,3.4+b,15.4,5.0+b,1.05,.55,'#c8433b');
   box(14.4,5.55+b,15.3,6.45+b,0,.75,'#f3e7cf'); roof(14.3,5.45+b,15.4,6.55+b,.75,.45,i?'#d68a3a':'#8a5ad6');
 }
-function drawVillager(x,y,col,m){
-  cube(x,y,.24,0,.36,col); cube(x,y,.24,.36,.24,'#f2c39b','#f7d2b0');
+function drawVillager(x,y,col,m,z=0){
+  cube(x,y,.24,z,.36,col); cube(x,y,.24,.36+z,.24,'#f2c39b','#f7d2b0');
   const fy=y+.12; ctx.fillStyle='#2b1d14';
-  for(const ex of [-.055,.055]){ const [sx,sy]=P(x+ex,fy,.53); ctx.fillRect(sx-1,sy-1,2,2.4); }
-  const zc=m==='happy'?.425:m==='sad'?.455:.44, ze=m==='happy'?.455:m==='sad'?.425:.44;
+  for(const ex of [-.055,.055]){ const [sx,sy]=P(x+ex,fy,.53+z); ctx.fillRect(sx-1,sy-1,2,2.4); }
+  const zc=(m==='happy'?.425:m==='sad'?.455:.44)+z, ze=(m==='happy'?.455:m==='sad'?.425:.44)+z;
   const a=P(x-.065,fy,ze),c=P(x,fy,zc),e=P(x+.065,fy,ze);
   ctx.strokeStyle='#2b1d14'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(c[0],c[1]); ctx.lineTo(e[0],e[1]); ctx.stroke();
 }
@@ -1617,7 +1659,8 @@ function drawVillageBubble(i){
   ctx.fillRect(sx-4,sy+10,8,4);
   ctx.imageSmoothingEnabled=true;
   ctx.drawImage(IMG['face_'+m],sx-26,sy-13,22,22);
-  if(v.demand[want]>=1) ctx.drawImage(IMG[want],sx+3,sy-13,22,22);
+  if(S.req&&S.req.vil===i){ ctx.fillStyle='#ffc83d'; ctx.beginPath(); ctx.arc(sx+30,sy-17,10,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle='#121a24'; ctx.font='900 14px Nunito, sans-serif'; ctx.textAlign='center'; ctx.fillText('!',sx+30,sy-12); }
+  if(S.req&&S.req.vil===i) ctx.drawImage(IMG[S.req.k],sx+3,sy-13,22,22); else if(v.demand[want]>=1) ctx.drawImage(IMG[want],sx+3,sy-13,22,22);
   else { ctx.fillStyle='#2f8a2b'; ctx.font='900 12px Nunito, "Segoe UI", sans-serif'; ctx.textAlign='center'; ctx.fillText('all set',sx+13,sy+3); }
   ctx.imageSmoothingEnabled=true;
 }
@@ -1662,7 +1705,7 @@ function drawVehicle(type,x,y,broken,cargo,ang=0){
     const [wb,wf]=wheels([[-.2,-.19],[-.2,.19],[.2,-.19],[.2,.19]],.15);
     wb();
     // cab sits at the front; draw whichever of cab and cargo box is farther from the camera first
-    const cargoBox=()=>rbox(x,y,.42,.36,.1,.42,ang,'#e05548','#ee7468',-.1,0);
+    const tc=truckColours(); const cargoBox=()=>rbox(x,y,.42,.36,.1,.42,ang,tc[0],tc[1],-.1,0);
     const cab=()=>{ rbox(x,y,.22,.34,.1,.32,ang,'#2f6dc4','#4a88e0',.21,0);
       if(c+s>0){ const a=at(.32,-.12), b=at(.32,.12); poly([P(a[0],a[1],.26),P(b[0],b[1],.26),P(b[0],b[1],.39),P(a[0],a[1],.39)],'#9fd2ff',false); } };
     if(c+s>0){ cargoBox(); cab(); } else { cab(); cargoBox(); }
@@ -1789,6 +1832,7 @@ const CHALLENGES=[null,
   {n:9,title:'Holiday toy rush',ind:'toys',budget:75,days:6,goal:{deliver:40},max:{fac:1},disrupt:true,evGap:45,vol:1,news:true,
     intro:'The final challenge: only one toy factory, and holiday rushes keep emptying the shelves. Build up stock in a warehouse before each rush.'}];
 const LAST_CHAL=CHALLENGES.length-1;
+CHALLENGES.D=null;   // Today's order, made from the date when it starts
 function makeTerrain(kind){
   const t={};
   if(kind==='river') for(let y=0;y<12;y++){ t['9,'+y]='water'; if(y>3&&y<9) t['10,'+y]='water'; }
@@ -1813,28 +1857,29 @@ const shopMood=c=>c.demand<3.5?'happy':c.demand<6.5?'ok':'sad';
 function newBuild(ind,example,chal){
   const voice=S&&S.voice, L=chal?CHALLENGES[chal]:null;
   if(L) ind=L.ind;
-  S={mode:'build',level:0,t:0,day:1,coins:L?L.budget:SANDBOX_COINS,hearts:0,waste:0,said:{},paused:false,tip:'',voice,
+  S={mode:'build',level:0,t:0,day:1,coins:L?Math.round(L.budget*(SET.diff==='easy'?1.25:1)):SANDBOX_COINS,hearts:0,waste:0,said:{},paused:false,tip:'',voice,
      B:{ind,cells:{},trucks:[],tool:example?'inspect':'road',sel:null,made:0,delivered:0,rushUntil:0,nextRush:40,lastInsight:'',insightT:10,dispT:0,hover:null,
         spoiled:0,freshSum:0,freshN:0,score:0,ev:null,nextEv:example?35:60,lastEv:null,survived:0,evDeliv:0,disrupt:true,
         lvl:chal||0,terrain:{},hold:false,spent:0,mkt:{f:1,df:1,hist:[],t:0,news:null,newsUntil:0,nextNews:40}},stats:{}};
   CFG=cfgFor('build');
   if(L){
-    const B=S.B; B.terrain=makeTerrain(L.terrain); B.disrupt=!!L.disrupt; B.nextEv=L.evGap||50; B.tool='src';
+    const B=S.B; if(L.n==='D') B.daily=L; B.terrain=makeTerrain(L.terrain); B.disrupt=!!L.disrupt; B.nextEv=L.evGap||50; B.tool='src';
     (L.town||[]).forEach(([x,y])=>{ const c=mkCell('shop'); c.fixed=true; B.cells[x+','+y]=c; });
   } else if(example) loadExample();
   initGuide(L?'chal':example?'build_example':'build_empty');
   buildUI();
   const I=IND();
-  say(L?`Challenge ${L.n}: ${L.title}! ${L.intro} You have ${L.budget} coins.`
+  say(L?`${chalName(L)}: ${L.title}! ${L.intro} You have ${S.coins} coins.`
     :example?`Here's a starter ${I.name.toLowerCase()} network. Watch the trucks, then make it better! ${I.fact}`
     :`Empty land! You have ${SANDBOX_COINS} coins. Build a ${I.b.src}, a ${I.b.fac} and a ${I.b.shop}, then join them with roads.`,null,true);
 }
-const CHAL=()=>S.B&&S.B.lvl?CHALLENGES[S.B.lvl]:null;
+const CHAL=()=>{ if(!(S.B&&S.B.lvl)) return null; if(S.B.lvl==='D'&&!CHALLENGES.D) CHALLENGES.D=S.B.daily||makeDaily(); return CHALLENGES[S.B.lvl]; };
+const chalName=L=>L.n==='D'?"Today's order":'Challenge '+L.n;
 const chalBest=n=>{ const p=prog(); return p.cstars?p.cstars[n]||0:0; };
 const nextChal=()=>{ for(let n=1;n<=LAST_CHAL;n++) if(!chalBest(n)) return n; return 1; };
 function goalShort(L){ const g=L.goal, p=[]; if(g.deliver) p.push(`deliver ${g.deliver} ${PLURAL[INDUSTRIES[L.ind].product]}`); if(g.saved) p.push(`save ${Math.round(g.saved*100)}% from spoiling`); if(g.coins) p.push(`have ${g.coins} coins`);
   return p.join(', ')+` by Day ${L.days}`; }
-on('click','[data-cstart]',(e,t)=>{ if(!chalOpen(+t.dataset.cstart)) return; save(); closeModal(); const v=S.voice; newBuild(null,false,+t.dataset.cstart); S.voice=v; save(); });
+on('click','[data-cstart]',(e,t)=>{ const n=t.dataset.cstart==='D'?'D':+t.dataset.cstart; if(n!=='D'&&!chalOpen(n)) return; if(n==='D') CHALLENGES.D=makeDaily(); save(); closeModal(); const v=S.voice; newBuild(null,false,n); S.voice=v; save(); });
 on('click','[data-chals]',()=>{ closeModal(); openModes(true); });
 // market: price and demand drift all the time, pushed by shop demand and by news
 const curPrice=()=>Math.max(1,Math.round(ITEMS[IND().product].price*(S.B.mkt?S.B.mkt.f:1)));
@@ -1880,14 +1925,14 @@ function chalRules(){ const L=CHAL(), b=IND().b, r=[`Budget ${L.budget} coins`, 
 function openChallengeDone(){
   sfx('win');
   const L=CHAL(), stars=S.cstars||(S.cstars=chalStars()), p=prog();
-  p.cstars=p.cstars||{}; p.cstars[L.n]=Math.max(p.cstars[L.n]||0,stars); save();
-  const nx=L.n<LAST_CHAL?CHALLENGES[L.n+1]:null;
-  openModal('done',`<h3 id="mTitle">Challenge ${L.n} complete!</h3><p class="bigstars" aria-label="${stars} of 3 stars">${starText(stars)}</p>
+  if(L.n==='D') recordDaily(stars); else { p.cstars=p.cstars||{}; p.cstars[L.n]=Math.max(p.cstars[L.n]||0,stars); } save(); checkStickers();
+  const nx=L.n!=='D'&&L.n<LAST_CHAL?CHALLENGES[L.n+1]:null;
+  openModal('done',`<h3 id="mTitle">${chalName(L)} complete!</h3><p class="bigstars" aria-label="${stars} of 3 stars">${starText(stars)}</p>
     <p class="sub">${L.title}: done on Day ${S.day} of ${L.days}. ${stars<3?`For 3 stars, finish by Day ${Math.ceil(L.days*.6)}.`:'Perfect run!'}</p>
     <div class="cards"><div class="card"><div class="row">${ic('coin',28)}<span class="num">${S.coins}</span></div><p>Coins in the bank</p></div>
     <div class="card"><div class="row">${ic(IND().product,28)}<span class="num">${S.B.delivered}</span></div><p>Delivered</p></div>
     <div class="card"><div class="row">${ic('dozer',28)}<span class="num">${S.B.spent}</span></div><p>Coins spent building</p></div></div>
-    <div class="summary"><p>${nx?`Next: Challenge ${nx.n}, ${nx.title}`:'You beat every challenge!'}<small>${nx?INDUSTRIES[nx.ind].name+' · '+nx.intro:'Try the Sandbox and build anything you like.'}</small></p>
+    <div class="summary"><p>${L.n==='D'?`Order filled! Streak: ${(p.daily&&p.daily.streak)||1} day${((p.daily&&p.daily.streak)||1)>1?'s':''}`:nx?`Next: Challenge ${nx.n}, ${nx.title}`:'You beat every challenge!'}<small>${L.n==='D'?'A new order arrives tomorrow. Come back to keep your streak going.':nx?INDUSTRIES[nx.ind].name+' · '+nx.intro:'Try the Sandbox and build anything you like.'}</small></p>
     <span class="hud-btns"><button class="btn" data-chals>All challenges</button>${nx?`<button class="btn go" data-cstart="${nx.n}">Next challenge</button>`:''}</span></div>`);
 }
 function openChallengeOver(){
@@ -1897,7 +1942,7 @@ function openChallengeOver(){
   const fix=o.reason==='bankrupt'?`Build fewer, cheaper buildings at first, and add more once coins are coming in.`
     :`Connect everything early and keep trucks busy. ${CHALLENGES[L.n].goal.saved?`Put a ${b.wh} near each ${b.shop} so goods stay fresh.`:'A second factory doubles your output.'}`;
   openModal('over',`<h3 id="mTitle">${o.reason==='bankrupt'?'Out of money!':'Time is up!'}</h3><p class="sub">${why}</p>
-    <div class="summary"><p>Try this: ${fix}<small>Try again restarts Challenge ${L.n} from the beginning.</small></p>
+    <div class="summary"><p>Try this: ${fix}<small>Try again restarts ${chalName(L)} from the beginning.</small></p>
     <span class="hud-btns"><button class="btn" data-chals>All challenges</button><button class="btn go" data-cstart="${L.n}">Try again</button></span></div>`);
 }
 function mkCell(type){ return {type,buf:type==='src'?1:0,t:0,raw:0,out:[],items:[],crafting:0,demand:type==='shop'?5:0,busy:false,incoming:0}; }
@@ -1963,7 +2008,7 @@ function bArrive(t){
     for(const it of t.cargo){
       if(it.fresh<=0){ w++; continue; }
       if(c.demand<1){ w++; continue; }
-      c.demand--; B.delivered++; bump('bDelivered'); if(B.ev) B.evDeliv++;
+      c.demand--; B.delivered++; bump('bDelivered'); if(B.ev){ B.evDeliv++; bump('eventDeliv'); }
       const price=curPrice();
       if(I.perish){ const f=it.fresh; B.freshSum+=f; B.freshN++;
         coins+=Math.max(1,Math.round(price*(.5+.5*f))); S.hearts+=f>=.85?3:f>=.5?2:1; pts+=f>=.85?15:f>=.5?10:5; if(f>=.85) superFresh++; }
@@ -1972,7 +2017,8 @@ function bArrive(t){
     }
     S.coins+=coins; B.earned=(B.earned||0)+coins; S.waste+=w; B.score+=pts;
     if(coins){ floatAt(x+.5,y+.3,`+${coins} coins`,'#ffc83d'); sfx('coin'); }
-    if(superFresh) floatAt(x+.5,y-.2,`Super fresh! +${superFresh*15}`,'#9ff59a');
+    if(superFresh){ floatAt(x+.5,y-.2,`Super fresh! +${superFresh*15}`,'#9ff59a'); bump('superFresh',superFresh); }
+    if(coins) bStreak(x,y,w);
     if(w){ floatAt(x+.5,y+.9,`${w} wasted`,'#ff8a95'); sfx('waste'); }
   }
 }
@@ -2163,7 +2209,7 @@ function checks(){
 }
 function buildBuildUI(){
   const I=IND(), CL=CHAL();
-  $('lvlChip').innerHTML=ic(I.product,18)+(CL?'Challenge '+CL.n:'Sandbox'); $('lvlChip').classList.add('ind'); $('lvlTitle').textContent=CL?CL.title:I.title;
+  $('lvlChip').innerHTML=ic(I.product,18)+(CL?chalName(CL):'Sandbox'); $('lvlChip').classList.add('ind'); $('lvlTitle').textContent=CL?CL.title:I.title;
   $('lvlConcept').textContent=CL?'Goal: '+chalGoalText(true):'Teaches: designing a supply network';
   $('bIndName').textContent=I.name;
   $('bInd').innerHTML=(CL?`<ul class="checks" style="margin-bottom:10px">${chalRules().map(r=>`<li class="warn"><i>!</i><span>${r}</span></li>`).join('')}</ul>`:'')+
@@ -2219,7 +2265,7 @@ function refreshBuild(){
   setHTML('bStats',market+`<div class="rating"><span class="bigstars" aria-label="${stars} of 3 stars">${stars?starText(stars):'☆☆☆'}</span>
     <span><b class="num">${B.score}</b> points<small>${I.perish?(B.delivered+B.spoiled<5?'Deliver 5 goods to get a rating':'Rating = how much you save from spoiling'):'Rating = how many goods you deliver'} · best ${best}</small></span></div>`+
     rows.map(([i,l,v])=>`<div class="srow">${ic(i,22)}<span>${l}</span><span class="num">${v}</span></div>`).join('')+
-    `<p class="fine">Running cost ${cost} coins/day · earning about ${perDay}/day <span class="tag ${perDay>=cost?'good':'bad'}">${perDay>=cost?'Profitable':'Costs more than it earns'}</span></p>`);
+    `<p class="fine">Running cost ${cost} coins/day · earning about ${perDay}/day <span class="tag ${perDay>=cost?'good':'bad'}">${perDay>=cost?'Profitable':'Costs more than it earns'}</span></p>`+shareRow());
   if(B.sel&&!C[B.sel]) B.sel=null;
   setHTML('bInspect',inspectHTML());
   const bn=$('banner');
@@ -2260,7 +2306,7 @@ function bApply(x,y,drag){
   if(S.coins<price){ if(!drag) say(`You don’t have enough coins. A ${ter==='water'?'bridge':bName(tool)} costs ${price}. Deliver goods to earn more.`); return; }
   S.coins-=price; B.spent=(B.spent||0)+price; floatAt(x+.5,y+.5,`-${price}`,'#ffb3a0');
   B.cells[k]=mkCell(tool); popAt(k);
-  if(tool!=='road'){ B.sel=k; tipOnPlace(tool); }
+  if(tool!=='road'){ B.sel=k; tipOnPlace(tool); bump('built'); }
   refresh();
 }
 function bPick(e){
@@ -2389,7 +2435,7 @@ function drawBuild(time){
 /* ---------- guide: goals, highlights, map arrows ---------- */
 let guideOn=true, QUESTS=null, questsKey='', guidePop=false, showUntil=0;
 const confetti=[];
-const bump=(k,n=1)=>{ S.stats[k]=(S.stats[k]||0)+n; };
+const bump=(k,n=1)=>{ S.stats[k]=(S.stats[k]||0)+n; try{ const T=totals(); T[k]=(T[k]||0)+n; checkStickers(); }catch(e){} };
 const d=k=>(S.stats[k]||0)-(S.guide.base[k]||0);
 const val=x=>typeof x==='function'?x():x;
 function initGuide(key){ S.stats=S.stats||{}; S.guide={key,i:0,base:{...S.stats}}; questsKey=''; }
@@ -2510,7 +2556,7 @@ function getQuests(key){
       Q('Plan on a budget',`Every building costs coins. Start with one ${b.src}, one ${b.fac}${L.noShop?'':` and one ${b.shop}`}, then join them with roads.`,
         ()=>lists().src.length&&lists().fac.length&&srcFac()&&facOut(),{dom:()=>!lists().src.length?toolDom('src')():!lists().fac.length?toolDom('fac')():toolDom('road')(),
         tiles:()=>{ const L2=lists(); return !L2.src.length?[nearEmptyOk(2,3)]:!L2.fac.length?[nearEmptyOk(6,4)]:roadTiles(); }}),
-      Q(`Challenge ${L.n}: ${L.title}`,()=>chalGoalText(false),()=>chalGoalMet(),{prog:()=>[Math.round(chalProgress()*100),100]})]; }
+      Q(`${chalName(L)}: ${L.title}`,()=>chalGoalText(false),()=>chalGoalMet(),{prog:()=>[Math.round(chalProgress()*100),100]})]; }
   if(key==='build_empty'||key==='build_example'){
     const I=IND(), b=I.b, prod=PLURAL[I.product];
     const start=key==='build_empty'?[
@@ -2635,7 +2681,11 @@ function openSettings(){
    <div class="setrow"><span>Sound effects<small>Clicks, coins, building pops and alerts.</small></span>${segBtns('sfx',[[true,'On'],[false,'Off']],'Sound effects')}</div>
    <div class="setrow"><span>Music<small>A gentle tune while you play. It stops when the game is paused.</small></span>${segBtns('music',[[true,'On'],[false,'Off']],'Music')}</div>
    <div class="setrow"><span>Volume</span>${segBtns('vol',[[.3,'Low'],[.6,'Medium'],[1,'High']],'Volume')}</div>
-   <div class="setrow"><span>Read Chainy's tips aloud<small>Uses your browser's voice. The Voice button does the same.</small></span><div class="seg" role="group" aria-label="Read tips aloud"><button data-xs="voice" data-v="1" aria-pressed="${!!S.voice}">On</button><button data-xs="voice" data-v="0" aria-pressed="${!S.voice}">Off</button></div></div>
+   <div class="setrow"><span>Read aloud<small>Uses your browser's voice. "Everything" also reads windows, goals, alerts and messages.</small></span><div class="seg" role="group" aria-label="Read aloud"><button data-xs="voice" data-v="0" aria-pressed="${!S.voice}">Off</button><button data-xs="voice" data-v="1" aria-pressed="${!!S.voice&&!SET.readAll}">Tips</button><button data-xs="voice" data-v="2" aria-pressed="${!!S.voice&&!!SET.readAll}">Everything</button></div></div>
+  </div>
+  <h4>Difficulty and language</h4><div class="setgrid">
+   <div class="setrow"><span>Difficulty<small>Easy: villages want goods more slowly, food keeps longer, more coins, and no lost Happiness Points. Starts with the next level.</small></span>${segBtns('diff',[['easy','Easy'],['normal','Normal']],'Difficulty')}</div>
+   <div class="setrow"><span>Language<small>Español (beta): menus and buttons are in Spanish; Chainy's tips are still in English.</small></span>${segBtns('lang',[['en','English'],['es','Español']],'Language')}</div>
   </div>
   <h4>Seeing, reading and timing</h4><div class="setgrid">
    <div class="setrow"><span>Text size</span>${segBtns('text',[['normal','Normal'],['big','Large']],'Text size')}</div>
@@ -2646,7 +2696,7 @@ function openSettings(){
   <h4>Keyboard</h4><dl class="keys">
    <dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Press the action with that number (press <kbd>1</kbd> again to gather the next material)</dd>
    <dt><kbd>P</kbd></dt><dd>Pause or carry on</dd><dt><kbd>H</kbd></dt><dd>Hear Chainy's tip</dd>
-   <dt><kbd>M</kbd></dt><dd>Sound and music on or off</dd><dt><kbd>L</kbd></dt><dd>Levels and modes</dd>
+   <dt><kbd>M</kbd></dt><dd>Sound and music on or off</dd><dt><kbd>L</kbd></dt><dd>Levels and modes</dd><dt><kbd>R</kbd></dt><dd>Rewards: looks and stickers</dd>
    <dt><kbd>Tab</kbd> <kbd>Enter</kbd></dt><dd>Move between buttons and press them</dd><dt><kbd>Esc</kbd></dt><dd>Close a window</dd></dl>
   <h4>Play offline</h4><div class="setrow"><span>${off}<small>On an iPad or iPhone: tap Share, then Add to Home Screen.</small></span>${inst}</div>
   <h4>Save code</h4><div class="setrow"><span>${p?`${esc(p.name)}'s save code`:'Your save code (playing as a guest)'}<small>Type it on another device under "Who's playing?" → "Use a save code" to bring your unlocked levels and stars. A level you are in the middle of starts fresh.</small></span></div>
@@ -2658,6 +2708,7 @@ function setSetting(k,v){
   if(k==='sfx'&&SET.sfx){ unlockAudio(); sfx('good'); }
   if(k==='music'&&SET.music) unlockAudio();
   if(k==='vol') sfx('coin');
+  if(k==='lang'){ save(); location.reload(); return; }
   if(modalKind==='teacher') openTeacher(); else openSettings();
 }
 
@@ -2740,6 +2791,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='h') $('btnSay').click();
   else if(k==='m'){ const on=!(SET.sfx||SET.music); SET.sfx=on; if(!on) SET.music=false; saveSettings(); applySettings(); announce(on?'Sound on':'Sound and music off'); }
   else if(k==='l') openModes();
+  else if(k==='r') openRewards();
 });
 function trapTab(e){
   const m=document.querySelector('#scrim .modal'); if(!m) return;
@@ -2800,6 +2852,254 @@ function copyText(text,btn){
   try{ navigator.clipboard.writeText(text).then(done,()=>{}); }catch(e){}
 }
 
+
+/* ---------- rewards: looks unlocked by stars, and a sticker book ---------- */
+const totals=()=>{ const p=prog(); return p.totals||(p.totals={}); };
+function starTotal(p){ p=p||prog(); const s=Object.values(p.stars||{}).reduce((a,b)=>a+b,0), c=Object.entries(p.cstars||{}).filter(([k])=>+k>=1).reduce((a,[,b])=>a+b,0); return s+c; }
+const LOOKS={
+  truck:[['red','Red',0,['#e05548','#ee7468']],['blue','Blue',3,['#3a7bd5','#5b95e6']],['green','Green',6,['#3aa35b','#5cc27a']],['gold','Gold',10,['#e0a92e','#f2c552']],['purple','Purple',15,['#8a5ad6','#a67ce6']],['pink','Pink',20,['#e0559e','#f07cb8']]],
+  chainy:[['classic','Classic',0],['cap','Red cap',4],['party','Party hat',8],['scarf','Cosy scarf',12],['crown','Crown',18]],
+  deco:[['none','Plain',0],['flowers','Flower boxes',5],['bunting','Bunting',9],['lanterns','Lanterns',14]]
+};
+const look=k=>{ const p=prog(); return (p.look&&p.look[k])||LOOKS[k][0][0]; };
+function truckColours(){ const L=LOOKS.truck.find(l=>l[0]===look('truck')); return L?L[3]:LOOKS.truck[0][3]; }
+const HATS={
+  cap:'<rect x="3" y="2" width="10" height="2" fill="#e05548"/><rect x="11" y="3" width="4" height="1" fill="#b8382f"/>',
+  party:'<path d="M6 4 8 -1 10 4z" fill="#ff5c6c"/><rect x="7.5" y="-1.6" width="1" height="1" fill="#ffc83d"/><rect x="6.5" y="2" width="3" height="1" fill="#ffc83d"/>',
+  scarf:'<rect x="3" y="10.4" width="10" height="1.6" fill="#5fcf5a"/><rect x="10" y="11" width="2" height="3" fill="#3aa35b"/>',
+  crown:'<path d="M4 4V1l2 1.5L8 0l2 2.5L12 1v3z" fill="#ffc83d" stroke="#b9821c" stroke-width=".3"/>'
+};
+function chainyPreview(id){ const svg=document.querySelector('.chainy svg'); let inner=svg?svg.innerHTML:''; inner=inner.replace(/<g id="chainyHat">[\s\S]*?<\/g>/,'');
+  return `<svg width="30" height="38" viewBox="0 -3 16 21" shape-rendering="crispEdges" aria-hidden="true">${inner}${HATS[id]||''}</svg>`; }
+const DECO_PIC={
+  none:'<svg width="40" height="30" viewBox="0 0 20 15" aria-hidden="true"><rect x="3" y="6" width="14" height="8" fill="#f3e7cf"/><path d="M2 7 10 1l8 6z" fill="#c8433b"/></svg>',
+  flowers:'<svg width="40" height="30" viewBox="0 0 20 15" aria-hidden="true"><rect x="2" y="10" width="16" height="4" fill="#8b5a2b"/><circle cx="5" cy="8" r="2" fill="#ff5c6c"/><circle cx="10" cy="7" r="2" fill="#ffc83d"/><circle cx="15" cy="8" r="2" fill="#c86bff"/></svg>',
+  bunting:'<svg width="40" height="30" viewBox="0 0 20 15" aria-hidden="true"><path d="M1 3q9 4 18 0" stroke="#e8e8e8" fill="none"/><path d="M2 3.5h3l-1.5 4z" fill="#ff5c6c"/><path d="M6.5 5h3L8 9z" fill="#ffc83d"/><path d="M11 5h3l-1.5 4z" fill="#5fcf5a"/><path d="M15 3.5h3l-1.5 4z" fill="#3aa6e6"/></svg>',
+  lanterns:'<svg width="40" height="30" viewBox="0 0 20 15" aria-hidden="true"><rect x="4" y="2" width="1" height="12" fill="#5a3a1b"/><rect x="15" y="2" width="1" height="12" fill="#5a3a1b"/><rect x="2.5" y="1" width="4" height="4" rx="1" fill="#ffc83d"/><rect x="13.5" y="1" width="4" height="4" rx="1" fill="#ffc83d"/></svg>'
+};
+function applyLook(){
+  const svg=document.querySelector('.chainy svg'); if(!svg) return;
+  let g=svg.querySelector('#chainyHat'); if(!g){ g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.id='chainyHat'; svg.appendChild(g); svg.setAttribute('overflow','visible'); svg.style.overflow='visible'; }
+  g.innerHTML=HATS[look('chainy')]||'';
+}
+function drawDeco(i){
+  const d=look('deco'); if(d==='none'||S.mode==='build') return; const b=i?5:0;
+  if(d==='flowers') for(let k=0;k<5;k++){ const x=14.15+k*.24, y=6.6+b; cube(x,y,.16,0,.12,'#8b5a2b','#a8703b'); cube(x,y,.1,.12,.1,['#ff5c6c','#ffc83d','#c86bff','#ff9de2','#ffffff'][k]); }
+  if(d==='bunting'){ const cols=['#ff5c6c','#ffc83d','#5fcf5a','#3aa6e6','#c86bff']; for(let k=0;k<7;k++){ const ya=3.5+b+k*.2;
+      poly([P(15.45,ya,1.5),P(15.45,ya+.2,1.5),P(15.45,ya+.1,1.28)],cols[k%5],false); } }
+  if(d==='lanterns') for(const y of [3.3+b,5.2+b]){ cube(15.55,y,.05,0,1.1,'#5a3a1b'); cube(15.55,y,.16,1.1,.16,'#ffc83d','#fff0a8'); }
+}
+const STICKERS=[
+  {id:'bread',icon:'bread',name:'First loaf',idea:'Manufacturing',how:'Make your first good in a factory',ok:T=>(T.crafted||0)>=1},
+  {id:'stock',icon:'crate',name:'Stock keeper',idea:'Warehousing',how:'Store 50 goods in warehouses',ok:T=>(T.stored||0)>=50},
+  {id:'roads',icon:'truck',name:'Road tripper',idea:'Transport',how:'Send 25 deliveries',ok:T=>(T.shipped||0)>=25},
+  {id:'river',icon:'boat',name:'River runner',idea:'Multi-modal transport',how:'Send 5 loads by boat',ok:T=>(T.boatShips||0)>=5},
+  {id:'nowaste',icon:'heart',name:'Not a crumb wasted',idea:'Matching supply to demand',how:'Finish a level with nothing wasted',ok:T=>(T.noWasteWins||0)>=1},
+  {id:'storm',icon:'ev_flood',name:'Storm survivor',idea:'Resilience',how:'Make 10 deliveries during disruptions',ok:T=>(T.eventDeliv||0)>=10},
+  {id:'fresh',icon:'fish',name:'Super fresh',idea:'The cold chain',how:'Deliver 20 super-fresh goods in Creative',ok:T=>(T.superFresh||0)>=20},
+  {id:'builder',icon:'factory',name:'Master builder',idea:'Network design',how:'Place 30 buildings in Creative',ok:T=>(T.built||0)>=30},
+  {id:'belt',icon:'hammer',name:'Automation ace',idea:'Automation',how:'Buy a conveyor belt',ok:T=>(T.buy_belt||0)>=1},
+  {id:'backup',icon:'truck',name:'Backup plan',idea:'Redundancy',how:'Buy a truck to go with your cart',ok:T=>(T.buy_truck||0)>=1},
+  {id:'team',icon:'face_happy',name:'Team player',idea:'Teamwork',how:'Reach the co-op team goal',ok:T=>(T.coopWins||0)>=1},
+  {id:'neighbour',icon:'house',name:'Good neighbour',idea:'Customer service',how:'Help 5 villagers with their requests',ok:T=>(T.requests||0)>=5},
+  {id:'streak',icon:'coin',name:'Perfect run',idea:'Reliability',how:'Make 5 perfect deliveries in a row',ok:T=>(T.bestStreak||0)>=5},
+  {id:'star3',icon:'coin',name:'Three-star chain',idea:'Efficiency',how:'Earn 3 stars on any level',ok:(T,p)=>Object.values(p.stars||{}).some(s=>s>=3)},
+  {id:'daily',icon:'apple',name:'Daily planner',idea:'Planning ahead',how:"Finish Today's order 3 days in a row",ok:(T,p)=>!!(p.daily&&(p.daily.streak||0)>=3)},
+  {id:'campaign',icon:'toolbox',name:'Chain champion',idea:'Putting it all together',how:'Pass all 10 campaign levels',ok:(T,p)=>(p.completed||[]).length>=LAST_LEVEL},
+  {id:'chal',icon:'gadget',name:'Challenge champion',idea:'Planning within limits',how:'Pass all 9 Creative challenges',ok:(T,p)=>Object.entries(p.cstars||{}).filter(([k,v])=>+k>=1&&v).length>=LAST_CHAL}
+];
+const icSafe=(k,s)=>ic(ICON[k]?k:'coin',s);
+function checkStickers(){
+  const p=prog(), T=p.totals||(p.totals={}); p.stickers=p.stickers||{};
+  for(const st of STICKERS){ if(p.stickers[st.id]) continue;
+    let ok=false; try{ ok=st.ok(T,p); }catch(e){}
+    if(ok){ p.stickers[st.id]=Date.now(); toast(st.icon,`New sticker: ${st.name}!`,`${st.idea}`); sfx('buy'); } }
+}
+let toastT=null;
+function toast(icon,text,sub){
+  const el=$('toast'); if(!el) return;
+  el.innerHTML=`${icSafe(icon,28)}<span>${esc(text)}${sub?`<small style="display:block;font-weight:700">${esc(sub)}</small>`:''}</span>`;
+  el.hidden=false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); announce(text+(sub?'. '+sub:''));
+  if(SET.readAll&&S&&S.voice) speak(text);
+  clearTimeout(toastT); toastT=setTimeout(()=>{ el.hidden=true; },3200);
+}
+function openRewards(){
+  const p=prog(), n=starTotal(p), got=Object.keys(p.stickers||{}).length;
+  const lookRow=(k,title)=>`<h4>${title}</h4><div class="looks">`+LOOKS[k].map(([id,name,need,cols])=>{ const open=n>=need, on=look(k)===id;
+    const pic=k==='truck'?`<span class="swatch" style="background:${cols[0]}"></span>`:k==='chainy'?chainyPreview(id):DECO_PIC[id];
+    return `<button class="look" data-xs="look" data-k="${k}" data-v="${id}" aria-pressed="${on}" ${open?'':'disabled'}>${pic}${name}<small>${open?(on?'Using':'Tap to use'):`Needs ${need} ★`}</small></button>`; }).join('')+`</div>`;
+  openModal('rewards',`<h3 id="mTitle">Rewards</h3><p class="sub">Stars from levels and challenges unlock new looks. Stickers are for supply chain skills.${prof()?'':' Playing as a guest: these are kept until the page closes.'}</p>
+   <div class="setrow"><span>Your stars<small>${n<20?`${LOOKS.truck.concat(LOOKS.chainy,LOOKS.deco).map(l=>l[2]).filter(x=>x>n).sort((a,b)=>a-b)[0]-n} more ★ for the next look.`:'Every look is unlocked!'}</small></span><span class="starcount">${n} ★</span></div>
+   ${lookRow('truck','Truck colour')}${lookRow('chainy',"Chainy's outfit")}${lookRow('deco','Village decorations')}
+   <h4>Sticker book · ${got} of ${STICKERS.length}</h4><div class="stickers">`+STICKERS.map(st=>{ const g=p.stickers&&p.stickers[st.id];
+     return `<div class="sticker${g?' got':''}">${icSafe(st.icon,36)}<b>${st.name}</b><small>${st.idea}</small><small>${g?'Got it!':st.how}</small></div>`; }).join('')+`</div>`);
+}
+
+/* ---------- villagers with requests ---------- */
+const PEOPLE=[['Grandma Rosa','for the harvest festival'],['Baker Sam','for the morning rush'],['Mayor Lin','for the town party'],['Coach Ali','for the football team'],
+  ['Doctor Mei','for the clinic'],['Farmer Joe','to fix the barn'],['Teacher Ana','for the school fair'],['Captain Ola','for a long voyage']];
+const PL={bread:'loaves of bread',chair:'chairs',toolbox:'toolboxes'};
+function tickRequests(){
+  if(S.mode==='creative'||S.done||S.level===1&&S.t<60) return;
+  if(S.req&&S.t>S.req.until){ say(`${S.req.who} found what they needed somewhere else. Another villager will ask soon.`); S.req=null; S.nextReq=S.t+45; return; }
+  if(S.req||S.t<(S.nextReq||40)) return;
+  const vi=Math.floor(Math.random()*Math.max(1,CFG.vil)), k=CFG.goods[Math.floor(Math.random()*CFG.goods.length)], [who,why]=PEOPLE[Math.floor(Math.random()*PEOPLE.length)];
+  const n=2+Math.floor(Math.random()*(S.level>=5?3:2));
+  S.req={vil:vi,k,n,got:0,who,why,until:S.t+80};
+  say(`${who} at ${S.vil[vi].name} needs ${n} ${PL[k]} ${why}! Deliver them in the next 80 seconds for a thank-you bonus.`);
+  sfx('good');
+}
+function reqCredit(vi,r){
+  const q=S.req; if(!q||q.vil!==vi||!r.sold||!r.sold[q.k]) return;
+  q.got+=r.sold[q.k];
+  if(q.got>=q.n){ const bonusH=3, bonusC=isCreative()?0:3; S.hearts+=bonusH; S.coins+=bonusC; bump('requests');
+    floatAt(SPOT['v'+vi][0],SPOT['v'+vi][1]-.9,`Thank you, ${q.who.split(' ')[1]||q.who}! +${bonusH} happy`,'#9ff59a');
+    toast('house',`${q.who} is delighted!`,`+${bonusH} Happiness Points${bonusC?` and +${bonusC} coins`:''}`);
+    say(`${q.who} says thank you! Meeting a customer's special request is great customer service.`);
+    S.cheer=S.cheer||[0,0]; S.cheer[vi]=S.t+2; S.req=null; S.nextReq=S.t+55; }
+}
+function reqLine(vi){ const q=S.req; if(!q||q.vil!==vi) return '';
+  return `<div class="req">${ic(q.k,20)}<span>${esc(q.who)} needs ${q.n} ${PL[q.k]}: ${q.got} of ${q.n}</span><small>${Math.max(0,Math.ceil(q.until-S.t))}s</small></div>`; }
+const cheerMood=i=>S.cheer&&S.cheer[i]>S.t?'happy':mood(S.vil[i]);
+
+/* ---------- celebrations: perfect-delivery streaks, cheering villagers, highlights ---------- */
+function afterDelivery(vi,r){
+  S.hl=S.hl||{big:0,dayDel:{},streak:0}; const H=S.hl;
+  H.big=Math.max(H.big,r.coins||0); H.dayDel[S.day]=(H.dayDel[S.day]||0)+1;
+  if(r.hearts&&!r.waste){ S.streak=(S.streak||0)+1; S.cheer=S.cheer||[0,0]; S.cheer[vi]=S.t+1.4;
+    floatAt(SPOT['v'+vi][0]+.6,SPOT['v'+vi][1]-.6,'Yay!','#ffffff');
+    if(S.streak>=2) floatAt(SPOT['v'+vi][0]-.2,SPOT['v'+vi][1]-1.1,`Perfect delivery ×${S.streak}!`,'#ffc83d');
+    if(S.streak%3===0){ const b=S.streak>=6?3:2; if(!isCreative()) S.coins+=b; toast('coin',`${S.streak} perfect deliveries in a row!`,`Streak bonus: +${b} coins`); sfx('buy'); } }
+  else S.streak=0;
+  H.streak=Math.max(H.streak,S.streak||0);
+  const T=totals(); if((S.streak||0)>(T.bestStreak||0)){ T.bestStreak=S.streak; checkStickers(); }
+}
+function bStreak(x,y,w){
+  if(w){ S.streak=0; return; }
+  S.streak=(S.streak||0)+1; if(S.streak>=3&&S.streak%3===0){ floatAt(x+.5,y-.7,`Perfect ×${S.streak}!`,'#ffc83d'); sfx('good'); }
+  const T=totals(); if(S.streak>(T.bestStreak||0)){ T.bestStreak=S.streak; checkStickers(); }
+}
+function highlightsHTML(){
+  if(!S.hl) return '';
+  const H=S.hl||{big:0,dayDel:{},streak:0}, days=Object.entries(H.dayDel||{}).sort((a,b)=>b[1]-a[1])[0];
+  return `<h4>Highlights</h4><div class="cards">
+   <div class="card hl"><div class="row">${ic('coin',28)}<span class="num">+${H.big||0}</span></div><p>Biggest single delivery (coins)</p></div>
+   <div class="card hl"><div class="row">${ic('heart',28)}<span class="num">${H.streak||0}</span></div><p>Longest perfect-delivery streak</p></div>
+   <div class="card hl"><div class="row">${ic('truck',28)}<span class="num">${days?'Day '+days[0]:'–'}</span></div><p>${days?`Busiest day: ${days[1]} deliveries`:'Busiest day'}</p></div></div>`;
+}
+
+/* ---------- Today's order: a new challenge every day, made from the date ---------- */
+const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function seeded(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; }
+  return ()=>{ h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); h^=h>>>16; return (h>>>0)/4294967296; }; }
+function makeDaily(){
+  const r=seeded('supplycraft-'+today()), inds=Object.keys(INDUSTRIES), ind=inds[Math.floor(r()*inds.length)], I=INDUSTRIES[ind];
+  const days=4+Math.floor(r()*3), budget=45+5*Math.floor(r()*5), deliver=10+Math.floor(r()*6)+(days-4)*3;
+  const goal={deliver}; if(I.perish&&r()<.5) goal.saved=.75;
+  const names=['Morning order','Festival order','Rainy-day order','Big town order','Weekend order','Rush order','Market-day order'];
+  return {n:'D',title:names[Math.floor(r()*names.length)],ind,budget,days,goal,disrupt:r()<.5,evGap:55,vol:.8+r()*.6,news:true,
+    intro:`A new order for ${I.name}. Plan your network, then deliver before Day ${days}.`};
+}
+function recordDaily(stars){
+  const p=prog(), t=today(), y=new Date(Date.now()-864e5), ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+  const D=p.daily||(p.daily={last:null,streak:0,best:{}});
+  if(D.last!==t){ D.streak=D.last===ys?D.streak+1:1; D.last=t; }
+  D.best=D.best||{}; D.best[t]=Math.max(D.best[t]||0,stars);
+  const keep=Object.keys(D.best).sort().slice(-14); D.best=Object.fromEntries(keep.map(k=>[k,D.best[k]]));
+}
+function dailyCard(){
+  const L=makeDaily(), I=INDUSTRIES[L.ind], p=prog(), D=p.daily||{}, done=D.best&&D.best[today()];
+  return `<div class="daily"><div class="row">${ic(I.product,40)}<div><b>Today's order: ${L.title}</b><small class="fine" style="display:block;margin:0">${I.name} · ${L.budget} coins · ${L.days} days${L.disrupt?' · disruptions':''}</small></div></div>
+    <p class="fine" style="margin:0">${L.intro} Goal: ${goalShort(L)}.</p>
+    <div class="row"><span class="tag">${D.last===today()||D.streak?`Streak: ${D.streak||0} day${(D.streak||0)===1?'':'s'}`:'Start a streak today'}</span>${done?`<span class="stars">${starText(done)}</span><small class="fine" style="margin:0">Done today. Play again to beat your stars.</small>`:''}</div>
+    <div class="hud-btns"><button class="btn go" data-cstart="D">${done?'Play again':'Start today’s order'}</button></div>
+    <p class="fine" style="margin:0">Everyone gets the same order on the same day, so friends and classmates can compare stars.</p></div>`;
+}
+
+/* ---------- share a Creative network as a code ---------- */
+const NET_TYPES=['road','src','fac','wh','shop'];
+function netCode(){
+  const B=S.B, inds=Object.keys(INDUSTRIES), cells=Object.entries(B.cells).filter(([,c])=>!c.fixed);
+  let v=1n; const put=(val,bits)=>{ v=(v<<BigInt(bits))|BigInt(val); };
+  put(inds.indexOf(B.ind),4); put(Math.min(65535,Math.round(B.score||0)),16); put(Math.min(255,cells.length),8);
+  for(const [k,c] of cells.slice(0,255)){ const [x,y]=k.split(',').map(Number); put(y*16+x,8); put(NET_TYPES.indexOf(c.type),3); }
+  let h=0x2a7; let t=v; while(t>0n){ h=(h*33+Number(t&1023n))%1021; t>>=10n; } put(h,10);
+  let out=''; while(v>0n){ out=B32[Number(v&31n)]+out; v>>=5n; }
+  return 'N-'+out.match(/.{1,5}/g).join('-');
+}
+function readNet(str){
+  const clean=String(str).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+  if(clean[0]!=='N'||clean.length<10) return null;
+  let v=0n; for(const c of clean.slice(1)){ const i=B32.indexOf(c); if(i<0) return null; v=(v<<5n)|BigInt(i); }
+  const chk=Number(v&1023n); v>>=10n;
+  let h=0x2a7, t=v; while(t>0n){ h=(h*33+Number(t&1023n))%1021; t>>=10n; } if(h!==chk) return null;
+  const take=bits=>{ const x=Number(v&((1n<<BigInt(bits))-1n)); v>>=BigInt(bits); return x; };
+  const raw=[], bitsLeft=v.toString(2).length-1, n=(bitsLeft-28)/11;
+  if(!Number.isInteger(n)||n<0) return null;
+  for(let i=0;i<n;i++){ const ty=take(3), pos=take(8); raw.unshift([pos%16,Math.floor(pos/16),NET_TYPES[ty]]); }
+  const cnt=take(8), score=take(16), ind=Object.keys(INDUSTRIES)[take(4)];
+  if(v!==1n||cnt!==n||!ind||raw.some(([x,y,t])=>x>15||y>11||!t)) return null;
+  return {ind,score,cells:raw};
+}
+function shareRow(){ if(S.mode!=='build'||CHAL()) return '';
+  return `${S.B.beat!=null?`<p class="fine">Friend's score to beat: <b class="num">${S.B.beat}</b>${S.B.score>S.B.beat?' · <span class="tag good">You beat it!</span>':''}</p>`:''}<div class="hud-btns" style="margin-top:8px"><button class="btn" data-xs="sharenet">Share this network</button><button class="btn" data-xs="loadnet">Load a friend's</button></div>`; }
+function openShareNet(){
+  const code=netCode();
+  openModal('share',`<h3 id="mTitle">Share your network</h3><p class="sub">Send this code to a friend. They choose "Load a friend's network" and try to beat your score of <b>${S.B.score}</b> points. The code holds only the buildings, the industry and the score: no names.</p>
+   <div class="codebox" style="display:block"><code style="white-space:normal;word-break:break-all;font-size:16px">${code}</code></div><div class="hud-btns"><button class="btn go" data-xs="copy" data-copy="${code}">Copy</button><button class="btn" data-xs="closemodal">Done</button></div>`);
+}
+function openLoadNet(err,val){
+  openModal('loadnet',`<h3 id="mTitle">Load a friend's network</h3><p class="sub">Paste or type the code your friend sent. Their network opens in a new Sandbox with 100 coins, so you can improve it and try to beat their score.</p>
+   <form id="netForm" novalidate><label for="netIn" class="lab">Network code</label><textarea class="field" id="netIn" spellcheck="false" placeholder="N...">${esc(val||'')}</textarea>
+   ${err?`<p class="err" role="alert">${err}</p>`:''}<div class="qbtns" style="margin-top:8px"><button class="btn go" type="submit">Open the network</button><button class="btn" type="button" data-xs="closemodal">Cancel</button></div></form>`);
+  setTimeout(()=>{ try{ $('netIn').focus(); }catch(e){} },30);
+}
+document.addEventListener('submit',e=>{ if(!live()||e.target.id!=='netForm') return; e.preventDefault();
+  const val=$('netIn').value, net=readNet(val);
+  if(!net) return openLoadNet("That code doesn't look right. Check that you copied all of it.",val);
+  save(); closeModal(); const v=S.voice; newBuild(net.ind,false); S.voice=v;
+  for(const [x,y,t] of net.cells){ const c=mkCell(t); if(t==='src') c.buf=1; S.B.cells[x+','+y]=c; }
+  S.B.beat=net.score; S.B.tool='inspect'; refresh(); sfx('win');
+  say(`Your friend's ${INDUSTRIES[net.ind].name.toLowerCase()} network is here! Their score was ${net.score}. Can you beat it? You have ${SANDBOX_COINS} coins to improve it.`,null,true); save(); });
+
+/* ---------- read everything aloud ---------- */
+function readAloud(...els){ if(!(SET.readAll&&S&&S.voice)) return; const t=els.filter(Boolean).map(e=>e.textContent.trim()).filter(Boolean).join('. '); if(t) speak(t); }
+let lastQuest='';
+new MutationObserver(()=>{ if(!(SET.readAll&&S&&S.voice)) return; const q=document.querySelector('#quest .qtitle'); if(!q) return; const t=q.textContent.trim();
+  if(t&&t!==lastQuest){ lastQuest=t; const p=document.querySelector('#quest p'); setTimeout(()=>speak(t+(p?'. '+p.textContent:'')),900); } }).observe(document.getElementById('quest'),{childList:true,subtree:true,characterData:true});
+
+/* ---------- Spanish menus (beta): whole labels are swapped for their Spanish version ---------- */
+const ES={"Pause":"Pausa","Resume":"Seguir","Settings":"Ajustes","Rewards":"Premios","Levels & modes":"Niveles y modos","Voice":"Voz","Guest":"Invitado","Hear it":"Escuchar",
+ "Who's playing?":"¿Quién juega?","New player":"Nuevo jugador","Your name":"Tu nombre","Pick a badge":"Elige una insignia","Start playing":"Empezar a jugar","Cancel":"Cancelar",
+ "+ New player":"+ Nuevo jugador","Back to the game":"Volver al juego","Play without saving":"Jugar sin guardar","Reset everything":"Borrar todo","Continue":"Continuar","Play":"Jugar","Delete":"Borrar",
+ "Save code":"Código de guardado","Use a save code":"Usar un código","Bring my progress":"Traer mi progreso","Done":"Listo","Copy":"Copiar","Copied!":"¡Copiado!","Close":"Cerrar",
+ "Pick your name to carry on right where you left off.":"Elige tu nombre para seguir donde lo dejaste.","Make a player so the game remembers where you got to.":"Crea un jugador para que el juego recuerde por dónde vas.",
+ "Wheat":"Trigo","Wood":"Madera","Ore":"Mineral","Craft":"Fabricar","Store":"Guardar","Ship":"Enviar","Upgrades":"Mejoras","Shelves":"Estantes",
+ "The chain":"La cadena","Backpack":"Mochila","Factory tray":"Bandeja de la fábrica","Village shops":"Tiendas del pueblo","Warehouse":"Almacén","Vehicles":"Vehículos","Team":"Equipo",
+ "Network stats":"Datos de la red","Industry":"Industria","Network check":"Revisión de la red","Inspect":"Inspeccionar","Road":"Carretera","Bulldoze":"Demoler",
+ "Levels and modes":"Niveles y modos","Mode":"Modo","Campaign":"Campaña","Co-op":"Cooperativo","Creative":"Creativo","Campaign level":"Nivel de campaña","Start":"Empezar","Start over":"Empezar de nuevo",
+ "Start challenge":"Empezar el reto","Empty land":"Terreno vacío","Start with an example":"Empezar con un ejemplo","Load a friend's network":"Cargar la red de un amigo","Today's order":"Pedido de hoy",
+ "Next level":"Siguiente nivel","Play Creative":"Jugar en Creativo","All challenges":"Todos los retos","Next challenge":"Siguiente reto","Try again":"Intentar de nuevo",
+ "Sound":"Sonido","Sound effects":"Efectos de sonido","Music":"Música","Volume":"Volumen","Read aloud":"Leer en voz alta","On":"Sí","Off":"No","Low":"Bajo","Medium":"Medio","High":"Alto",
+ "Tips":"Consejos","Everything":"Todo","Difficulty and language":"Dificultad e idioma","Difficulty":"Dificultad","Easy":"Fácil","Language":"Idioma",
+ "Seeing, reading and timing":"Ver, leer y tiempo","Text size":"Tamaño del texto","Large":"Grande","High contrast":"Alto contraste","Reduce motion":"Reducir movimiento",
+ "Game speed":"Velocidad del juego","Slower":"Más lenta","Keyboard":"Teclado","Play offline":"Jugar sin internet","Teachers and parents":"Docentes y familias","Open teacher mode":"Abrir modo docente",
+ "Teacher mode":"Modo docente","Your stars":"Tus estrellas","Truck colour":"Color del camión","Chainy's outfit":"Ropa de Chainy","Village decorations":"Adornos del pueblo",
+ "Share this network":"Compartir esta red","Load a friend's":"Cargar la de un amigo","Share your network":"Comparte tu red","Open the network":"Abrir la red","Highlights":"Lo mejor",
+ "Install SupplyCraft":"Instalar SupplyCraft","Print":"Imprimir","Back to settings":"Volver a ajustes","Back":"Volver","Show me":"Muéstrame","Skip this goal":"Saltar este objetivo","Hide":"Ocultar",
+ "Gather wheat":"Recoge trigo","Type your first name":"Escribe tu nombre","Happy":"Contento","Okay":"Bien","Sad":"Triste"};
+function translateNode(n){
+  if(n.nodeType===3){ const t=n.nodeValue.trim(); if(t&&ES[t]&&ES[t]!==t) n.nodeValue=n.nodeValue.replace(t,ES[t]); return; }
+  if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE') return;
+  if(n.placeholder&&ES[n.placeholder]&&ES[n.placeholder]!==n.placeholder) n.placeholder=ES[n.placeholder];
+  for(const c of n.childNodes) translateNode(c);
+}
+function startSpanish(){
+  if(SET.lang!=='es') return; document.documentElement.lang='es'; translateNode(document.body);
+  new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='characterData') translateNode(m.target); else m.addedNodes.forEach(translateNode); } })
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+
 /* ---------- teacher mode ---------- */
 const LESSONS={
   L1:['Gather wheat, bake bread and deliver it to one village.','Where does the bread in your kitchen come from? Name every step.','Every product starts as a raw material from a farm, forest or mine.'],
@@ -2836,8 +3136,8 @@ function classRows(){
   const list=Object.values(saveData.profiles).sort((a,b)=>a.name.localeCompare(b.name));
   if(!list.length) return '<p class="fine">No players are saved on this device yet.</p>';
   const st=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
-  return `<div style="overflow-x:auto"><table class="progress"><thead><tr><th>Player</th><th>Levels passed</th><th>Level stars</th><th>Challenges passed</th><th>Last played</th></tr></thead><tbody>`+
-    list.map(p=>`<tr><td>${esc(p.name)}</td><td>${(p.completed||[]).length} of ${LAST_LEVEL}</td><td>${st(p.stars)} of ${LAST_LEVEL*3}</td><td>${Object.values(p.cstars||{}).filter(Boolean).length} of ${LAST_CHAL}</td><td>${ago(p.lastPlayed).replace('played ','')}</td></tr>`).join('')+`</tbody></table></div>`;
+  return `<div style="overflow-x:auto"><table class="progress"><thead><tr><th>Player</th><th>Levels passed</th><th>Level stars</th><th>Challenges passed</th><th>Stickers</th><th>Last played</th></tr></thead><tbody>`+
+    list.map(p=>`<tr><td>${esc(p.name)}</td><td>${(p.completed||[]).length} of ${LAST_LEVEL}</td><td>${st(p.stars)} of ${LAST_LEVEL*3}</td><td>${Object.values(p.cstars||{}).filter(Boolean).length} of ${LAST_CHAL}</td><td>${Object.keys(p.stickers||{}).length} of ${STICKERS.length}</td><td>${ago(p.lastPlayed).replace('played ','')}</td></tr>`).join('')+`</tbody></table></div>`;
 }
 function lessonCards(){
   const card=(id,chip,title,concept)=>{ const [d,q,r]=LESSONS[id]; return `<div class="lesson"><b>${chip} · ${title}</b><p><i>Idea:</i> ${concept}</p><p><i>Children:</i> ${d}</p><p><i>Ask:</i> ${q}</p><p><i>Real world:</i> ${r}</p></div>`; };
@@ -2850,6 +3150,7 @@ function openTeacher(){
    <h4>Controls</h4><div class="setgrid">
     <div class="setrow"><span>Unlock every level and challenge<small>Useful for demonstrations or to jump to a lesson. Turn it off to bring back the normal order.</small></span>${segBtns('unlockAll',[[false,'Off'],[true,'On']],'Unlock everything')}</div>
     <div class="setrow"><span>Game speed<small>Slower suits younger players and discussion while playing.</small></span>${segBtns('speed',[[.6,'Slower'],[1,'Normal']],'Game speed')}</div>
+    <div class="setrow"><span>Difficulty<small>Easy suits younger players: slower demand, longer-lasting food, more coins.</small></span>${segBtns('diff',[['easy','Easy'],['normal','Normal']],'Difficulty')}</div>
    </div>
    <h4>Lesson guide</h4><p class="fine">Each level and challenge teaches one supply chain idea. Pause the game and use the question to start a discussion.</p>${lessonCards()}
    <div class="summary"><p>Print or save as PDF<small>The lesson guide and the class progress table.</small></p><span class="hud-btns"><button class="btn" data-xs="settings">Back to settings</button><button class="btn go" data-xs="print">Print</button></span></div>`);
@@ -2868,11 +3169,15 @@ function printTeacher(){
 /* ---------- buttons inside the new windows ---------- */
 function extraAction(a,d,t){
   if(a==='set') setSetting(d.k,d.v);
-  else if(a==='voice'){ S.voice=d.v==='1'; $('btnVoice').setAttribute('aria-pressed',S.voice); if(S.voice) speak(S.tip); else try{speechSynthesis.cancel()}catch(e){} openSettings(); }
+  else if(a==='voice'){ S.voice=d.v!=='0'; SET.readAll=d.v==='2'; saveSettings(); $('btnVoice').setAttribute('aria-pressed',S.voice); if(S.voice) speak(S.tip); else try{speechSynthesis.cancel()}catch(e){} openSettings(); }
   else if(a==='teacher') openTeacherGate();
   else if(a==='settings') openSettings();
   else if(a==='print') printTeacher();
   else if(a==='copy') copyText(d.copy,t);
+  else if(a==='look'){ const p=prog(); p.look=p.look||{}; p.look[d.k]=d.v; save(); applyLook(); sfx('pop'); openRewards(); }
+  else if(a==='sharenet') openShareNet();
+  else if(a==='loadnet') openLoadNet();
+  else if(a==='closemodal') closeModal();
   else if(a==='install'&&installPrompt){ installPrompt.prompt(); installPrompt.userChoice.finally(()=>{ installPrompt=null; if(modalKind==='settings') openSettings(); }); }
 }
 
@@ -2907,6 +3212,7 @@ function loadSlot(k){
 }
 function normalizeS(){
   S.stats=S.stats||{}; S.said=S.said||{}; if(!S.guide) initGuide('none'); questsKey='';
+  if(S.B&&S.B.lvl==='D'&&S.B.daily) CHALLENGES.D=S.B.daily;
   if(S.B){ S.B.hover=null; S.B.trucks=S.B.trucks||[];
     for(const [k,v] of Object.entries({spoiled:0,freshSum:0,freshN:0,score:0,survived:0,evDeliv:0,nextEv:S.t+40,disrupt:true,attempt:1,lvl:0,terrain:{},hold:false,spent:0})) if(S.B[k]==null) S.B[k]=v;
     if(!S.B.mkt) S.B.mkt={f:1,df:1,hist:[],t:0,news:null,newsUntil:0,nextNews:S.t+40}; }
@@ -2927,7 +3233,7 @@ function profSummary(p){
   if(s) t=s.mode==='campaign'?`Level ${s.level} · ${s.hearts} happy`:s.mode==='build'?`Creative · ${INDUSTRIES[s.B.ind].name}`:'Co-op team';
   const n=p.completed.length; return `${t}${n?` · ${n} of ${LAST_LEVEL} levels done`:''}<br>${ago(p.lastPlayed)}`;
 }
-function updatePlayerChip(){ const p=prof(); $('playerName').textContent=p?p.name:'Guest'; $('playerIcon').src=ICON[p?p.avatar:'crate']; }
+function updatePlayerChip(){ const p=prof(); $('playerName').textContent=p?p.name:'Guest'; $('playerIcon').src=ICON[p?p.avatar:'crate']; applyLook(); }
 function selectProfile(id){
   save(); PID=id; saveData.last=id; const p=prof(); guideOn=p.guideOn!==false; lastSig={};
   if(p.current&&loadSlot(p.current)) say(`Welcome back, ${p.name}! ${resumeLine()}`,null,true);
@@ -3008,6 +3314,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden&&live()) s
 function start(){
   window.__supplycraft=INSTANCE;
   applySettings();
+  startSpanish();
   registerOffline();
   readStore();
   newGame('campaign',1);
